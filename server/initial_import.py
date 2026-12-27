@@ -110,26 +110,26 @@ def validate(s):
         keys=[r[primary] for r in s[name]]
         if any(not re.fullmatch(r'[A-Za-z0-9_-]{1,64}',k) for k in keys) or len(set(keys))!=len(keys):raise ValueError(name+': IDs fehlen, sind ungültig oder doppelt.')
         ids[name]=set(keys)
-    def ref(row,key,table,optional=False):
+    def ref(name,row,key,table,optional=False):
         if not row[key] and optional:return
-        if row[key] not in ids[table]:raise ValueError(f'{key}: unbekannte oder fehlende Referenz.')
-    for row in s['Häuser']:ref(row,'Vermieter-ID','Vermieter')
-    for row in s['Wohnungen']:ref(row,'Haus-ID','Häuser')
+        if row[key] not in ids[table]:raise ValueError(f'{name}, {next(iter(row.values()))}: {key} „{row[key]}“ gibt es im Reiter {table} nicht.' if row[key] else f'{name}, {next(iter(row.values()))}: {key} fehlt.')
+    for row in s['Häuser']:ref('Häuser',row,'Vermieter-ID','Vermieter')
+    for row in s['Wohnungen']:ref('Wohnungen',row,'Haus-ID','Häuser')
     for row in s['Mietverträge']:
-        ref(row,'Wohnungs-ID','Wohnungen')
+        ref('Mietverträge',row,'Wohnungs-ID','Wohnungen')
         if not row['Mietbeginn'] or row['Mietende (optional)'] and row['Mietende (optional)']<row['Mietbeginn']:raise ValueError('Ungültiger Mietzeitraum.')
     pairs=set()
     for row in s['Vertragspartner']:
-        ref(row,'Vertrag-ID','Mietverträge');ref(row,'Mieter-ID','Mieter')
+        ref('Vertragspartner',row,'Vertrag-ID','Mietverträge');ref('Vertragspartner',row,'Mieter-ID','Mieter')
         pair=(row['Vertrag-ID'],row['Mieter-ID'])
         if pair in pairs:raise ValueError('Doppelter Vertragspartner.')
         pairs.add(pair)
     for row in s['Fahrzeuge']:
-        ref(row,'Vermieter-ID','Vermieter')
+        ref('Fahrzeuge',row,'Vermieter-ID','Vermieter')
         if not row['Anschaffungsdatum'] or row['Anschaffungskosten EUR'] is None or not row['Nutzungsdauer Jahre'] or row['Einkünftebezogene Nutzung %'] is None or row['Einkünftebezogene Nutzung %']>100:raise ValueError('Fahrzeugdaten unvollständig oder ungültig.')
     unit_house={r['Wohnungs-ID']:r['Haus-ID'] for r in s['Wohnungen']}
     for row in s['Buchungen']:
-        for key,table in [('Haus-ID (optional)','Häuser'),('Wohnungs-ID (optional)','Wohnungen'),('Fahrzeug-ID (optional)','Fahrzeuge'),('Lieferanten-ID (optional)','Lieferanten')]:ref(row,key,table,True)
+        for key,table in [('Haus-ID (optional)','Häuser'),('Wohnungs-ID (optional)','Wohnungen'),('Fahrzeug-ID (optional)','Fahrzeuge'),('Lieferanten-ID (optional)','Lieferanten')]:ref('Buchungen',row,key,table,True)
         if row['Wohnungs-ID (optional)'] and row['Haus-ID (optional)'] and unit_house[row['Wohnungs-ID (optional)']]!=row['Haus-ID (optional)']:raise ValueError('Wohnungs- und Haus-ID widersprechen sich.')
         if row['Art'] not in ('Einnahme','Ausgabe') or row['Betrag EUR'] is None or not row['Zahlungsdatum']:raise ValueError('Buchung: Art, Datum und Betrag erforderlich.')
     for name,key in [('Vermieter','Name / Firma'),('Häuser','Bezeichnung'),('Wohnungen','Bezeichnung'),('Mieter','Nachname / Firma'),('Fahrzeuge','Bezeichnung'),('Lieferanten','Name / Firma')]:

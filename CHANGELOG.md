@@ -1,15 +1,41 @@
-# Änderungshistorie
+# Was ist neu?
 
-Alle relevanten Änderungen werden hier verständlich beschrieben. Die technische Historie und Branch-/Merge-Referenzen werden über `python scripts/git_history.py` aus Git generiert; GitHub Actions protokolliert die auslösenden Push-/PR-Ereignisse separat.
+Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheiten zu Commits und Branches stehen in [docs/GIT-HISTORY.md](docs/GIT-HISTORY.md).
 
-## [0.4.0] - in Entwicklung (nicht produktiv)
+**Freigegeben ist Version 0.2.10.** Version 0.4.0 ist in Entwicklung, noch nicht freigegeben und enthält alles aus 0.3.0.
 
-- XLSX-Erstimport mit strikter lokaler Validierung, Vorschau und Übernahme in leeren Testbestand; Stammdatenpflege und Vertragszuordnung im Aufbau.
-- Getrennter passwortgeschützter Browser-Datentresor (AES-GCM, PBKDF2), verschlüsselte Originaldateien und versionierte Backup-Automatik im Aufbau; Wiederherstellung nur in leeren Tresor. Keine Produktivfreigabe.
-- Tests: leere und gefüllte Vorlage, Referenzfehler und Dubletten, AES-GCM-Roundtrip und Fehlerschlüssel, Backup-Rotation. Browser- und Wiederherstellungstests, Wissensdatenbankverschlüsselung sowie Migration offen.
+## [0.4.0] - in Entwicklung
 
-- Kontoauszüge: getrennte EUR-Bankbewegungen aus CSV und einfachen camt.053-XML-Dateien, Vorschau, Bankreferenz-/Dublettenprüfung und expliziter Abgleich vorhandener Ist-Buchungen. Keine automatische Buchung/Mahnung. Originaldateiarchivierung und Vertrags-Soll/Ist weiterhin offen.
-- Sperren des Datentresors leert zusätzlich KI-Frage/Antwort, Dokumentvorschau und Dialogzustand; isolierter Browsertest für Kontoauszüge, Zuordnung und erneutes Entsperren bestanden.
+**Kurz gesagt:** Beim ersten Start wählst du Demo oder eigene Daten, und die App führt dich durch die Einrichtung. Das Menü ist aufgeräumt, der Assistent ist auf jeder Seite da, und deine Daten liegen verschlüsselt auf deinem Rechner.
+
+### Dokumentation (2026-12-27)
+
+- README neu geschrieben: Herunterladen, Starten, Aktualisieren und Hilfe ohne Fachbegriffe, mit Bildern. Technisches steht jetzt in [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md).
+
+### Demo, eigene Daten und geführter Start (2026-12-27)
+
+- Beim ersten Start wählst du über Kacheln zwischen Demo und eigenen Daten, danach die Nutzungsart (angestellt, private oder gewerbliche Vermietung, mehrere möglich).
+- Demo und eigene Daten liegen in getrennten Dateien (`data/demo.sqlite3` und `data/vault.sqlite3`). Oben lässt sich jederzeit umschalten. Die Demo braucht kein Passwort, passt sich der Nutzungsart an und lässt sich zurücksetzen oder löschen, ohne die eigenen Daten zu berühren.
+- Vorhandene Tresore bleiben unverändert. Liegt dort noch der Musterbestand, bietet die Startseite an, ihn in die Demo zu verschieben.
+- Geführte Einrichtung mit Fortschritt: Vermieter, Häuser, Wohnungen, Mieter, Mietverträge, bei Gewerbe Fahrzeuge, und die automatische Sicherung.
+- Nach dem Neuladen der Seite ist keine neue Passworteingabe nötig. Der Schlüssel liegt dafür nur verpackt im Arbeitsspeicher des lokalen Servers, das Gegenstück nur im geöffneten Browser-Tab. Sperren, Schließen des Tabs, Beenden des Servers oder acht Stunden ohne Neuladen verlangen wieder das Passwort.
+- Excel-Import ergänzt jetzt auch einen gefüllten Bestand. Vorhandene Einträge werden erkannt und nie überschrieben, widersprüchliche IDs gemeldet. Leere Vorlage und ausgefülltes Beispiel gibt es direkt in der App; Fehlermeldungen nennen Reiter und Eintrag.
+- Stammdaten zeigen Namen statt technischer IDs. Beim Mietvertrag wird der Mieter gleich mit ausgewählt.
+- Beim Mieter wählst du Haus und Wohnung direkt aus und trägst Beginn und Miete mit ein; die App legt den Mietvertrag an. Die Liste der Mieter zeigt die Wohnung. Weitere Mieter lassen sich in denselben Vertrag aufnehmen.
+- Beim Anlegen einer Wohnung lässt sich das Haus gleich mit anlegen.
+- Ein Auge an jedem Passwortfeld zeigt das eingegebene Passwort an, und Passwortmanager bekommen einen festen Benutzernamen, damit sie es richtig zuordnen.
+- Installation: `install.cmd` weist auf eine nicht entpackte ZIP-Datei hin. Der Python-Platzhalter von Windows bricht die Installation nicht mehr ab. Windows-Skripte haben im Download die passenden Zeilenenden.
+
+### Behoben: Scans (2026-12-27)
+
+- Die Texterkennung für Scans und Fotos startete bisher nicht und meldete „OCR nicht verfügbar“. Jetzt werden sie gelesen.
+
+### Assistent (2026-12-27)
+
+- Ollama läuft ohne Fenster im Hintergrund. Ist es beendet, startet die App es beim Öffnen des Assistenten oder bei der nächsten Frage selbst neu und wiederholt die Frage.
+- Beim Öffnen des Assistenten wird das Sprachmodell schon geladen und bleibt danach 15 statt 5 Minuten bereit. Die Anzeige „Lokal bereit“ erscheint erst, wenn das stimmt.
+- Während die KI arbeitet, zeigt der Assistent eine laufende Sekundenanzeige.
+- Mehr Fragen werden direkt aus den Buchungen beantwortet, zum Beispiel „Wie hoch waren meine Ausgaben dieses Jahr?“ oder „Wie hoch waren die Ausgaben für Reparaturen?“. „Dieses Jahr“, „letztes Jahr“ und genannte Jahreszahlen werden beachtet.
 
 ### Einstieg und Menü (2026-12-27)
 
@@ -32,6 +58,12 @@ Alle relevanten Änderungen werden hier verständlich beschrieben. Die technisch
 - Feste Buchungskategorien für Einnahmen und Ausgaben. Der Import vereinheitlicht eindeutige Bezeichnungen; freie Kategorien bleiben erhalten und lassen sich unter Buchungen gesammelt zuordnen.
 - `dist/app.js` nach Themen auf Dateien in `dist/js/` aufgeteilt, ohne Änderung der Bedienung.
 
+### Stammdaten, Tresor und Kontoauszüge (2026-12-27)
+
+- Stammdaten für Vermieter, Häuser, Wohnungen, Mieter und Mietverträge, dazu ein Excel-Import mit Prüfung und Vorschau.
+- Passwortgeschützter Datentresor mit verschlüsselten Belegen, verschlüsselter Sicherung und Wiederherstellung in einen leeren Tresor. Beim Sperren verschwinden auch offene Fragen, Antworten und Belegvorschauen.
+- Kontoauszüge aus CSV und einfachen camt.053-Dateien einlesen und vorhandenen Buchungen zuordnen. Keine automatische Buchung oder Mahnung.
+
 ### Behoben (2026-12-27)
 
 - Automatische Sicherung: Grenze von 13 MB auf 250 MB angehoben, Wiederherstellung passend von 100 MB auf 250 MB.
@@ -42,11 +74,11 @@ Alle relevanten Änderungen werden hier verständlich beschrieben. Die technisch
 - CSV-Import: Einnahme mit negativem Betrag wird gemeldet statt still in eine positive Einnahme umgewandelt. Gleiche Zeilen innerhalb einer Datei werden aufgelistet und lassen sich als eigene Zahlungen übernehmen.
 - Minijob-Abgaben 2024 auf 31,4 % und 2025 auf 31,47 % korrigiert (vorher 31,17 %), Regelkatalog 2026-12-27.3.
 
-## [0.3.0] - in Entwicklung
+## [0.3.0] - nicht einzeln veröffentlicht, in 0.4.0 enthalten
 
-- Kompakter KI-Assistent mit gemeinsamer Eingabe fuer Text und Sprache, direkter Antwort und optionalen Kontextdetails.
-- Optionaler globaler Schnellzugriff, schliessbarer Dialog; Spracheingabe und automatisches Vorlesen zentral in Einstellungen konfigurierbar. Modelle und Wissensbasis nicht mehr auf der Frageseite.
-- Freigegebene Navigationsbefehle werden ueber dieselbe Senden-Schaltflaeche ausgefuehrt.
+- Kompakter KI-Assistent mit gemeinsamer Eingabe für Text und Sprache, direkter Antwort und optionalen Kontextdetails.
+- Optionaler globaler Schnellzugriff, schließbarer Dialog; Spracheingabe und automatisches Vorlesen zentral in Einstellungen konfigurierbar. Modelle und Wissensbasis nicht mehr auf der Frageseite.
+- Freigegebene Navigationsbefehle werden über dieselbe Senden-Schaltfläche ausgeführt.
 - Echte, begrenzte Ollama-Werkzeugaufrufe für freigegebene lokale Buchungen, Steuerprüfungen, Rechenmodelle und bestätigungspflichtige Mietdokument-Editor-Vorschläge; Ergebnisse einsehbar.
 - Optionales Embedding-Modell über Einstellungen installierbar, semantische Suche aus freigegebenen lokalen Texten mit Stichwort-Fallback; keine dauerhafte Embedding-Kopie.
 
@@ -88,26 +120,26 @@ Alle relevanten Änderungen werden hier verständlich beschrieben. Die technisch
 
 ## [0.2.8] - 2026-12-27 (Lieferanten-CSV)
 
-- Lieferant bleibt optional bei manuellen und belegbasierten Buchungen; CSV-Import erhaelt Lieferantenfelder aus Exporten und anderen Dateien.
+- Lieferant bleibt optional bei manuellen und belegbasierten Buchungen; CSV-Import erhält Lieferantenfelder aus Exporten und anderen Dateien.
 
 ## [0.2.7] - 2026-12-27 (Rechnungserkennung und Lieferantenauswertung)
 
-- Automatische Layout-Erkennung fuer HORNBACH und GLOBUS hitseller, inkl. Lieferant, Rechnungsdatum, Dokumentreferenzen, Brutto, Netto, Umsatzsteuer und ggf. Vorauszahlung/Restbetrag. Restbetrag ist nicht Rechnungsbetrag; vorhandene Feldwerte werden nicht ueberschrieben.
-- PDF-Textschicht bevorzugt; OCR kann fuer einen Test explizit erzwungen werden. Dokumentdaten bleiben lokale, pruefpflichtige Vorschlaege.
-- Lieferant als separates Buchungsfeld und aufklappbare Ist-Ausgabenstatistik nach Lieferant unter Buchungen; Export ergaenzt.
-- PDF-Textauswertung anhand der zwei bereitgestellten Testrechnungen geprueft. Originale, Kundendaten und reale Referenznummern werden nicht ins Repository uebernommen; Regressionstests verwenden fiktive Werte.
+- Automatische Layout-Erkennung für HORNBACH und GLOBUS hitseller, inkl. Lieferant, Rechnungsdatum, Dokumentreferenzen, Brutto, Netto, Umsatzsteuer und ggf. Vorauszahlung/Restbetrag. Restbetrag ist nicht Rechnungsbetrag; vorhandene Feldwerte werden nicht überschrieben.
+- PDF-Textschicht bevorzugt; OCR kann für einen Test explizit erzwungen werden. Dokumentdaten bleiben lokale, prüfpflichtige Vorschläge.
+- Lieferant als separates Buchungsfeld und aufklappbare Ist-Ausgabenstatistik nach Lieferant unter Buchungen; Export ergänzt.
+- PDF-Textauswertung anhand der zwei bereitgestellten Testrechnungen geprüft. Originale, Kundendaten und reale Referenznummern werden nicht ins Repository übernommen; Regressionstests verwenden fiktive Werte.
 
 ## [0.2.6] - 2026-12-27 (Sprachabfragen und Fehlerstatus)
 
-- Ersetzt den im Test erkannten Satzanfang "Hier hoch" im lokalen Abfrageparser durch "Wie hoch"; erkennt Strasse/Str. und exakte Adressen, statt unbekannte Adressen als Gesamtportfolio zu interpretieren.
-- Alte Antwort wird beim Start einer neuen Anfrage entfernt. Bei Zeitueberschreitung oder fehlendem Objekt erscheint eine klare Meldung, bei Spracheingaben auch als Sprachausgabe.
+- Ersetzt den im Test erkannten Satzanfang "Hier hoch" im lokalen Abfrageparser durch "Wie hoch"; erkennt Straße/Str. und exakte Adressen, statt unbekannte Adressen als Gesamtportfolio zu interpretieren.
+- Alte Antwort wird beim Start einer neuen Anfrage entfernt. Bei Zeitüberschreitung oder fehlendem Objekt erscheint eine klare Meldung, bei Spracheingaben auch als Sprachausgabe.
 - Meldet leere Transkripte und bittet um erneute Aufnahme.
 
 ## [0.2.5] - 2026-12-27 (Gruppierte Datenabfragen)
 
-- Lokaler Rechenkern wertet Formulierungen wie "pro Haus", "einzelne Haeuser", "je Wohnung" und "pro Objekt" als Gruppierung aus.
+- Lokaler Rechenkern wertet Formulierungen wie "pro Haus", "einzelne Häuser", "je Wohnung" und "pro Objekt" als Gruppierung aus.
 - Sortierbare Ergebnistabelle und passende Sprachausgabe je Objekt bzw. Wohnung; monatliche Durchschnittswerte und Objektfilter kombiniert.
-- Direkte Datenabfragen zeigen keinen irrefuehrenden Hinweis auf fehlende externe Quellen.
+- Direkte Datenabfragen zeigen keinen irreführenden Hinweis auf fehlende externe Quellen.
 
 ## [0.2.4] - 2026-12-27 (Sprachausgabe)
 
@@ -116,17 +148,17 @@ Alle relevanten Änderungen werden hier verständlich beschrieben. Die technisch
 - Markierte technische Modell-Denktexte werden vor der Antwortanzeige entfernt.
 - Monatsdurchschnitt wird explizit als Jahressumme geteilt durch 12 berechnet.
 
-## [0.2.3] - 2026-12-27 (Whisper-Kompatibilitaet)
+## [0.2.3] - 2026-12-27 (Whisper-Kompatibilität)
 
 - PyAV auf die kompatible Versionsreihe vor Version 19 begrenzt; verhindert Audio-Dekodierfehler bei faster-whisper 1.2.1.
 
 ## [0.2.2] - 2026-12-27 (Startdiagnose)
 
-- Serverstart protokolliert Python-Fehler lokal und bietet bei Portproblemen einen expliziten alternativen Port mit `-RememberPort` an. Portwechsel aendern den Browser-Speicherursprung.
+- Serverstart protokolliert Python-Fehler lokal und bietet bei Portproblemen einen expliziten alternativen Port mit `-RememberPort` an. Portwechsel ändern den Browser-Speicherursprung.
 
 ## [0.2.1] - 2026-12-27 (Installationskorrektur)
 
-- OCR-Sprachdateien aus versionierten Tesseract-NPM-Paketen, mit alternativem CDN und gzip-Pruefung. Bereits gueltige Downloads werden wiederverwendet.
+- OCR-Sprachdateien aus versionierten Tesseract-NPM-Paketen, mit alternativem CDN und gzip-Prüfung. Bereits gültige Downloads werden wiederverwendet.
 
 ## [0.2.0] – 2026-12-27 (Entwicklungsstand)
 

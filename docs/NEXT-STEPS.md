@@ -32,12 +32,23 @@ Alle bereits vereinbarten Funktionen gehören zum Umsetzungsumfang. Diese Liste 
 - Gesetzesänderungen je Steuerjahr versionieren, Quellen und fachkundige Prüfung; keine pauschalen garantierten Einsparungen.
 - Zusammengefasste, priorisierte Steuerempfehlungen mit Nachweisen, Steuer-/Liquiditätswirkung und ohne doppelte Anrechnung.
 
-## Demo und echte Daten, geführter Start (Anforderung vom 27.12.2026)
-- Umschalter oben in der App zwischen Demo und echten Daten mit getrennten Beständen. Es muss jederzeit erkennbar sein, welcher Bestand offen ist.
-- Demo gezielt löschen, ohne die echten Daten zu berühren. Vorhandene Tresore bleiben erhalten.
-- Geführter Start im echten Bestand: Die App sagt, welche Daten als Nächstes fehlen (Vermieter, Häuser, Wohnungen, Mieter, Mietverträge), und schlägt den Excel-Import mit der Vorlage `docs/ImmoSteuer-Stammdatenimport.xlsx` vor. Manuelle Pflege bleibt möglich.
-- Beim Bau prüfen: Übernimmt der Import alle Reiter der Vorlage? Kann er einen bereits gefüllten Bestand ergänzen, mit Vorschau und Dublettenprüfung? Bisher ist nur die Übernahme in einen leeren Bestand vorgesehen.
-- Vorgeschlagene Einordnung: eigenes Paket direkt nach Einstieg und Menü, vor der Belegerkennung.
+## Demo und eigene Daten, geführter Start (0.4)
+- Umgesetzt: getrennte Bestände mit Umschalter, Kacheln beim Start, geführte Einrichtung, Excel-Import auch in einen gefüllten Bestand.
+- Frische Installation unter Windows wird automatisch auf einem Testrechner von GitHub geprüft (Einrichtung, Sprache, Ollama).
+
+## Einrichtung und Steuern als eine Liste (Entwurf, noch nicht freigegeben)
+- Eine Ablaufliste für alles, was fehlt: Vermieter, Haus, Kauf (Datum, Preis, Nebenkosten, Grundstücksanteil), Darlehen, Wohnung und Mieter, Fahrten, Sicherung; bei Gewerbe zusätzlich Fahrzeug und geplante Anschaffungen. Jeder Schritt lässt sich halb ausgefüllt speichern, auf später legen oder als nicht zutreffend abhaken.
+- Startseite: höchstens drei nächste Schritte und drei Empfehlungen. Steuern: Betrag, kurze Erklärung und ein Knopf je Empfehlung. Beträge nur aus echten Angaben, als Schätzung gekennzeichnet.
+- Jede Nutzungsart bringt nur eigene Schritte und Regeln mit, damit Angestellte in Version 2 ohne Umbau dazukommen. Bis dahin trägt die Kachel „Angestellt“ einen Beta-Hinweis.
+
+## Wiederherstellungsschlüssel
+- Beim Festlegen des Passworts einen Schlüssel zum Ausdrucken oder Speichern anbieten, mit dem sich ein neues Passwort setzen lässt. Heute gibt es ohne das Passwort keinen Zugang mehr. Vor der Weitergabe umsetzen; betrifft Tresorformat und Sicherungen, deshalb eigenes Paket.
+- Passwort ändern im geöffneten Bestand.
+
+## Weitergabe an andere (Vorschlag, noch nicht freigegeben)
+- Nach der Gesamtabnahme `release/0.4.0` nach `main` übernehmen, Tag `v0.4.0` setzen und eine Veröffentlichung mit `ImmoSteuer.zip` anlegen. Der Link zum Weitergeben ist dann `https://github.com/DEV-BR77/immosteuer/releases/latest`. Bis dahin liefert GitHub den alten Stand 0.2.10.
+- Offen davor: `update.cmd`, das die neue Version lädt, vorher sichert und den Ordner `data` unverändert lässt (bis dahin Anleitung in der README); Test auf einem fremden Windows-Rechner; Verschlüsselung der Wissensnotizen; Lizenz für den Quellcode; Freigabe für echte Daten.
+- Danach `release/0.3.0` und `feature/local-ollama` löschen, beide sind vollständig in 0.4.0 enthalten.
 
 ## Belege automatisch auslesen (Anforderung vom 27.12.2026)
 - Ziel: Belege werden beim Import ohne Auswahl einer Vorlage ausgelesen. Ein einmal angelernter Lieferant wird beim nächsten Beleg selbst erkannt; Korrekturen werden für diesen Lieferanten gemerkt, ebenso Kategorie, Haus und Fahrzeug als Vorschlag. Übernahme weiterhin erst nach Bestätigung.
@@ -51,7 +62,7 @@ Alle bereits vereinbarten Funktionen gehören zum Umsetzungsumfang. Diese Liste 
 ## Backlog für neue Ideen
 Nur nach der aktuellen Umfangsabgrenzung zusätzlich vereinbarte Erweiterungen hier eintragen.
 
-- Eigenständige Arbeitnehmer-Steuererklärung: Lohnsteuerbescheinigung, Werbungskosten, Vorsorge, Sonderausgaben, familienbezogene Angaben, weitere Einkünfte, Jahresregeln, Vergleichsrechnung und Erklärungsvorbereitung. Getrennt vom Immobilien-/Betriebsbestand. Spätere ELSTER-Anbindung nur nach gesonderter Schnittstellen- und Sicherheitsprüfung.
+- **Version 2, nicht Teil der ersten Version (Entscheidung vom 27.12.2026).** In der ersten Version nur als Beta gekennzeichnet. Eigenständige Arbeitnehmer-Steuererklärung: Lohnsteuerbescheinigung, Werbungskosten, Vorsorge, Sonderausgaben, familienbezogene Angaben, weitere Einkünfte, Jahresregeln, Vergleichsrechnung und Erklärungsvorbereitung. Getrennt vom Immobilien-/Betriebsbestand. Spätere ELSTER-Anbindung nur nach gesonderter Schnittstellen- und Sicherheitsprüfung.
 
 ### Rechtsquellen und Bescheide (0.3)
 - Text-Themensichtung, Quellenarchiv, Übernahmehistorie und bestätigter Bescheidvergleich umgesetzt. Automatische Volltextbeschaffung, fachlich geprüfte Anwendbarkeit, Live-Abruf und Live-Modellabnahme offen. PDF über HTML-Druckvorlage.

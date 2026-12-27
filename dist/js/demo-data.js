@@ -3,7 +3,32 @@
 
 const rentMatrix=[[450,475,500,525],[480,510,550,590],[460,490,530,570],[500,525,560,600],[455,495,540,585],[470,520,565,595],[485,515,545,575],[450,500,550,600]];
 const streetNames=['Lindenstraße 8','Parkweg 12','Gartenstraße 3','Birkenweg 4','Bergstraße 15','Eichenallee 7','Bachstraße 21','Rosenweg 9'];
-function makeDemo(){const d={master:{},vehicles:[],objects:streetNames.map((name,i)=>({id:String.fromCharCode(97+i),name,units:['WE 01','WE 02','WE 03','WE 04']})),entries:[],docs:[],templates:[],reviews:{},profile:'offen',analysisFacts:{},demoVersion:2};for(let y of [2026,2027])for(let m=1;m<=12;m++)for(let [i,o] of d.objects.entries())for(let [j,u] of o.units.entries())d.entries.push({id:id(),date:`${y}-${String(m).padStart(2,'0')}-01`,object:o.id,unit:u,kind:'Einnahme',category:'Kaltmiete',label:y===2027?'Miete · Planung':'Miete · Muster',amount:rentMatrix[i][j],demo:true,planned:y===2027});addDemoCosts(d);return d}
+// Beispieldaten passend zum Profil: ohne Gewerbe keine Fahrzeuge, nur angestellt keine Häuser.
+function makeDemo(audience){
+ const d=fullDemo();if(!audience||audience.business||!Object.values(audience).some(Boolean))return d;
+ d.vehicles=[];d.entries=d.entries.filter(e=>!e.vehicleId);if(audience.landlord)return d;
+ d.objects=[];d.entries=[];d.master={};
+ const add=(date,kind,category,label,amount,supplier='')=>d.entries.push({id:id(),date,object:'',unit:'',kind,category,label,amount,supplier,demo:true,planned:false});
+ for(let m=1;m<=12;m++)add(`2026-${String(m).padStart(2,'0')}-28`,'Einnahme','Sonstige Einnahme','Nettogehalt · Muster',2850);
+ add('2026-02-10','Ausgabe','Arbeitsmittel und Ausstattung','Bürostuhl · Muster',249,'Muster-Möbelhaus');add('2026-05-19','Ausgabe','Arbeitsmittel und Ausstattung','Fachbuch · Muster',59.9,'Muster-Buchhandlung');add('2026-09-03','Ausgabe','Beratung und Büro','Fortbildung · Muster',420,'Muster-Akademie');
+ return d;
+}
+// Vermieter, Mieter und laufende Verträge zu den Musterwohnungen, alle Namen erfunden.
+function addDemoTenants(d){
+ const first=['Anna','Ben','Clara','David','Eva','Felix','Greta','Hannes'],last=['Musterfrau','Beispiel','Probst','Testmann'];
+ const table=d.master={'Vermieter':[{'Vermieter-ID':'V-001',Typ:'Privatperson','Name / Firma':'Erika Muster','Straße und Hausnummer':'Musterweg 1',PLZ:'12345',Ort:'Musterstadt'}],'Häuser':[],'Wohnungen':[],'Mieter':[],'Mietverträge':[],'Vertragspartner':[]};
+ for(const [i,o] of d.objects.entries()){
+  o.ownerId='V-001';table['Häuser'].push({'Haus-ID':o.id,'Vermieter-ID':'V-001',Bezeichnung:o.name});
+  for(const [j,unit] of o.units.entries()){
+   const no=String(i*4+j+1).padStart(3,'0'),rent=rentMatrix[i][j];
+   table['Wohnungen'].push({'Wohnungs-ID':'W-'+no,'Haus-ID':o.id,Bezeichnung:unit});
+   table['Mieter'].push({'Mieter-ID':'M-'+no,Vorname:first[i],'Nachname / Firma':last[j]});
+   table['Mietverträge'].push({'Vertrag-ID':'MV-'+no,'Wohnungs-ID':'W-'+no,Mietbeginn:`${2018+i%6}-0${1+j*2}-01`,'Mietende (optional)':'','Kaltmiete EUR':rent,'Nebenkosten EUR':null,'Kaution EUR':rent*3});
+   table['Vertragspartner'].push({'Vertrag-ID':'MV-'+no,'Mieter-ID':'M-'+no,Rolle:'Hauptmieter'});
+  }
+ }
+}
+function fullDemo(){const d={master:{},vehicles:[],objects:streetNames.map((name,i)=>({id:String.fromCharCode(97+i),name,units:['WE 01','WE 02','WE 03','WE 04']})),entries:[],docs:[],templates:[],reviews:{},profile:'offen',analysisFacts:{},demoVersion:2};for(let y of [2026,2027])for(let m=1;m<=12;m++)for(let [i,o] of d.objects.entries())for(let [j,u] of o.units.entries())d.entries.push({id:id(),date:`${y}-${String(m).padStart(2,'0')}-01`,object:o.id,unit:u,kind:'Einnahme',category:'Kaltmiete',label:y===2027?'Miete · Planung':'Miete · Muster',amount:rentMatrix[i][j],demo:true,planned:y===2027});addDemoTenants(d);addDemoCosts(d);return d}
 function addDemoCosts(d){
  if(d.demoCostVersion===1)return;
  d.vehicles=[{id:'demo-pkw',name:'Muster-Pkw',type:'Pkw',purchaseDate:'2025-12-01',price:40000,listPrice:40000,life:6,share:70,demo:true},{id:'demo-werkstatt',name:'Muster-Werkstattwagen',type:'Werkstattwagen (2 Sitze)',purchaseDate:'2025-12-01',price:25000,listPrice:25000,life:9,share:100,demo:true}];

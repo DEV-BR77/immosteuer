@@ -122,3 +122,13 @@ assert.strictEqual(evalJS(`assignCategories('Ausgabe','Handwerker','Kaltmiete')`
 assert.strictEqual(evalJS(`assignCategories('Ausgabe','Handwerker','Reparatur')`),1);
 assert.strictEqual(evalJS(`data.entries.map(e=>e.category+':'+(e.originalCategory||'')).join('|')`),'Reparatur:Handwerker|Versicherung:|Handwerker:');assert(repairs().includes('100,00'));
 console.log('Fixed categories: import names, repair totals, confirmed assignment keeps original OK.');
+
+// Direct answers from the bookings, without the language model.
+evalJS(`data.entries=[{date:'2026-03-01',kind:'Ausgabe',category:'Reparatur',amount:100,object:'a',label:'x'},{date:'2026-04-01',kind:'Ausgabe',category:'Heizung',amount:50,object:'b',label:'x'},{date:'2025-04-01',kind:'Ausgabe',category:'Heizung',amount:7,object:'b',label:'x'},{date:'2026-04-01',kind:'Einnahme',category:'Kaltmiete',amount:900,object:'b',label:'x'}];data.demoVersion=0;year='2026'`);
+const bookingAnswer=q=>evalJS(`(localDataAnswer(${JSON.stringify(q)})||{}).answer||null`),thisYear=new Date().getFullYear();
+assert(bookingAnswer('Wie hoch waren meine Ausgaben dieses Jahr?').includes(`Gesamtportfolio · ${thisYear}`));
+for(const q of ['Wie hoch waren meine Ausgaben in 2026?','Wie viel habe ich ausgegeben?','Was waren meine Ausgaben?','Bitte zeig mir die Ausgaben','Wie hoch waren die Ausgaben für alle Häuser?'])assert(bookingAnswer(q)?.includes('150,00'),q+' '+bookingAnswer(q));
+assert(bookingAnswer('Wie hoch waren die Ausgaben für Reparaturen?').includes('100,00'));assert(bookingAnswer('Wie hoch waren die Ausgaben im Jahr 2025?').includes('7,00'));
+assert(bookingAnswer('Wie viel habe ich eingenommen?').includes('900,00'));
+assert.strictEqual(bookingAnswer('Wie hoch waren die Ausgaben für Dachrinnen?'),null);
+console.log('Direct booking answers: past tense, calendar year, category and unknown topics OK.');

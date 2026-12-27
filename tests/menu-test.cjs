@@ -49,7 +49,7 @@ same(run(`['Öffne Geld','Zeige Stammdaten','Öffne Unbekanntes'].map(assistantN
 run(`data.audience={landlord:true};data.objects[0].units.push('Neu');go('Übersicht')`);
 assert(get('#content').innerHTML.includes('Nächste Aufgaben'));
 assert(run('nextTasks()').some(t=>t.action==='contracts'));
-run('data=emptyPortfolio();data.audience={landlord:true}');assert.strictEqual(run('nextTasks()[0].action'),'objects');
+run('data=emptyPortfolio();data.audience={landlord:true};data.setupHidden=true');assert.strictEqual(run('nextTasks()[0].action'),'objects');
 for(const p of all){run(`go(${JSON.stringify(p)})`);assert.doesNotThrow(()=>JSON.parse(run('aiContext()')),p)}
 // „Aufnehmen“ reagiert auch ohne eingerichtete Spracheingabe und nennt den Grund.
 context.navigator={mediaDevices:{}};

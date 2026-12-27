@@ -55,7 +55,7 @@ class VaultStoreTests(unittest.TestCase):
     def test_http_routes(self):
         import app
         with app.ThreadingHTTPServer(('127.0.0.1',0),app.Handler) as server:
-            server.vault=self.store;base=f'http://127.0.0.1:{server.server_port}'
+            server.vault=self.store;server.demo=VaultStore(Path(self.dir.name)/'demo.sqlite3');base=f'http://127.0.0.1:{server.server_port}'
             threading.Thread(target=server.serve_forever,daemon=True).start()
             opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
             def call(path,body=None,**headers):
@@ -79,6 +79,15 @@ class VaultStoreTests(unittest.TestCase):
                 self.assertEqual(call('/api/vault/file/put',{'key':'gross','file':big}),{'stored':True})
                 self.assertEqual(call('/api/vault/file/get',{'key':'gross'}),{'file':big})
                 self.assertEqual(call('/api/vault/file/delete',{'key':'gross'}),{'deleted':True})
+                # Demo and own data never mix.
+                self.assertEqual(call('/api/demo'),{'revision':0,'metadata':None})
+                self.assertEqual(call('/api/demo/replace',{'revision':0,'metadata':metadata('demo'),'files':{'d':file('demo')}}),{'revision':1})
+                self.assertEqual(call('/api/vault/file/get',{'key':'d'}),{'file':None})
+                self.assertEqual(call('/api/demo/delete',{}),{'revision':0})
+                self.assertEqual(call('/api/demo'),{'revision':0,'metadata':None});self.assertEqual(call('/api/demo/file/get',{'key':'d'}),{'file':None})
+                self.assertEqual(call('/api/vault')['metadata'],metadata('eins'));self.assertEqual(status('/api/vault/delete',{}),404)
+                with opener.open(base+'/ImmoSteuer-Stammdatenimport.xlsx',timeout=20) as r:self.assertEqual(r.read(2),b'PK')
+                self.assertEqual(status('/README.md'),404)
             finally:server.shutdown()
 
 if __name__=='__main__':unittest.main()
