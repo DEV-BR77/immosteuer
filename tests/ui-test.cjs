@@ -28,3 +28,11 @@ assert.strictEqual(monthlyGrouped.table.rows.reduce((sum,r)=>sum+r.values[0],0),
 const one=ask('Wie hoch sind die Einnahmen je Wohnung f\u00fcr Lindenstra\u00dfe 8?');assert.strictEqual(one.table.rows.length,4);
 evalJS(`aiState.answer=localDataAnswer('Wie hoch sind die Einnahmen pro Haus?');renderAIAnswer()`);assert(get('#aiAnswer').innerHTML.includes('<table>'));assert(get('#aiAnswer').innerHTML.includes('Lindenstra'));assert(!get('#aiSources').innerHTML.includes('Keine passenden Quellenausz'));
 console.log('Eight houses, 32 units, monthly grouping, named object and grouped result markup OK.');
+
+const garden=ask('Hier hoch sind die Einnahmen in der Gartenstra\u00dfe 3.');
+assert(garden.answer.includes('24.600'));assert(!garden.answer.includes('201.120'));
+const unknown=ask('Wie hoch sind die Einnahmen in der Gartenstra\u00dfe 30?');
+assert(unknown.clarification);assert(!unknown.answer.includes('201.120'));
+const spelling=ask('Wie hoch sind die Einnahmen in der Gartenstrasse 3?');assert(spelling.answer.includes('24.600'));
+evalJS(`aiState.answer=null;aiState.busy=true;renderAIAnswer()`);assert(get('#aiAnswer').textContent.includes('verarbeitet'));evalJS(`aiState.busy=false`);
+console.log('Transcription correction, exact address, unmatched address and new-request status OK.');
