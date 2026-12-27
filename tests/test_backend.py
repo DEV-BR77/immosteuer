@@ -1,4 +1,4 @@
-import json,sys,tempfile,unittest
+import json,sys,tempfile,unittest,io,wave
 from pathlib import Path
 from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
@@ -39,6 +39,13 @@ class BackendTests(unittest.TestCase):
   result=model_manager.catalogue(self.root,lambda *a,**k:{'models':[{'name':'qwen3:4b'}]},'qwen3:4b')
   self.assertEqual(len(result['models']),7);self.assertEqual(sum(m['installed'] for m in result['models']),1)
   model_manager.write_config(self.root,'qwen3:8b');self.assertEqual(json.loads((self.root/'config.json').read_text())['model'],'qwen3:8b')
+ def test_spoken_currency_and_pauses(self):
+  self.assertEqual(voice.speech_lines('Einnahmen: 201.120,00 \u20ac\n-12,05 Euro\n0,00 EUR'),['Einnahmen: 201120 Euro','minus 12 Euro und 5 Cent','0 Euro'])
+  class FakePiper:
+   def synthesize_wav(self,text,wav):
+    wav.setnchannels(1);wav.setsampwidth(2);wav.setframerate(1000);wav.writeframes(b'\x01\x00'*100)
+  with wave.open(io.BytesIO(voice.synthesize_with_pauses(FakePiper(),'Zeile eins\nZeile zwei')),'rb') as wav:
+   self.assertEqual(wav.getnframes(),500);pcm=wav.readframes(500);self.assertEqual(pcm[200:800],bytes(600))
  def test_voice_absent_safe(self):
   v=voice.voice_status(self.root);self.assertFalse(v['stt']);self.assertFalse(v['tts'])
  def test_year_validate(self):

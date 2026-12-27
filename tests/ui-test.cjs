@@ -7,3 +7,10 @@ assert(evalJS(`docDate({fields:[{name:'Datum',value:'1.2.2026'}]})`)==='2026-02-
 const csvCheck=evalJS(`JSON.stringify((()=>{let p=parseCSV('Datum;Objekt;Einheit;Art;Betrag;Beschreibung\\n01.01.2026;CSV-Haus;WE 01;Einnahme;500,00;"Text; mit Semikolon"\\n01.01.2026;CSV-Haus;WE 01;Einnahme;500,00;"Text; mit Semikolon"');let r=analyzeCSV(p,{date:0,object:1,unit:2,kind:3,amount:4,label:5},true);return {valid:r.valid.length,dup:r.duplicate,errors:r.errors.length,newObjects:r.newObjects}})())`);assert.deepStrictEqual(JSON.parse(csvCheck),{valid:1,dup:1,errors:0,newObjects:1});
 assert(evalJS(`localDataAnswer('Zeige Einnahmen für Lindenstraße 8').answer`).includes('Lindenstraße 8'));
 assert.strictEqual(evalJS(`parseMoney('1.234,56 EUR')`),1234.56);console.log('CSV preview, duplicate prevention, direct data query and German amount conversion OK.');
+
+const rentAnswer=JSON.parse(evalJS(`JSON.stringify(localDataAnswer('Wie hoch sind die Mieteinnahmen?'))`));
+assert(rentAnswer.answer.includes('201.120'));assert(!rentAnswer.answer.includes('Ausgaben'));assert(!rentAnswer.answer.includes('Zahlungssaldo'));assert(!rentAnswer.speech.includes('Gewinn'));
+const balanceAnswer=JSON.parse(evalJS(`JSON.stringify(localDataAnswer('Wie hoch ist der Zahlungssaldo?'))`));
+assert(balanceAnswer.note.includes('Gewinn'));assert(!balanceAnswer.speech.includes('Gewinn'));
+const monthlyAnswer=evalJS(`localDataAnswer('Wie hoch sind die Mieteinnahmen pro Monat?').answer`);assert(monthlyAnswer.includes('16.760'));
+console.log('Targeted rental income, monthly average and separate balance notes OK.');

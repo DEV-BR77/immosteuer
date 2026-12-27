@@ -1,6 +1,6 @@
 """Offline voice helpers. Optional dependencies, no cloud or background recording."""
 from __future__ import annotations
-import base64, binascii, io, os, tempfile, threading, wave
+import base64, binascii, io, os, re, tempfile, threading, wave
 from pathlib import Path
 import importlib.util
 
@@ -41,6 +41,38 @@ def transcribe(root: Path, encoded: str, mime: str, model='small', device='cpu')
             return ' '.join(s.text.strip() for s in segments).strip()
         except Exception as e:raise RuntimeError('Lokale Spracherkennung fehlgeschlagen. Bei CUDA: NVIDIA-Treiber, CUDA/cuDNN und freien VRAM prüfen oder CPU wählen.') from e
 
+def speech_lines(text):
+    """Prepare German currency for speech, while retaining cents if nonzero."""
+    def money(match):
+        sign, whole, cents = match.groups()
+        amount = whole.replace('.', '').replace(' ', '').replace('\u00a0', '').replace('\u202f', '')
+        prefix = 'minus ' if sign in ('-', '−') else ''
+        return prefix + amount + ' Euro' + (' und ' + str(int(cents)) + ' Cent' if cents and int(cents) else '')
+    text = re.sub(r'(?<![\w.,])([−-]?)(\d{1,3}(?:[. \u00a0\u202f]\d{3})+|\d+)(?:,(\d{2}))?\s*(?:€|EUR\b|Euro\b)', money, text, flags=re.IGNORECASE)
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    return lines[:47] + [' '.join(lines[47:])] if len(lines) > 48 else lines
+
+
+def synthesize_with_pauses(model, text, pause_seconds=0.30):
+    """Join independently synthesized lines with actual PCM silence."""
+    output = io.BytesIO()
+    with wave.open(output, 'wb') as wav:
+        for index, line in enumerate(speech_lines(text)):
+            part = io.BytesIO()
+            with wave.open(part, 'wb') as segment:
+                model.synthesize_wav(line, segment)
+            part.seek(0)
+            with wave.open(part, 'rb') as segment:
+                if index == 0:
+                    wav.setnchannels(segment.getnchannels())
+                    wav.setsampwidth(segment.getsampwidth())
+                    wav.setframerate(segment.getframerate())
+                else:
+                    wav.writeframes(b'\x00' * (int(wav.getframerate() * pause_seconds) * wav.getnchannels() * wav.getsampwidth()))
+                wav.writeframes(segment.readframes(segment.getnframes()))
+    return output.getvalue()
+
+
 def speak(root: Path, text: str, voice='de_DE-thorsten-medium'):
     global _piper,_piper_key
     if voice not in PIPER_VOICES:raise ValueError('Unzulässige Stimme.')
@@ -51,6 +83,4 @@ def speak(root: Path, text: str, voice='de_DE-thorsten-medium'):
         except ImportError:from piper import PiperVoice
         if _piper is None or _piper_key!=voice:
             _piper=PiperVoice.load(str(root/'voice'/(voice+'.onnx')));_piper_key=voice
-        output=io.BytesIO()
-        with wave.open(output,'wb') as wav:_piper.synthesize_wav(text,wav)
-        return base64.b64encode(output.getvalue()).decode('ascii')
+        return base64.b64encode(synthesize_with_pauses(_piper, text)).decode('ascii')

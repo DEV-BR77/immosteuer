@@ -2,6 +2,13 @@
 
 Alle relevanten Änderungen werden hier verständlich beschrieben. Die technische Historie und Branch-/Merge-Referenzen werden über `python scripts/git_history.py` aus Git generiert; GitHub Actions protokolliert die auslösenden Push-/PR-Ereignisse separat.
 
+## [0.2.4] - 2026-12-27 (Sprachausgabe)
+
+- Zielgerichtete lokale Datenantworten: Mieteinnahmen, Ausgaben und Zahlungssaldo getrennt; fachliche Hinweise nur wo relevant und nicht als Sprachausgabe.
+- Volle Euro ohne Null-Cent, sonst Euro und Cent; 300 ms Pause zwischen Zeilen in Piper-Audios.
+- Markierte technische Modell-Denktexte werden vor der Antwortanzeige entfernt.
+- Monatsdurchschnitt wird explizit als Jahressumme geteilt durch 12 berechnet.
+
 ## [0.2.3] - 2026-12-27 (Whisper-Kompatibilitaet)
 
 - PyAV auf die kompatible Versionsreihe vor Version 19 begrenzt; verhindert Audio-Dekodierfehler bei faster-whisper 1.2.1.
