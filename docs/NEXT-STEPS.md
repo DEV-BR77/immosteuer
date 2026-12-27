@@ -32,6 +32,7 @@ Alle bereits vereinbarten Funktionen gehören zum Umsetzungsumfang. Diese Liste 
 ## Belege automatisch auslesen (Anforderung vom 27.12.2026)
 - Ziel: Belege werden beim Import ohne Auswahl einer Vorlage ausgelesen. Ein einmal angelernter Lieferant wird beim nächsten Beleg selbst erkannt; Korrekturen werden für diesen Lieferanten gemerkt, ebenso Kategorie, Haus und Fahrzeug als Vorschlag. Übernahme weiterhin erst nach Bestätigung.
 - Stand heute: Texterkennung läuft beim Import automatisch. HORNBACH und GLOBUS sind fest eingebaut, bei anderen Belegen werden nur übliche Bezeichnungen wie „Rechnungsbetrag“ gesucht. Angelernte Vorlagen müssen von Hand gewählt werden und merken sich keinen Lieferanten. Die Kategorie wird nicht vorgeschlagen.
+- Befunde aus dem Windows-Test: Bei HORNBACH bleibt die Rechnungsnummer leer. Beim Anlernen eines Bereichs wird die Beschriftung mit übernommen („Auftragsnummer: …“ statt nur der Nummer). Beschriftungen vor dem Wert abtrennen; jede Korrektur von Hand als solche erkennen und für den Lieferanten speichern.
 - Vorgeschlagene Einordnung: eigenes Paket nach Einstieg und Menü, vor Mieterverwaltung und Bankimport.
 
 ## Gesamtabnahme – Design und Seitenkonzept
