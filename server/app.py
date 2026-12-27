@@ -318,7 +318,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_json(200,voice_status(self.server.db_path.parent))
         elif path=='/api/config':
             self.send_json(200,{'ocrLocal':local_ocr_ready()})
-        elif path=='/' or path in {'/index.html','/app.js','/style.css'} or path.startswith('/vendor/'):
+        elif path=='/' or path in {'/index.html','/app.js','/style.css','/tax-year-rules.js'} or path.startswith('/vendor/'):
             target=Path(self.translate_path(path)).resolve()
             if not target.is_relative_to(DIST.resolve()) or (path!='/' and not target.is_file()):
                 self.send_error(404);return
@@ -329,7 +329,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_HEAD(self):
         if not self.authorized():return
         path=urlsplit(self.path).path
-        if path=='/' or path in {'/index.html','/app.js','/style.css'} or path.startswith('/vendor/'):
+        if path=='/' or path in {'/index.html','/app.js','/style.css','/tax-year-rules.js'} or path.startswith('/vendor/'):
             target=Path(self.translate_path(path)).resolve()
             if target.is_relative_to(DIST.resolve()) and (path=='/' or target.is_file()):
                 return super().do_HEAD()

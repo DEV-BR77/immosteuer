@@ -11,6 +11,13 @@ class TaxCoreTests(unittest.TestCase):
  def test_browser_catalogue_generated(self):
   from scripts.generate_tax_rules import generate, ROOT
   self.assertEqual((ROOT/'dist'/'tax-year-rules.js').read_text(encoding='utf-8'),generate())
+ def test_browser_catalogue_served(self):
+  import app,threading,urllib.request
+  with app.ThreadingHTTPServer(('127.0.0.1',0),app.Handler) as server:
+   worker=threading.Thread(target=server.serve_forever,daemon=True);worker.start()
+   try:
+    with urllib.request.urlopen(f'http://127.0.0.1:{server.server_port}/tax-year-rules.js',timeout=3) as r:self.assertIn(b'ImmoTaxYearRules',r.read())
+   finally:server.shutdown();worker.join()
  def test_tariff_zones(self):
   # Published BMF table 2.5.2: basic allowance, end of first progression, linear zones.
   for y,basic,zone2,at_zone,at_100k in [('2024',11784,17005,991,31363),('2025',12096,17443,1015,31088),('2026',12348,17799,1034,30864)]:
