@@ -1,10 +1,12 @@
 # Release-Abgrenzung und nächste Schritte
 
-## 0.2.9 – aktueller Teststand
+## 0.2.10 – aktueller Teststand
 - Demo-Kosten, Fahrzeugverwaltung, Kaufzahlungen 2025 und Planwerte 2027
 - Belegverknüpfung, fahrzeugbezogene Buchungen, Kosten-/AfA-Modell
 - Steuerempfehlungen mit Quellen, Sonderausgaben und Arbeitgeberleistungen als Prüfpunkte
 - Bewusster Initial-Reset und Excel-Vorlage; noch kein vollständiger Excel-Importer
+
+- Automatische lokale Steueranalyse beim Start/nach Datenänderungen/alle 30 Minuten; öffentlicher, optionaler Quellenmonitor mit Eingangskorb und fachlicher Einordnung. Live-Abruf der amtlichen Quellen und weitere fachliche Berechnungsregeln offen.
 
 ## 0.3 – KI, Test und Bedienbarkeit
 - Globale kompakte Assistenz, Spracheingabe/-ausgabe und Modellverwaltung ausbauen und Ende-zu-Ende prüfen.
