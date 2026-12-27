@@ -41,6 +41,10 @@ Alle bereits vereinbarten Funktionen gehören zum Umsetzungsumfang. Diese Liste 
 - Startseite: höchstens drei nächste Schritte und drei Empfehlungen. Steuern: Betrag, kurze Erklärung und ein Knopf je Empfehlung. Beträge nur aus echten Angaben, als Schätzung gekennzeichnet.
 - Jede Nutzungsart bringt nur eigene Schritte und Regeln mit, damit Angestellte in Version 2 ohne Umbau dazukommen. Bis dahin trägt die Kachel „Angestellt“ einen Beta-Hinweis.
 
+## Wiederherstellungsschlüssel
+- Beim Festlegen des Passworts einen Schlüssel zum Ausdrucken oder Speichern anbieten, mit dem sich ein neues Passwort setzen lässt. Heute gibt es ohne das Passwort keinen Zugang mehr. Vor der Weitergabe umsetzen; betrifft Tresorformat und Sicherungen, deshalb eigenes Paket.
+- Passwort ändern im geöffneten Bestand.
+
 ## Weitergabe an andere (Vorschlag, noch nicht freigegeben)
 - Nach der Gesamtabnahme `release/0.4.0` nach `main` übernehmen, Tag `v0.4.0` setzen und eine Veröffentlichung mit `ImmoSteuer.zip` anlegen. Der Link zum Weitergeben ist dann `https://github.com/DEV-BR77/immosteuer/releases/latest`. Bis dahin liefert GitHub den alten Stand 0.2.10.
 - Offen davor: `update.cmd`, das die neue Version lädt, vorher sichert und den Ordner `data` unverändert lässt (bis dahin Anleitung in der README); Test auf einem fremden Windows-Rechner; Verschlüsselung der Wissensnotizen; Lizenz für den Quellcode; Freigabe für echte Daten.

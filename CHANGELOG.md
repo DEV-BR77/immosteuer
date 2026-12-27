@@ -23,6 +23,7 @@ Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheite
 - Stammdaten zeigen Namen statt technischer IDs. Beim Mietvertrag wird der Mieter gleich mit ausgewählt.
 - Beim Mieter wählst du Haus und Wohnung direkt aus und trägst Beginn und Miete mit ein; die App legt den Mietvertrag an. Die Liste der Mieter zeigt die Wohnung. Weitere Mieter lassen sich in denselben Vertrag aufnehmen.
 - Beim Anlegen einer Wohnung lässt sich das Haus gleich mit anlegen.
+- Das Passwort lässt sich anzeigen, und Passwortmanager bekommen einen festen Benutzernamen, damit sie es richtig zuordnen.
 - Installation: `install.cmd` weist auf eine nicht entpackte ZIP-Datei hin. Der Python-Platzhalter von Windows bricht die Installation nicht mehr ab. Windows-Skripte haben im Download die passenden Zeilenenden.
 
 ### Behoben: Scans (2026-12-27)

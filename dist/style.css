@@ -65,3 +65,4 @@ body{background:var(--canvas);color:var(--text)}aside{background:var(--side);col
 #aiStatus.working::before{content:'';display:inline-block;width:12px;height:12px;margin-right:8px;vertical-align:-2px;border:2px solid var(--line);border-top-color:var(--text);border-radius:50%;animation:turn 1s linear infinite}
 @keyframes turn{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#aiStatus.working::before{animation-duration:4s}}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%)}
