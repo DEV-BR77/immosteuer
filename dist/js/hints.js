@@ -98,6 +98,7 @@ function allHints(){
   const flats=unitsWithoutContract();if(flats)add('todo','contracts',plural(flats,'Wohnung hat','Wohnungen haben')+' keinen Mietvertrag','Steht eine Wohnung leer, kannst du das dort eintragen.','stepOpen:flat','Eintragen');
   if(missingState.length)add('todo','state',plural(missingState.length,'Haus hat','Häuser haben')+' noch kein Bundesland','Damit findet die App passende Meldungen zur Grundsteuer.','stepOpen:house:'+missingState[0].id,'Eintragen');
  }
+ if(!demoMode&&document.documentElement&&!vaultRecovery)add('todo','recovery','Der Wiederherstellungsschlüssel fehlt','Vergisst du dein Passwort, sind deine Daten sonst verloren.','recoveryNew','Erstellen');
  if(!setupVisible()&&!demoMode&&!backupActive())add('todo','backup','Es läuft keine automatische Sicherung','Bei einem Defekt wären deine Daten verloren.','vaultBackupConfig','Ordner wählen');
  return list;
 }

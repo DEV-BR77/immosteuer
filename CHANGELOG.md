@@ -8,6 +8,13 @@ Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheite
 
 **Kurz gesagt:** Beim ersten Start wählst du Demo oder eigene Daten, und die App führt dich durch die Einrichtung. Das Menü ist aufgeräumt, der Assistent ist auf jeder Seite da, und deine Daten liegen verschlüsselt auf deinem Rechner.
 
+### Passwort ändern und Wiederherstellungsschlüssel (2026-12-27)
+
+- **Wiederherstellungsschlüssel:** Beim Festlegen des Passworts bekommst du einen Schlüssel zum Ausdrucken oder Speichern. Mit **Passwort vergessen?** legst du damit ein neues Passwort fest. Für vorhandene Daten erstellst du ihn unter **Einstellungen → Sicherung**.
+- **Passwort ändern** unter **Einstellungen → Sicherung**. Alle Daten und Dokumente werden dabei neu verschlüsselt.
+- **Sicherungen** lassen sich auch mit dem Schlüssel wiederherstellen.
+- **Behoben:** Sperren und der Wechsel zwischen Demo und eigenen Daten blieben hängen.
+
 ### Nebenkostenabrechnung (2026-12-27)
 
 - **Neue Seite Nebenkosten** unter Immobilien: Kosten aus den Buchungen übernehmen, Fläche oder Personen ergänzen, fertige Abrechnung je Mieter ansehen und als PDF speichern.

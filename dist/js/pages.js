@@ -26,7 +26,7 @@ const ACTIONS={
  initialImport:()=>initialImportUI(),masterNew:()=>editMaster(masterTab,-1),masterEdit:v=>editMaster(masterTab,Number(v)),
  tenantNew:()=>editMaster('Mieter',-1),tenantEdit:v=>editMaster('Mieter',masterRows('Mieter').findIndex(r=>r['Mieter-ID']===v)),contractEdit:v=>editMaster('Mietverträge',masterRows('Mietverträge').findIndex(r=>r['Vertrag-ID']===v)),
  legacyImport:()=>importLegacy(),legacyDelete:()=>deleteLegacy(),browserVaultDelete:()=>deleteBrowserVault(),vaultLock:()=>lockVault(),
- vaultBackup:()=>exportVaultBackup(),vaultRestore:()=>restoreVaultUI(),vaultBackupConfig:()=>chooseBackupFolder(),backupNow:()=>runAutoBackup(true),
+ passwordChange:()=>changePasswordUI(),recoveryNew:()=>recoveryUI(),vaultBackup:()=>exportVaultBackup(),vaultRestore:()=>restoreVaultUI(),vaultBackupConfig:()=>chooseBackupFolder(),backupNow:()=>runAutoBackup(true),
  enrichDemo:()=>{if(!canEnrichDemo(data))return notice('Das geht nur, solange die Demo unverändert ist.');addDemoCosts(data);save();go('Übersicht')},
  reset:async()=>{
   if(prompt('Alle deine Häuser, Buchungen, Fahrzeuge und Dokumente werden gelöscht. Ohne Sicherung lassen sie sich nicht wiederherstellen. Die Demo bleibt erhalten. Tippe LÖSCHEN ein, um fortzufahren.')!=='LÖSCHEN')return;

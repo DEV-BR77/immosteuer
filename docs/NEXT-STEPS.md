@@ -41,10 +41,6 @@ Alle bereits vereinbarten Funktionen gehören zum Umsetzungsumfang. Diese Liste 
 - Umgesetzt: eine Ablaufliste (`dist/js/setup.js`), Seite je Haus mit Bearbeiten, vereinfachte Startseite und Steuerseite (`dist/js/taxes.js`), Beta-Hinweis bei „Angestellt“. Jede Nutzungsart bringt nur eigene Schritte und Regeln mit, damit Angestellte in Version 2 ohne Umbau dazukommen.
 - Offen: fachliche Abnahme der Beträge, geerbte und geschenkte Häuser, eigene Nutzung und verbilligte Vermietung, Gebäude ohne Wohnungen, kürzere Nutzungsdauer laut Gutachten, höhere Abschreibung bei Neubau und Denkmal.
 
-## Wiederherstellungsschlüssel
-- Beim Festlegen des Passworts einen Schlüssel zum Ausdrucken oder Speichern anbieten, mit dem sich ein neues Passwort setzen lässt. Heute gibt es ohne das Passwort keinen Zugang mehr. Vor der Weitergabe umsetzen; betrifft Tresorformat und Sicherungen, deshalb eigenes Paket.
-- Passwort ändern im geöffneten Bestand.
-
 ## Weitergabe an andere (Vorschlag, noch nicht freigegeben)
 - Nach der Gesamtabnahme `release/0.4.0` nach `main` übernehmen, Tag `v0.4.0` setzen und eine Veröffentlichung mit `ImmoSteuer.zip` anlegen. Der Link zum Weitergeben ist dann `https://github.com/DEV-BR77/immosteuer/releases/latest`. Bis dahin liefert GitHub den alten Stand 0.2.10.
 - Umgesetzt: Hinweis auf neue Versionen und Aktualisierung per Knopf. Die Veröffentlichung muss `ImmoSteuer.zip` heißen und genau einen Ordner enthalten.
