@@ -1,0 +1,18 @@
+name: Fresh Windows installation
+on:
+  push:
+    paths: ['install.*', 'scripts/**', 'server/voice.py', '.github/workflows/windows-install.yml']
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install like a new user
+        shell: cmd
+        run: install.cmd -NoLaunch < nul
+      - name: Speech output and recognition work offline
+        shell: powershell
+        run: .\.venv\Scripts\python.exe tests\voice_check.py
