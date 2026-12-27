@@ -20,3 +20,10 @@ assert(ev('analysisFindings("2024").some(x=>x.title==="Steuerbescheide abgleiche
 assert(!ev('analysisFindings("2026").some(x=>x.title==="Steuerbescheide abgleichen")'));
 assert(store.has('immosteuer-v1'));assert(ev('year==="2027"'));
 console.log('Automatic analysis: changed-year refresh, acknowledgement persistence, document evidence, resolved item, assessment-year separation OK');
+
+// A saved calculation may not be presented as current after supporting data changes.
+ev(`data.personalTax={'2026':{evidence:taxEvidenceSignature('2026'),parameters:{},result:{version:globalThis.ImmoTaxRuleVersion,candidates:[{label:'Testabzug',tax_difference_model:100}],combined:null}}}`);
+assert(ev(`analysisFindings('2026').some(x=>x.title==='Persönliche Einkommensteuer & Abzüge'&&x.status==='Optimierungspotenzial')`));
+ev(`data.entries.push({id:'stale-test',date:'2026-03-10',kind:'Ausgabe',amount:3,category:'Test',label:'Test'})`);
+assert(ev(`analysisFindings('2026').some(x=>x.title==='Persönliche Einkommensteuer & Abzüge'&&x.status==='Daten fehlen')`));
+console.log('Saved personal estimate invalidated when underlying evidence changes.');

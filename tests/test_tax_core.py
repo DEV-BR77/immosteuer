@@ -43,3 +43,12 @@ class TaxCoreTests(unittest.TestCase):
   self.assertEqual(ctx.execute('calculate_staff',p),core.calculate({'model':'staff','parameters':p}))
   p=dict(income=100000,cost=30000,afa=10000,private_rate=30,trade_rate=32,switch_cost=1000)
   self.assertEqual(ctx.execute('compare_tax_structure',p),core.calculate({'model':'structure','parameters':p}))
+
+ def test_personal_optimization_per_child_and_overlap(self):
+  base=self.sample(additional_deduction=1000);p=dict(base=base,pension=1500,health=800,other=0,childcare=[{'eligible_cost':8000,'confirmed':True},{'eligible_cost':1000,'confirmed':True}],nonoverlap_confirmed=False)
+  r=core.personal_optimization(p);self.assertEqual(r['childcare_by_child'],[4800,800]);self.assertIsNone(r['combined']);self.assertEqual(len(r['candidates']),4)
+  p['nonoverlap_confirmed']=True;r=core.personal_optimization(p);self.assertEqual(r['combined']['deduction_model'],8900);self.assertEqual(r['combined']['tax_difference_model'],r['baseline']['tariff_tax']-r['combined']['alternative_tariff_tax']);self.assertNotEqual(r['combined']['tax_difference_model'],sum(c['tax_difference_model'] for c in r['candidates']))
+  p['base']=self.sample(year='2024');r=core.personal_optimization(p);self.assertEqual(r['childcare_by_child'],[4000,666.67]);p['childcare'][0]['confirmed']=False
+  with self.assertRaises(ValueError):core.personal_optimization(p)
+ def test_formula_examples(self):
+  self.assertEqual(core.formula('annual_afa',basis=1000000,rate=.02),D('20000'));self.assertEqual(core.formula('staff_cost',wage=603,employer_rate=.3117,extra=150),D('9641.4612'));self.assertEqual(core.formula('vehicle_months',year_start=2025*12,purchase_start=2025*12+11,life=6),1)
