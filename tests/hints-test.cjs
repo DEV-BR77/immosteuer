@@ -60,4 +60,8 @@ run(`data.entries.push({id:'mat',date:'2026-05-02',object:'a',unit:'',kind:'Ausg
 assert.strictEqual(submit({part0:'60',part1:'30'}),undefined);assert.strictEqual(run(`data.entries.filter(e=>e.label==='Farbe').length`),1,'sum must match');
 submit({part0:'60',part1:'40'});assert.deepStrictEqual(plain(`data.entries.filter(e=>e.label==='Farbe').map(e=>[e.object,e.amount,e.docId])`),[['a',60,'d1'],['b',40,'d1']]);
 for(const action of ['spreadOpen','staffOpen','investOpen','structureOpen'])run(`act('${action}')`);
+// Ein Vermieter mit eigenen Fahrzeugen oder Buchungen ohne Objekt lässt sich nicht löschen.
+run(`masterRows('Vermieter').push({'Vermieter-ID':'tmp','Name / Firma':'Ohne Haus'});data.vehicles=[...(data.vehicles||[]),{id:'v-tmp',ownerId:'tmp'}];deleteOwner('tmp')`);assert(run(`owners().some(o=>o.id==='tmp')`));
+run(`data.vehicles.pop();data.entries.push({id:'e-tmp',object:'',ownerId:'tmp',date:'2026-01-01',amount:1,kind:'Ausgabe',label:'Test'});deleteOwner('tmp')`);assert(run(`owners().some(o=>o.id==='tmp')`));
+run(`data.entries.pop();deleteOwner('tmp')`);assert(!run(`owners().some(o=>o.id==='tmp')`));
 console.log('owner taxes, tariff cross-check, hints, news matching and margin checks passed');

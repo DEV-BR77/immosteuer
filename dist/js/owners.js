@@ -76,6 +76,8 @@ function ownerUI(key){
 function setHouseOwner(house,key){house.ownerId=key;houseRowForWrite(house)['Vermieter-ID']=key}
 function deleteOwner(key){
  if(ownerHouses(key).length)return notice('Diesem Vermieter gehören noch Häuser. Ordne sie zuerst einem anderen zu.');
+ const vehicles=(data.vehicles||[]).filter(v=>v.ownerId===key).length,entries=data.entries.filter(e=>!e.object&&e.ownerId===key).length;
+ if(vehicles||entries)return notice(`Diesem Vermieter sind noch ${[vehicles&&(vehicles===1?'ein Fahrzeug':vehicles+' Fahrzeuge'),entries&&(entries===1?'eine Buchung ohne Objekt':entries+' Buchungen ohne Objekt')].filter(Boolean).join(' und ')} zugeordnet. Ordne sie zuerst einem anderen zu.`);
  if(!confirm('Diesen Vermieter löschen?'))return;
  data.master['Vermieter']=masterRows('Vermieter').filter(r=>r['Vermieter-ID']!==key);if(data.ownerTax)delete data.ownerTax[key];
  $('#modal').close();save();render();
