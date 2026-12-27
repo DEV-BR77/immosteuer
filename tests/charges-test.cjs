@@ -23,6 +23,8 @@ run(`data=emptyPortfolio();data.audience={landlord:true};data.objects=[{id:'h',n
 assert.strictEqual(run('chargeYear'),'2025');
 // Vorauszahlung aus Buchungen, bei Warmmiete nur der Teil über der Kaltmiete.
 same(`chargeTenancies().map(c=>prepaidOf(c))`,[120000,48000]);
+// Auszug am 15. Juni und anteilige Warmmiete von 240 €: davon sind 40 € Vorauszahlung.
+same(`(()=>{const c=rentContract('vb'),e=data.entries.find(e=>e.category==='Warmmiete'&&e.date==='2025-06-03');c['Mietende (optional)']='2025-06-15';e.amount=240;const part=bookedPrepaid(c);e.amount=480;const whole=bookedPrepaid(c);c['Mietende (optional)']='2025-06-30';return [part,whole]})()`,[44000,48000]);
 // Kosten aus Buchungen: zusammengefasst, Reparaturen und fremde Jahre bleiben draußen, die Art ist vorgeschlagen.
 same(`openChargeEntries().map(g=>[g.title,g.cents,g.type])`,[['Grundsteuer',60000,1],['Abwasser Stadtwerke',36500,3],['Heizung reparatur Pumpe',20000,'']]);
 run(`act('chargeImport')`);submit({group0:'1',group1:'3',group2:'no'});

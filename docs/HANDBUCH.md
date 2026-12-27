@@ -5,7 +5,7 @@
 2. Den Modell- und Bibliotheksdownload abwarten. Bei Fehlermeldung nicht ignorieren: nach Behebung `install.cmd` erneut starten.
 3. Die Web-App öffnet auf `http://127.0.0.1:8765`. Danach genügt `start.cmd`. Startfenster offen lassen; beim Schließen endet die App. `stop.cmd` beendet sie ebenfalls. Ollama läuft ohne Fenster im Hintergrund weiter; das Sprachmodell gibt den Speicher nach 15 Minuten ohne Frage frei.
 4. **Hell oder dunkel:** Mit dem Knopf Sonne/Mond unten links umschalten. Beim ersten Start richtet sich die App nach Windows.
-5. Zum Üben gibt es die Demo mit acht Musterhäusern.
+5. Zum Üben gibt es die Demo mit acht Musterhäusern. Dort sind auch Kontoauszug, Mieteingänge und eine Nebenkostenabrechnung schon vorbereitet.
 6. **Demo oder eigene Daten:** Beim ersten Start wählst du eine Kachel. Die Demo enthält Beispieldaten und braucht kein Passwort. Für eigene Daten legst du ein Passwort fest und bekommst danach einen Wiederherstellungsschlüssel. Mit dem Schalter links über dem Menü wechselst du später zwischen **Demo** und **Meine Daten**. Beide Bestände sind getrennt. Nach dem Wechsel in die Demo und zurück brauchst du kein Passwort.
 7. **Nutzungsart:** Private Vermietung, gewerbliche Vermietung oder Gewerbe. **Angestellt** ist eine Beta zum Ausprobieren. Mehrere Kacheln sind möglich, ändern unter **Einstellungen → Mein Profil**. Seiten mit vorhandenen Daten bleiben immer sichtbar. Die Auswahl ist keine steuerliche Einordnung.
 8. **Einrichtung:** Eine Liste zeigt, was die App wissen möchte: Vermieter, Haus, Kauf, Darlehen, Wohnung und Mieter, Fahrten, Einkommen, Sicherung. Das Einkommen ist freiwillig: Damit rechnet die App deine Ersparnis in Euro aus. Bei Gewerbe kommen Fahrzeug und geplante Anschaffungen dazu. Fehlt dir etwas, trag ein, was du hast, und klicke auf **Speichern** oder **Später**. Trifft ein Schritt nicht zu, gibt es dafür einen eigenen Knopf, zum Beispiel **Kein Darlehen**. Erledigte Schritte änderst du mit **Bearbeiten**. Bei vielen Wohnungen hilft **Aus Excel übernehmen** unter der Liste.
@@ -51,7 +51,7 @@ Erkannte Werte sind Vorschläge und müssen geprüft werden. Früher gespeichert
 - **Aufteilen**: War Material für mehrere Häuser, in der Buchung **Auf Häuser aufteilen** wählen. Jedes Haus bekommt seinen Teil, der Beleg gehört zu allen.
 - **Auswertung**: Überschuss je Haus, Kostenarten und Lieferanten eines Jahres.
 - **Geplante Buchungen** sind keine Zahlungen. Du siehst sie mit dem Filter **Art → Geplante**.
-- **CSV einlesen**: UTF-8-Kopfzeile, semikolon-, komma- oder tabgetrennt, Anführungszeichen werden unterstützt. Spalten zuordnen, Vorschau prüfen. Datum und Betrag erforderlich; vorhandene Beträge ohne Art werden anhand des Vorzeichens eingestuft, positive als Einnahmen. Zum Anlegen unbekannter Häuser/Wohnungen das Kontrollkästchen bestätigen. Fehlerzeilen blockieren Import. Bereits vorhandene Buchungen werden als Dubletten übersprungen. Wiederholt sich eine Zahlung innerhalb der Datei, nennt die Vorschau die Zeilen; mit **Gleiche Zeilen innerhalb der Datei als eigene Zahlungen übernehmen** werden echte Doppelzahlungen gebucht. „1.234“ gilt als 1.234 €, nicht eindeutige Beträge wie „1,234“ und Einnahmen mit negativem Betrag werden als Fehler gemeldet. Abweichend gebuchte tatsächliche Duplikate müssen weiterhin geprüft werden. Keine automatische Bankabstimmung.
+- **CSV einlesen**: UTF-8-Kopfzeile, semikolon-, komma- oder tabgetrennt, Anführungszeichen werden unterstützt. Spalten zuordnen, Vorschau prüfen. Datum und Betrag erforderlich; vorhandene Beträge ohne Art werden anhand des Vorzeichens eingestuft, positive als Einnahmen. Zum Anlegen unbekannter Häuser/Wohnungen das Kontrollkästchen bestätigen. Fehlerzeilen blockieren Import. Bereits vorhandene Buchungen werden als Dubletten übersprungen. Wiederholt sich eine Zahlung innerhalb der Datei, nennt die Vorschau die Zeilen; mit **Gleiche Zeilen innerhalb der Datei als eigene Zahlungen übernehmen** werden echte Doppelzahlungen gebucht. „1.234“ gilt als 1.234 €, nicht eindeutige Beträge wie „1,234“ und Einnahmen mit negativem Betrag werden als Fehler gemeldet. Abweichend gebuchte tatsächliche Duplikate müssen weiterhin geprüft werden.
 
 Beispiel für CSV:
 
@@ -66,7 +66,7 @@ Datum;Objekt;Einheit;Art;Kategorie;Beschreibung;Betrag
 Unter **Immobilien → Schreiben** wählst du aus, was du brauchst. Die App füllt Anschrift, Anrede und Beträge aus deinen Daten aus. Danach liest du den Brief, änderst bei Bedarf etwas und klickst auf **Drucken oder als PDF speichern**. Verschickt wird nichts. Gespeicherte Schreiben stehen darunter und unter **Dokumente**.
 
 - **Zahlungserinnerung:** Nennt jeden Monat, für den Miete fehlt. Noch schneller geht es unter **Finanzen → Mieteingänge** mit **Erinnern**.
-- **Mieterhöhung:** Bis zur ortsüblichen Vergleichsmiete (§ 558 BGB). Die App prüft die Wartezeit nach dem Einzug oder der letzten Erhöhung, die Obergrenze von 15 oder 20 % in drei Jahren und den frühesten Beginn. Die ortsübliche Miete und die Begründung gibst du an. Für Staffel- und Indexmiete ist das Schreiben nicht gedacht. Stimmt der Mieter zu, trägst du die neue Miete im Mietvertrag mit **Neue Miete gilt ab** ein.
+- **Mieterhöhung:** Bis zur ortsüblichen Vergleichsmiete (§ 558 BGB). Die App prüft die Wartezeit nach dem Einzug oder der letzten Erhöhung, die Obergrenze von 15 oder 20 % in drei Jahren und den frühesten Beginn. Dafür zählt, wann der Brief beim Mieter ankommt. Kennt die App nur die heutige Miete, fragt sie nach der Miete vor drei Jahren und der letzten Erhöhung. Die ortsübliche Miete und die Begründung gibst du an. Für Staffel- und Indexmiete ist das Schreiben nicht gedacht. Stimmt der Mieter zu, trägst du die neue Miete im Mietvertrag mit **Neue Miete gilt ab** ein.
 - **Ratenzahlung:** Aus Betrag, Anzahl und erstem Termin entsteht der Zahlungsplan.
 - **Eigenes Schreiben:** Anschrift, Betreff und Anrede stehen schon da.
 
@@ -122,16 +122,15 @@ Hier rechnest du Fragen durch: Reparatur sofort oder verteilt abziehen, Hilfe ei
 ### Gesetze & Urteile
 Unter **Steuern → Gesetze & Urteile** zeigt die App neue Meldungen von Bundesfinanzministerium, Bundesfinanzhof und Bundesgesetzblatt, dazu Änderungen an wichtigen Gesetzestexten. Mit **Jetzt einschalten und prüfen** geht es los. **Für Vermieter** zeigt nur, was Vermieter betrifft, **Alle Meldungen** den Rest. Passt eine Meldung zu deinen Daten, steht dort **Könnte dich betreffen**. **Lesen** öffnet eine Meldung mit Link zum Original; **In einfachen Worten erklären** fasst sie auf deinem Rechner zusammen. **Beobachtete Gesetzestexte → Ansehen** zeigt je Quelle, wann sie zuletzt gelesen wurde oder warum es nicht ging. Eine Meldung ändert nie von selbst, wie die App rechnet.
 
-## 8. KI, Stimmen und Modelldownloads
-### Modellmanager
-In **Einstellungen → Assistent & Sprache**:
-- Modellname, ungefähre Downloadgröße und Status sehen.
-- **Installieren** anklicken und den Internetdownload bestätigen; Status wird lokal aktualisiert. Währenddessen läuft der lokale Dienst weiter; nicht beenden. Kein unerwarteter Download bei reiner Inferenz.
-- Installiertes Modell mit **Auswählen** aktivieren. Qwen3 4B ist Standard, Qwen3 8B ist eine größere Variante. Für Whisper sind small, medium und large-v3 möglich, für Piper Thorsten Medium/High.
-- Whisper CPU/int8 ist voreingestellt. Für CUDA/float16 sind eine kompatible NVIDIA-GPU mit genügend VRAM, aktuelle Treiber und die zu CTranslate2 passenden CUDA/cuDNN-Bibliotheken erforderlich. Piper verwendet CPU. Bei GPU-Speicherfehlern kleinere Modelle oder CPU nutzen. Installierte Modelle verbleiben auf dem Datenträger.
+## 8. Assistent, Sprache und KI-Modelle
+### KI-Modelle
+
+Unter **Einstellungen → Assistent & Sprache** steht unter **KI-Modelle**, welches Modell für Fragen, Spracherkennung, Vorlesen und die Dokumentsuche benutzt wird. **Ändern** zeigt die Auswahl mit Downloadgröße und einer Empfehlung für deinen Rechner. **Laden und benutzen** lädt ein Modell herunter und stellt es danach von selbst ein. Du kannst währenddessen weiterarbeiten, nur das Startfenster muss offen bleiben. Ein gründlicheres Modell antwortet besser, braucht aber mehr Speicher und Zeit.
+
+Für eine NVIDIA-Grafikkarte lässt sich die Spracherkennung unter **Erweitert** umstellen. Klappt danach etwas nicht, dort wieder CPU wählen.
 
 ### Fragen, Diktat und Vorlesen
-Links unten im Menü **Assistent** öffnen und eine Frage bzw. Aufgabe eingeben. Das Seitenfenster bleibt beim Seitenwechsel offen, schlägt passende Fragen vor und kennt die geöffnete Seite, z. B. den Beleg beim Anlernen oder offene Kontobewegungen. Auf schmalen Bildschirmen schließt es beim Seitenwechsel. Der Assistent schlägt nur vor und ändert keine Daten. Die Antwort erscheint direkt unter der Eingabe. Über **Kontext und Dokumente** können Rechnerdaten und ausgewählte Dokumenttexte einbezogen werden. Keine ganzen PDF-Binärdateien; keine Internet-Recherche. Lokale Wissensnotizen, Modellwahl und Hardwareeinstellungen befinden sich unter **Einstellungen**.
+Links unten im Menü **Assistent** öffnen und eine Frage bzw. Aufgabe eingeben. Das Seitenfenster bleibt beim Seitenwechsel offen, schlägt passende Fragen vor und kennt die geöffnete Seite, z. B. den Beleg beim Anlernen oder offene Kontobewegungen. Auf schmalen Bildschirmen schließt es beim Seitenwechsel. Der Assistent schlägt nur vor und ändert keine Daten. Die Antwort erscheint direkt unter der Eingabe. Über **Kontext und Dokumente** können Rechnerdaten und ausgewählte Dokumenttexte einbezogen werden. Keine ganzen PDF-Binärdateien; keine Internet-Recherche. Lokale Wissensnotizen und Modellwahl findest du unter **Einstellungen**.
 
 - **Aufnehmen**: Browser-Mikrofonberechtigung einmalig bestätigen. Aufnahme manuell beenden oder automatisch maximal 60 Sekunden. Whisper transkribiert lokal. Transkript kontrollieren, anschließend absenden.
 - **Antwort vorlesen**: Piper wandelt den Antworttext lokal in WAV um (max. 3.500 Zeichen). Bei blockiertem Autoplay den Audio-Player starten. **Überblick** liest die Zahlen des Jahres und den wichtigsten Hinweis vor.
@@ -176,7 +175,7 @@ Die App erkennt das Format selbst. Geprüft mit Beispielauszügen von Sparkasse,
 
 Vorgemerkte Umsätze und Kontostände lässt die App weg. Zeilen, die nicht eindeutig sind, übernimmt sie nicht und nennt Zeile und Grund. Das gilt auch für andere Währungen als Euro und für Zeilen mit Betrag 0.
 
-Vorschau prüfen; Bankreferenz-Dubletten sind gesperrt, mögliche Dubletten einzeln prüfen. Importierte Bewegungen werden als separate Daten im Tresor gespeichert, nicht als Buchungen. Über **Zuordnen** eine bereits erfasste Ist-Buchung mit gleicher Richtung, gleichem Betrag und Datum innerhalb von sieben Tagen bestätigen; Muster- und Planbuchungen sind ausgeschlossen. Zuordnung ist lösbar. Die Originaldatei bitte selbst aufbewahren.
+Vorschau prüfen; Bankreferenz-Dubletten sind gesperrt, mögliche Dubletten einzeln prüfen. Importierte Bewegungen werden als separate Daten im Tresor gespeichert, nicht als Buchungen. Mieten übernimmst du unter **Mieteingänge**. Für alles andere über **Zuordnen** eine bereits erfasste Ist-Buchung mit gleicher Richtung, gleichem Betrag und Datum innerhalb von sieben Tagen bestätigen; Muster- und Planbuchungen sind ausgeschlossen. Zuordnung ist lösbar. Die Originaldatei bitte selbst aufbewahren.
 
 ## Mieteingänge
 
@@ -195,7 +194,3 @@ Unter **Finanzen → Mieteingänge** vergleicht die App deine Mietverträge mit 
 Unter **Dokumente → Gesetz oder Urteil ablegen** einen öffentlichen Originaltext oder Auszug mit HTTPS-Quellenlink eingeben. Thema, Fundstelle, Rechtsstatus, Gültigkeit und Prüfjahr kontrollieren. Die separate Regelübernahme erfordert bei dokumentiertem Status eine tatsächliche Regelversion und ein Datum; Änderungen werden protokolliert. Unter Dokumente nach Typ Rechtsquelle und per Textsuche nach Themen, Quelle oder Aktenzeichen suchen. Öffnen zeigt den gespeicherten Text; die HTML-Druckvorlage kann im Browser als PDF gespeichert werden. Kein automatischer Volltextabruf und kein amtlich beglaubigtes PDF.
 
 Unter **Steuern → Bescheide** stehen deine Steuerbescheide. **Vergleichen** wählen, das Veranlagungsjahr und Werte am Original kontrollieren, eigene Vergleichswerte eingeben und bestätigen. Abweichungen sind Prüfhinweise, keine verbindliche Rechtsprüfung; fehlende Werte bleiben offen.
-
-### KI-Modelle
-
-Unter **Einstellungen → Assistent & Sprache** steht unter **KI-Modelle**, welches Modell für Fragen, Spracherkennung, Vorlesen und die Dokumentsuche benutzt wird. **Ändern** zeigt die Auswahl mit Downloadgröße und einer Empfehlung für deinen Rechner. **Laden und benutzen** lädt ein Modell herunter und stellt es danach von selbst ein. Du kannst währenddessen weiterarbeiten, nur das Startfenster muss offen bleiben. Ein gründlicheres Modell antwortet besser, braucht aber mehr Speicher und Zeit.

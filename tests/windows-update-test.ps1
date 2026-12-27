@@ -18,7 +18,7 @@ function Wait-Until([scriptblock]$Condition,[string]$What,[int]$Seconds=90) {
 function Assert([bool]$Condition,[string]$What) { if(!$Condition){throw "FAILED: $What"};Write-Host "OK: $What" }
 function Edit([string]$File,[string]$Pattern,[string]$Value) {
     $text=[IO.File]::ReadAllText($File);$changed=[regex]::Replace($text,$Pattern,$Value)
-    if($changed -eq $text){throw "Nothing to change in $File"}
+    if(![regex]::IsMatch($text,$Pattern)){throw "Nothing to change in $File"}
     [IO.File]::WriteAllText($File,$changed,$utf8)
 }
 function Copy-App([string]$Target,[string]$Version) {
@@ -49,22 +49,22 @@ New-Item -ItemType Directory -Force $feed | Out-Null
 $server=Start-Process -FilePath $python -ArgumentList '-m','http.server',"$feedPort",'--bind','127.0.0.1','--directory',"`"$feed`"" -WindowStyle Hidden -PassThru
 $window=$null
 try {
-    Copy-App $app '0.4.0'
+    Copy-App $app '0.4.0 · Beta 1'
     & $python -m venv (Join-Path $app '.venv')
     New-Item -ItemType Directory -Force "$app\dist\vendor","$app\data" | Out-Null
     Set-Content "$app\dist\vendor\marker.js" 'keep'
-    Copy-App "$base\good\ImmoSteuer" '9.9.9'
+    Copy-App "$base\good\ImmoSteuer" '0.4.0'
     [IO.File]::WriteAllText("$base\good\ImmoSteuer\install.ps1",'param([switch]$NoLaunch,[string]$Model) Set-Content (Join-Path $PSScriptRoot "data\installed.txt") $Model',$utf8)
     Set-Content "$base\good\ImmoSteuer\server\brand_new.py" '# new'
-    Publish "$base\good" '9.9.9'
+    Publish "$base\good" '0.4.0'
 
     # 1. The app offers and installs the new version, the start window stays the same.
     $window=Open-Window 'window1.log'
-    Wait-Until {(Config).version -eq '0.4.0'} 'version 0.4.0 is running'
-    Assert ((Invoke-RestMethod "$url/api/update").release.version -eq '9.9.9') 'new version is offered'
+    Wait-Until {(Config).version -like '0.4.0*Beta 1'} 'the beta is running'
+    Assert ((Invoke-RestMethod "$url/api/update").release.version -eq '0.4.0') 'new version is offered'
     $vault=(Get-FileHash "$app\data\vault.sqlite3").Hash
     $done=Post '/api/update/install'
-    Wait-Until {(Config).version -eq '9.9.9'} 'version 9.9.9 is running'
+    Wait-Until {(Config).version -eq '0.4.0'} 'version 0.4.0 is running'
     Wait-Until {(Invoke-RestMethod "$url/api/update" -TimeoutSec 5).result -eq 'done'} 'the app reports the update' 30
     Assert ((Get-FileHash "$app\data\vault.sqlite3").Hash -eq $vault -and (Test-Path "$($done.backup)\vault.sqlite3")) 'data unchanged and saved'
     Assert ((Test-Path "$app\dist\vendor\marker.js") -and (Test-Path "$app\server\brand_new.py")) 'libraries kept, new files added'
@@ -79,7 +79,7 @@ try {
     Assert ((Post '/api/update/check').release.version -eq '9.9.10') 'broken version is offered'
     [void](Post '/api/update/install')
     Wait-Until {!(Config)} 'server stopped for the update'
-    Wait-Until {(Config).version -eq '9.9.9'} 'version 9.9.9 is back'
+    Wait-Until {(Config).version -eq '0.4.0'} 'version 0.4.0 is back'
     Wait-Until {(Invoke-RestMethod "$url/api/update" -TimeoutSec 5).result -eq 'failed'} 'the app reports the failed update' 30
     Assert (!(Test-Path "$app\server\only_in_bad.py") -and (Test-Path "$app\server\brand_new.py")) 'files of the broken version are gone'
 
@@ -89,7 +89,7 @@ try {
     & $python -c "import sys;sys.path.insert(0,sys.argv[1]+'/server');import updater,shutil;from pathlib import Path;r=Path(sys.argv[1]);shutil.copytree(sys.argv[2],r/'data/update/new');shutil.copy(r/'server/updater.py',r/'data/update/updater.py');updater.apply(r)" $app "$base\bad\ImmoSteuer"
     if($LASTEXITCODE -ne 0){throw 'Could not prepare the interrupted update.'}
     $window=Open-Window 'window2.log'
-    Wait-Until {(Config).version -eq '9.9.9'} 'interrupted update was undone'
+    Wait-Until {(Config).version -eq '0.4.0'} 'interrupted update was undone'
 } finally {
     if(Test-Path (Join-Path $app 'stop.cmd')){& (Join-Path $app 'stop.cmd') -Port $port}
     Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue

@@ -2,11 +2,11 @@
 
 Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheiten zu Commits und Branches stehen in [docs/GIT-HISTORY.md](docs/GIT-HISTORY.md).
 
-**Freigegeben ist Version 0.2.10.** Version 0.4.0 ist in Entwicklung, noch nicht freigegeben und enthält alles aus 0.3.0.
+**Aktuell ist Version 0.4.0.** [Herunterladen](https://github.com/DEV-BR77/immosteuer/releases/latest)
 
-## [0.4.0] - in Entwicklung
+## [0.4.0] - 2026-12-27
 
-**Kurz gesagt:** Beim ersten Start wählst du Demo oder eigene Daten, und die App führt dich durch die Einrichtung. Das Menü ist aufgeräumt, der Assistent ist auf jeder Seite da, und deine Daten liegen verschlüsselt auf deinem Rechner.
+**Kurz gesagt:** Beim ersten Start wählst du Demo oder eigene Daten, und die App führt dich durch die Einrichtung. Das Menü ist aufgeräumt, der Assistent ist auf jeder Seite da, und deine Daten liegen verschlüsselt auf deinem Rechner. Neu sind außerdem Mieteingänge, Nebenkostenabrechnung, fertige Schreiben an Mieter und die Aktualisierung per Knopf. Alles aus 0.3.0 ist enthalten.
 
 ### Passwort ändern und Wiederherstellungsschlüssel (2026-12-27)
 

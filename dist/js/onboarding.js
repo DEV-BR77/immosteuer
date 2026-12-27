@@ -26,7 +26,7 @@ async function startScreen(){
  if(demoWasOpen&&demo.metadata)return openDemo();
  if(await resumeSession(real))return;
  if(real.metadata||browserVault())return vaultScreen();
- C.innerHTML=`<p class="lead">Wie möchtest du beginnen? Du kannst später jederzeit links im Menü umschalten.</p><div class="tiles">${actionTile('startDemo','demo',demo.metadata?'Demo weiter ansehen':'Demo ansehen','Mit Beispieldaten alles ausprobieren. Ohne Passwort und getrennt von deinen eigenen Daten.')}${actionTile('startReal','real','Mit meinen Daten starten','Du legst ein Passwort fest. Danach führt dich die App Schritt für Schritt durch die Einrichtung.')}</div><p class="muted">Alles bleibt auf diesem Rechner. Vorabversion: Bitte noch nicht als einzige Ablage verwenden.</p>`;
+ C.innerHTML=`<p class="lead">Wie möchtest du beginnen? Du kannst später jederzeit links im Menü umschalten.</p><div class="tiles">${actionTile('startDemo','demo',demo.metadata?'Demo weiter ansehen':'Demo ansehen','Mit Beispieldaten alles ausprobieren. Ohne Passwort und getrennt von deinen eigenen Daten.')}${actionTile('startReal','real','Mit meinen Daten starten','Du legst ein Passwort fest. Danach führt dich die App Schritt für Schritt durch die Einrichtung.')}</div><p class="muted">Alles bleibt auf diesem Rechner. Hebe deine Originalbelege trotzdem auf.</p>`;
  $('#startDemo').onclick=openDemo;$('#startReal').onclick=vaultScreen;
 }
 async function openDemo(){

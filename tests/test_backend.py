@@ -49,6 +49,8 @@ class BackendTests(unittest.TestCase):
    with self.assertRaises(RuntimeError):ollama_client.pull('qwen3:4b',seen.append)
   with patch.object(model_manager.shutil,'disk_usage',return_value=type('D',(),{'free':10**9})):
    with self.assertRaisesRegex(ValueError,'Speicherplatz'):model_manager.start_download(self.root,'llm','qwen3:8b')
+  # Ollama kann auf einem anderen Laufwerk speichern, geprüft wird dieses.
+  with patch.dict(model_manager.os.environ,{'OLLAMA_MODELS':str(self.root/'modelle'/'neu')}):self.assertEqual(model_manager.ollama_folder(),self.root)
   self.assertGreater(model_manager.hardware()['memory'],0)
  def test_spoken_currency_and_pauses(self):
   self.assertEqual(voice.speech_lines('Einnahmen: 201.120,00 \u20ac\n-12,05 Euro\n0,00 EUR'),['Einnahmen: 201120 Euro','minus 12 Euro und 5 Cent','0 Euro'])

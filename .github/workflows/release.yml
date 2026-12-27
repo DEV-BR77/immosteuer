@@ -1,0 +1,119 @@
+name: Release
+# Builds ImmoSteuer.zip, installs and uses exactly this file on a fresh Windows.
+# A pull request only tests. On main the file is also published as v<version>, unless this version already exists
+# or carries a suffix such as "0.4.1 · Teststand 1".
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: ['dist/js/version.js', '.github/release-notes/**', '.github/workflows/release.yml']
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      publish: ${{ steps.version.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: All tests
+        run: |
+          for file in tests/*-test.cjs; do node "$file"; done
+          python -m unittest discover -s tests -p 'test_*.py'
+      - name: Version and notes
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n "s/^const APP_VERSION='\(.*\)';/\1/p" dist/js/version.js)
+          publish=false
+          if echo "$version" | grep -qE '^[0-9]+(\.[0-9]+)+$'; then
+            test -s ".github/release-notes/v$version.md"
+            grep -qF "## [$version] - 20" CHANGELOG.md
+            if [ "$GITHUB_REF" = refs/heads/main ]; then
+              tags=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')
+              if ! echo "$tags" | grep -qxF "v$version"; then publish=true; fi
+            fi
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          echo "Version $version, publish: $publish"
+      - name: Build the package without any data
+        run: |
+          git archive --format=zip --prefix=ImmoSteuer/ -o ImmoSteuer.zip HEAD
+          unzip -Z1 ImmoSteuer.zip > files.txt
+          # The bank statements under tests are made-up examples.
+          if grep -v '^ImmoSteuer/tests/bank-samples/' files.txt | grep -Ei '^ImmoSteuer/(data|\.venv)/|\.(sqlite3?|db|log|pdf|csv|env)$'; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: ImmoSteuer.zip
+  windows:
+    needs: package
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Browser control for the check
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\browser" | Out-Null
+          Set-Location "$env:RUNNER_TEMP\browser"
+          npm install --no-save --no-audit --no-fund playwright-core@1.56.1
+          if($LASTEXITCODE -ne 0){throw 'npm failed'}
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+      - name: Unpack, install and start like a new user
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $target=Join-Path $env:USERPROFILE 'Downloads\Immo Steuer'
+          Expand-Archive ImmoSteuer.zip $target
+          $app=Join-Path $target 'ImmoSteuer'
+          $watch=[Diagnostics.Stopwatch]::StartNew()
+          cmd /c "`"$app\install.cmd`" -NoLaunch < nul"
+          if($LASTEXITCODE -ne 0){throw 'install.cmd failed'}
+          "Installation: $([int]$watch.Elapsed.TotalSeconds) s"
+          foreach($folder in "$app\.venv","$app\dist\vendor","$app\data","$env:LOCALAPPDATA\Programs\Ollama","$env:USERPROFILE\.ollama"){
+            if(Test-Path $folder){'{0}: {1:N0} MB' -f $folder,((Get-ChildItem $folder -Recurse -File -Force | Measure-Object Length -Sum).Sum/1MB)}
+          }
+          try{'Ollama setup: {0:N0} MB' -f ([long](curl.exe -sIL https://ollama.com/download/OllamaSetup.exe | Select-String '^content-length: (\d+)' | Select-Object -Last 1).Matches[0].Groups[1].Value/1MB)}catch{'Ollama setup: size unknown'}
+          Start-Process -FilePath cmd.exe -ArgumentList "/c `"`"$app\start.cmd`" -NoBrowser`""
+          $url='http://127.0.0.1:8765';$config=$null
+          for($i=0;$i -lt 90 -and !$config;$i++){Start-Sleep 1;try{$config=Invoke-RestMethod "$url/api/config" -TimeoutSec 3}catch{}}
+          if(!$config){Get-Content "$app\data\server-start.err.log";throw 'The app does not answer'}
+          "Version: $($config.version)"
+          if((Invoke-WebRequest $url -UseBasicParsing).Content -notmatch 'ImmoSteuer'){throw 'Start page is missing'}
+          if((Invoke-RestMethod "$url/api/vault").metadata){throw 'The package contains a vault'}
+          Invoke-RestMethod "$url/api/update" | ConvertTo-Json
+          $env:PLAYWRIGHT="$env:RUNNER_TEMP\browser\node_modules\playwright-core"
+          node "$app\tests\first-use-check.cjs" $url
+          if($LASTEXITCODE -ne 0){Get-Content "$app\data\server-start.err.log";throw 'The first use failed'}
+          cmd /c "`"$app\stop.cmd`" < nul"
+          if($LASTEXITCODE -ne 0){throw 'stop.cmd failed'}
+  publish:
+    needs: [package, windows]
+    if: needs.package.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.package.outputs.version }}
+        run: |
+          gh release create "v$VERSION" ImmoSteuer.zip --target "$GITHUB_SHA" --latest --title "ImmoSteuer $VERSION" --notes-file ".github/release-notes/v$VERSION.md"

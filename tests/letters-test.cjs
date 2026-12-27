@@ -30,8 +30,11 @@ assert.strictEqual(run('letterDraft.plain&&letterDraft.text'),'Alter Text');run(
 // Ratenplan: Summe stimmt auf den Cent, kurze Monate enden am letzten Tag.
 same(`ratePlan(10000,3,'2027-01-31')`,[{date:'2027-01-31',cents:3334},{date:'2027-02-28',cents:3333},{date:'2027-03-31',cents:3333}]);
 // Mieterhöhung: Grenze ab der Miete vor drei Jahren, Wartezeit nach der letzten Änderung, dritter Monat nach Zugang.
-same(`raiseLimits(c,20)`,{last:'2020-05-01',askFrom:'2021-05-01',from:'2027-03-01',base:500,now:500,max:600});
+same(`raiseLimits(c,20)`,{last:'2020-05-01',before:'2024-03-01',askFrom:'2021-05-01',from:'2027-03-01',base:500,now:500,max:600});
 assert.strictEqual(run(`raiseLimits(c,15).max`),575);
+// Kennt die App die Vorgeschichte nicht, zählen die Angaben des Vermieters. Maßgeblich ist der Zugang, nicht das Schreiben.
+same(`(({last,askFrom,from,max})=>({last,askFrom,from,max}))(raiseLimits(c,20,'2027-01-02',{base:450,last:'2025-06-01'}))`,{last:'2025-06-01',askFrom:'2026-06-01',from:'2027-04-01',max:540});
+same(`[raiseRecorded(c),raiseRecorded({...c,Mieten:[{from:'2020-05-01',cold:450},{from:'2023-01-01',cold:500}]},'2024-03-01')]`,[false,true]);
 run(`{const x={...c,'Kaltmiete EUR':540};changeRent(x,c,'2025-12-15');Object.assign(c,x)}`);
 same(`(({last,askFrom,from,base,max})=>({last,askFrom,from,base,max}))(raiseLimits(c,15))`,{last:'2025-12-15',askFrom:'2026-12-15',from:'2027-04-01',base:500,max:575});
 // Nur neue Nebenkosten sind keine Mieterhöhung in diesem Sinn.

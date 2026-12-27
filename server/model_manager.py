@@ -74,6 +74,11 @@ def download_voice(root: Path, kind: str, name: str):
             temp=voice/(name+suffix+'.partial');shutil.copyfile(file,temp);temp.replace(target)
     else:raise ValueError('Modell nicht in der erlaubten Liste.')
 
+def ollama_folder():
+    # Ollama legt Modelle in einem eigenen Ordner ab, der auf einem anderen Laufwerk liegen kann.
+    folder=Path(os.environ.get('OLLAMA_MODELS') or Path.home()/'.ollama')
+    return next((f for f in (folder,*folder.parents) if f.exists()),Path.home())
+
 def folder_size(folder):
     try:return sum(f.stat().st_size for f in folder.rglob('*') if f.is_file())
     except OSError:return 0
@@ -81,7 +86,7 @@ def folder_size(folder):
 def start_download(root:Path, kind:str,name:str):
     model=next((m for m in CATALOG if m['kind']==kind and m['name']==name),None)
     if not model:raise ValueError('Modell nicht in der erlaubten Liste.')
-    if shutil.disk_usage(root).free<(model['gb']+1)*1e9:raise ValueError(f"Zu wenig Speicherplatz. Das Modell braucht {str(model['gb']).replace('.',',')} GB.")
+    if shutil.disk_usage(ollama_folder() if kind in ('llm','embedding') else root).free<(model['gb']+1)*1e9:raise ValueError(f"Zu wenig Speicherplatz. Das Modell braucht {str(model['gb']).replace('.',',')} GB.")
     with LOCK:
         if JOB['status']=='running':raise ValueError('Ein Download läuft bereits.')
         JOB.update(status='running',kind=kind,name=name,detail='Wird geladen …',percent=None)

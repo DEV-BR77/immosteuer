@@ -13,6 +13,7 @@ import shutil
 import sqlite3
 import sys
 import time
+import urllib.error
 import urllib.request
 import zipfile
 from contextlib import closing
@@ -58,8 +59,13 @@ def local_version(root: Path = ROOT) -> tuple[tuple[int, int, int], bool]:
 
 def find_release(root: Path = ROOT) -> dict | None:
     """The latest release if it is newer than this folder, otherwise None."""
-    with fetch(RELEASE_API, 10) as response:
-        release = json.loads(response.read(2_000_000))
+    try:
+        with fetch(RELEASE_API, 10) as response:
+            release = json.loads(response.read(2_000_000))
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            return None  # only pre-releases so far
+        raise
     tag = re.fullmatch(r'v(\d+)\.(\d+)\.(\d+)', str(release.get('tag_name', '')))
     if not tag or release.get('draft') or release.get('prerelease'):
         return None
