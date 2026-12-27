@@ -1,5 +1,5 @@
 'use strict';
-// Datenbestand im Arbeitsspeicher, Speichern, aktuelle Seite und Menü.
+// Datenbestand im Arbeitsspeicher, Speichern, aktuelle Seite.
 
 const demo=makeDemo();
 let data;
@@ -7,4 +7,3 @@ try{const old=document.documentElement?null:JSON.parse(localStorage.getItem('imm
 data.analysisFacts||={};data.vehicles||=[];data.master||={};
 const save=(reason='Daten geändert')=>{try{runAutomaticAnalysis(reason);delete data.autoAnalysisError}catch(e){data.autoAnalysisError='Automatische Prüfung fehlgeschlagen. Daten wurden separat gespeichert.';console.error('Automatische Steuerprüfung:',e)}refreshAnalysisBadge();if(!document.documentElement)return localStorage.setItem('immosteuer-v1',JSON.stringify(data));if(vaultKey&&data.personalTax&&!personalRefreshBusy)setTimeout(()=>{if(vaultKey)refreshPersonalModels()},0);return enqueueVaultSave()};
 let page='Übersicht', year='2026', filter='';
-const tabs=[['Übersicht','◫'],['Objekte & Wohnungen','⌂'],['Buchungen','▤'],['Kontoauszüge','▥'],['Fahrzeuge','▰'],['Stammdaten','▦'],['Dokumentenarchiv','▧'],['Mietdokumente','✎'],['Steueranalyse','◈'],['KI-Assistent','✳'],['Szenariorechner','∑'],['Einstellungen','⚙']];

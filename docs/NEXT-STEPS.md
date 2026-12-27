@@ -22,6 +22,9 @@ Alle bereits vereinbarten Funktionen gehören zum Umsetzungsumfang. Diese Liste 
 - Offen: robuste Stammdatenpflege und Historisierung, Mieterdetail-/Objektverknüpfungen, Serienentwürfe mit Vorschau und Freigabe; kein automatischer Versand.
 - Implementiert und isolierter Browsertest bestanden: EUR-CSV und einfache camt.053-Kontoauszüge, Vorschau, Dublettenprüfung, getrennte verschlüsselte Bankbewegungen und manuelle Zuordnung zu vorhandenen Ist-Buchungen. Offen: weitere Bankformate/Sammelbuchungen, Originaldateiarchivierung, PDF-Kontoauszüge, Soll-/Ist-Abgleich auf Vertragsebene, optionale Bankanbindung nach Bank-/Anbieterprüfung. Kein automatischer Rückstand bei unvollständiger Kontoübersicht.
 
+## Einstieg und Menü (0.4)
+- Umgesetzt: Zielgruppen, sechs Menüpunkte mit Unterseiten, Assistent als Seitenfenster, nächste Aufgaben. Offen: Live-Test des Assistenten mit lokalem Modell, Feinschliff in der Gesamtabnahme.
+
 ## Ebenfalls bereits vereinbart – steuerliche und fachliche Erweiterungen
 - Fahrzeug-Anlagenverzeichnis, Fahrzeughistorie, Fahrtenbuch, tatsächliche Privatnutzung und steuerlich differenzierter Vergleich (privat/gewerblich, Arbeitnehmer/Selbstständige, AfA-Methoden, Vorsteuer, Kostendeckelung, Fahrten Wohnung/Betriebsstätte).
 - Persönliche Einkommensteuer-Berechnung getrennt von Immobilien-/Betriebsrechnung: Sonderausgaben, Vorsorge, Kinderbetreuung je Kind, weitere Abzüge, Erholungsbeihilfe/Arbeitgeberzuschüsse anhand Rechtsstand und Voraussetzungen. Entnahmen und Einlagen gesondert verbuchen; kein steuerfreies Urlaubsbudget für Inhaber.
@@ -29,9 +32,17 @@ Alle bereits vereinbarten Funktionen gehören zum Umsetzungsumfang. Diese Liste 
 - Gesetzesänderungen je Steuerjahr versionieren, Quellen und fachkundige Prüfung; keine pauschalen garantierten Einsparungen.
 - Zusammengefasste, priorisierte Steuerempfehlungen mit Nachweisen, Steuer-/Liquiditätswirkung und ohne doppelte Anrechnung.
 
+## Demo und echte Daten, geführter Start (Anforderung vom 27.12.2026)
+- Umschalter oben in der App zwischen Demo und echten Daten mit getrennten Beständen. Es muss jederzeit erkennbar sein, welcher Bestand offen ist.
+- Demo gezielt löschen, ohne die echten Daten zu berühren. Vorhandene Tresore bleiben erhalten.
+- Geführter Start im echten Bestand: Die App sagt, welche Daten als Nächstes fehlen (Vermieter, Häuser, Wohnungen, Mieter, Mietverträge), und schlägt den Excel-Import mit der Vorlage `docs/ImmoSteuer-Stammdatenimport.xlsx` vor. Manuelle Pflege bleibt möglich.
+- Beim Bau prüfen: Übernimmt der Import alle Reiter der Vorlage? Kann er einen bereits gefüllten Bestand ergänzen, mit Vorschau und Dublettenprüfung? Bisher ist nur die Übernahme in einen leeren Bestand vorgesehen.
+- Vorgeschlagene Einordnung: eigenes Paket direkt nach Einstieg und Menü, vor der Belegerkennung.
+
 ## Belege automatisch auslesen (Anforderung vom 27.12.2026)
 - Ziel: Belege werden beim Import ohne Auswahl einer Vorlage ausgelesen. Ein einmal angelernter Lieferant wird beim nächsten Beleg selbst erkannt; Korrekturen werden für diesen Lieferanten gemerkt, ebenso Kategorie, Haus und Fahrzeug als Vorschlag. Übernahme weiterhin erst nach Bestätigung.
 - Stand heute: Texterkennung läuft beim Import automatisch. HORNBACH und GLOBUS sind fest eingebaut, bei anderen Belegen werden nur übliche Bezeichnungen wie „Rechnungsbetrag“ gesucht. Angelernte Vorlagen müssen von Hand gewählt werden und merken sich keinen Lieferanten. Die Kategorie wird nicht vorgeschlagen.
+- Befunde aus dem Windows-Test: Bei HORNBACH bleibt die Rechnungsnummer leer. Beim Anlernen eines Bereichs wird die Beschriftung mit übernommen („Auftragsnummer: …“ statt nur der Nummer). Beschriftungen vor dem Wert abtrennen; jede Korrektur von Hand als solche erkennen und für den Lieferanten speichern.
 - Vorgeschlagene Einordnung: eigenes Paket nach Einstieg und Menü, vor Mieterverwaltung und Bankimport.
 
 ## Gesamtabnahme – Design und Seitenkonzept

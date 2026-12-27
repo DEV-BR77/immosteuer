@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),crypto=require('crypto'),assert=require('assert');
-const nodes=new Map();const get=x=>{if(!nodes.has(x))nodes.set(x,{innerHTML:'',textContent:'',value:'',style:{},classList:{add(){},remove(){}},addEventListener(){},querySelector(){return get('child')},querySelectorAll(){return []},showModal(){},close(){}});return nodes.get(x)};
+const nodes=new Map();const get=x=>{if(!nodes.has(x))nodes.set(x,{innerHTML:'',textContent:'',value:'',style:{},classList:{add(){},remove(){}},addEventListener(){},querySelector(){return get('child')},querySelectorAll(){return []},showModal(){},show(){},close(){}});return nodes.get(x)};
 const store=new Map();const context={console,crypto,document:{querySelector:get,addEventListener(){}},localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)},window:{scrollTo(){}},location:{protocol:'file:',hostname:''},Intl,Date,setTimeout,clearTimeout,structuredClone,URL,Blob};
 vm.createContext(context);require('./load-app.cjs').loadApp(context);
 const ev=s=>vm.runInContext(s,context);const now='2026-12-27T09:00:00Z';

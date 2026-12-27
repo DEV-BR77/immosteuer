@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import os
+import threading
 import json
 import math
 import time
@@ -17,6 +20,7 @@ from urllib.parse import urlsplit
 
 from initial_import import parse_workbook
 from vault_backup import write_backup
+from folder_dialog import choose_folder
 from vault_store import VaultStore, VaultConflict
 from legal_monitor import LegalMonitor
 from legal_review import screen_text, compare_assessment
@@ -317,9 +321,9 @@ class Handler(SimpleHTTPRequestHandler):
         if path=='/api/health':
             try:
                 ready=installed_model(self.server.model)
-                self.send_json(200,{'backend':True,'ollama':True,'ready':ready,'model':self.server.model,'ocrLocal':local_ocr_ready()})
+                self.send_json(200,{'backend':True,'ollama':True,'ready':ready,'folder':str(ROOT),'model':self.server.model,'ocrLocal':local_ocr_ready()})
             except (OSError,ValueError,urllib.error.URLError):
-                self.send_json(200,{'backend':True,'ollama':False,'ready':False,'model':self.server.model,'ocrLocal':local_ocr_ready()})
+                self.send_json(200,{'backend':True,'ollama':False,'ready':False,'folder':str(ROOT),'model':self.server.model,'ocrLocal':local_ocr_ready()})
         elif path=='/api/vault':
             try:self.send_json(200,self.server.vault.read())
             except sqlite3.Error:self.send_json(500,{'error':'Datentresor nicht lesbar.'})
@@ -335,7 +339,7 @@ class Handler(SimpleHTTPRequestHandler):
         elif path=='/api/voice/status':
             self.send_json(200,voice_status(self.server.db_path.parent))
         elif path=='/api/config':
-            self.send_json(200,{'ocrLocal':local_ocr_ready()})
+            self.send_json(200,{'ocrLocal':local_ocr_ready(),'version':STARTED_VERSION,'outdated':server_fingerprint()!=STARTED_FINGERPRINT})
         elif is_public(path):
             target=Path(self.translate_path(path)).resolve()
             if not target.is_relative_to(DIST.resolve()) or (path!='/' and not target.is_file()):
@@ -366,6 +370,8 @@ class Handler(SimpleHTTPRequestHandler):
             if not isinstance(body,dict):raise ValueError('JSON-Objekt erforderlich')
             if path=='/api/vault/backup':
                 self.send_json(200,write_backup(body))
+            elif path=='/api/folder/choose':
+                self.send_json(200,{'directory':choose_folder(body.get('start',''))})
             elif path=='/api/vault/save':
                 self.send_json(200,self.server.vault.save(body))
             elif path=='/api/vault/replace':
@@ -427,8 +433,45 @@ def is_public(path):
     return path in {'/','/index.html','/style.css','/tax-year-rules.js'} or path.startswith('/vendor/') or re.fullmatch(r'/js/[a-z-]+\.js',path) is not None
 
 
+def app_version():
+    found=re.search(r"APP_VERSION='([^']+)'",(DIST/'js'/'version.js').read_text(encoding='utf-8'))
+    return found[1] if found else ''
+
+
+def server_fingerprint():
+    digest=hashlib.sha256()
+    for source in sorted((ROOT/'server').glob('*.py')):digest.update(source.read_bytes())
+    return digest.hexdigest()
+
+
+# Remembered at start: a server that keeps running after an update must be recognisable.
+STARTED_VERSION=app_version()
+STARTED_FINGERPRINT=server_fingerprint()
+
+
 def local_ocr_ready():
     return (DIST/'vendor'/'installed.json').is_file()
+
+
+class LocalServer(ThreadingHTTPServer):
+    # On Windows, address reuse lets two servers share one port and the old one keeps answering.
+    allow_reuse_address=os.name!='nt'
+
+
+def stop_with_parent(pid, server):
+    """Closing the start window kills only PowerShell, so the server has to notice that itself (Windows only)."""
+    if os.name!='nt' or not pid:return
+    import ctypes
+    from ctypes import wintypes
+    kernel=ctypes.WinDLL('kernel32',use_last_error=True)
+    kernel.OpenProcess.restype=wintypes.HANDLE;kernel.OpenProcess.argtypes=(wintypes.DWORD,wintypes.BOOL,wintypes.DWORD)
+    kernel.WaitForSingleObject.restype=wintypes.DWORD;kernel.WaitForSingleObject.argtypes=(wintypes.HANDLE,wintypes.DWORD)
+    synchronize,infinite=0x00100000,0xFFFFFFFF
+    handle=kernel.OpenProcess(synchronize,False,pid)
+    if not handle:return
+    def wait():
+        if kernel.WaitForSingleObject(handle,infinite)==0:server.shutdown()
+    threading.Thread(target=wait,daemon=True).start()
 
 
 def main():
@@ -436,12 +479,14 @@ def main():
     p.add_argument('--port',type=int,default=8765)
     p.add_argument('--model',choices=sorted(ALLOWED_MODELS),default='qwen3:4b')
     p.add_argument('--data-dir',type=Path,default=ROOT/'data')
+    p.add_argument('--parent-pid',type=int,default=0)
     args=p.parse_args()
     db_path=args.data_dir/'knowledge.sqlite3';init_db(db_path)
     seed=json.loads((ROOT/'server'/'knowledge_seed.json').read_text(encoding='utf-8-sig'))
-    with ThreadingHTTPServer(('127.0.0.1',args.port),Handler) as server:
+    with LocalServer(('127.0.0.1',args.port),Handler) as server:
         server.db_path=db_path;server.vault=VaultStore(args.data_dir/'vault.sqlite3');server.seed=seed;server.model=args.model;server.legal_monitor=LegalMonitor(db_path.parent/'legal-monitor.json');server.legal_monitor.start()
         print(f'ImmoSteuer: http://127.0.0.1:{server.server_port} | Modell: {args.model}',flush=True)
+        stop_with_parent(args.parent_pid,server)
         try:server.serve_forever()
         except KeyboardInterrupt:pass
         finally:server.legal_monitor.stop()

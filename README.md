@@ -62,7 +62,18 @@ Weitere Modelle können **direkt in Einstellungen → KI- und Sprachmodelle verw
 
 ## 🧭 Funktionsübersicht
 
-| Menü | Funktion |
+Das Menü hat sechs Punkte. Beim ersten Start fragt die App, was auf dich zutrifft (angestellt, private oder gewerbliche Vermietung, mehrere möglich), und blendet unpassende Seiten aus. Seiten mit vorhandenen Daten bleiben immer sichtbar.
+
+| Menü | Seiten |
+|---|---|
+| **Start** | Übersicht mit den nächsten Aufgaben |
+| **Immobilien** | Objekte & Wohnungen, Stammdaten, Mietdokumente |
+| **Geld** | Buchungen, Kontoauszüge |
+| **Belege** | Dokumentenarchiv |
+| **Steuern** | Steueranalyse, Szenariorechner, Fahrzeuge |
+| **Einstellungen** | Mein Profil, Steuerprofil, Sicherung, Modelle, Assistent |
+
+| Seite | Funktion |
 |---|---|
 | **Übersicht** | Jahreswerte, Einheiten, Einnahmen, erfasste Ausgaben, Zahlungssaldo und automatische steuerliche Prüfpunkte. |
 | **Objekte & Wohnungen** | Kompakte, per Spaltenkopf sortierbare Hausliste; Wohnungen in schließbarem Detaildialog statt großer Kacheln. |
@@ -73,7 +84,7 @@ Weitere Modelle können **direkt in Einstellungen → KI- und Sprachmodelle verw
 | **Neue Vorlage anlernen** (im Archiv) | Dokument ansehen, Bereich markieren, Feld zuordnen oder anlegen, Vorlage für gleichartige Dokumente speichern und anwenden. |
 | **Mietdokumente** | Bearbeitbare Entwürfe für Zahlungserinnerung/Mahnung, Mietanpassung und Zahlungsvereinbarung. TXT/HTML-Druckvorlage, Archivierung, kein Versand. |
 | **Steueranalyse** | Automatische, regelbasierte Prüfergebnisse, Rechtsgrundlage, Modellrechnungen, fehlende Daten und Rechtsstand 2026/2027. |
-| **KI-Assistent** | Fragen mit lokalem LLM, Quellenbezug und dokumentiertem Kontext; Diktat, Vorlesen, Sprachbefehle und direkte Datenabfragen. |
+| **Assistent** (Seitenfenster auf jeder Seite) | Fragen zur geöffneten Seite mit lokalem LLM, Quellenbezug und dokumentiertem Kontext; Diktat, Vorlesen, Sprachbefehle und direkte Datenabfragen. |
 | **Szenariorechner** | Modellvergleich Privatvermietung/Gewerbe sowie Personal, Fremdleistungen, Mindestlohn und Minijob. |
 | **Einstellungen** | Steuerprofile, Modellverwaltung, Quellenprüfung, Datenverwaltung und Darstellungsoptionen. |
 | **Stammdaten / Kontoauszüge (0.4)** | Miet-/Vermieterdaten, Verträge, Excel-Erstimport und Zuordnung importierter Bankbewegungen zu bestehenden Ist-Buchungen. |
@@ -90,7 +101,7 @@ Weitere Modelle können **direkt in Einstellungen → KI- und Sprachmodelle verw
 | Wissen | SQLite + lokale Stichwortsuche (RAG) | Versionierte Rechtsnotizen, eigene Wissenseinträge und ausgewählte OCR-Felder. |
 | Rechenkern | Versionierte Regeln, in 0.3/0.4 gemeinsam genutzter Python-Kern und Browser-Prüfungen | Berechnet Beträge; KI ändert keine Buchungen oder Steuerwerte automatisch. |
 
-Im **KI-Assistent** eine Frage eingeben oder aufnehmen, Transkript prüfen und absenden. Direkte Fragen wie „Zeige Einnahmen für Lindenstraße 8“ oder „Finde Rechnungen für Heizung“ werden bei passender Formulierung aus den lokalen Daten beantwortet, ohne LLM. Die Sprachbefehle „Öffne Dokumentenarchiv“ oder „Öffne Buchungen“ navigieren nach Bestätigung durch **Sprachbefehl ausführen**. „Tagesüberblick vorlesen“ nutzt die deterministischen Prüfergebnisse. Keine dauerhafte Mikrofonüberwachung.
+Im **Assistent** unten rechts eine Frage eingeben oder aufnehmen, Transkript prüfen und absenden. Direkte Fragen wie „Zeige Einnahmen für Lindenstraße 8“ oder „Finde Rechnungen für Heizung“ werden bei passender Formulierung aus den lokalen Daten beantwortet, ohne LLM. Die Sprachbefehle „Öffne Dokumentenarchiv“ oder „Öffne Buchungen“ navigieren nach Bestätigung durch **Sprachbefehl ausführen**. „Tagesüberblick vorlesen“ nutzt die deterministischen Prüfergebnisse. Keine dauerhafte Mikrofonüberwachung.
 
 Das Modell lernt nicht automatisch durch neue Dokumente. Die Wissensbasis erweitert den Abrufkontext; Vorlagen und Korrekturen verbessern die Extraktion. Eigene Wissensnotizen benötigen Titel, Quelle und Stand. In 0.3/0.4 sind lokale semantische Embeddings, begrenzte Tool-Calls und ein nutzergepflegtes Sprachkorrektur-Wörterbuch implementiert; Live-Modellabnahme steht aus. Fine-Tuning ist nicht implementiert.
 
@@ -112,6 +123,7 @@ node tests/model-test.cjs
 node tests/ui-test.cjs
 node tests/auto-analysis-test.cjs
 node tests/vault-test.cjs
+node tests/menu-test.cjs
 python -m unittest discover -s tests -p "test_*.py"
 ```
 
