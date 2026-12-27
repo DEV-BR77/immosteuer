@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import argparse
+import os
+import threading
 import json
 import math
 import time
@@ -318,9 +320,9 @@ class Handler(SimpleHTTPRequestHandler):
         if path=='/api/health':
             try:
                 ready=installed_model(self.server.model)
-                self.send_json(200,{'backend':True,'ollama':True,'ready':ready,'model':self.server.model,'ocrLocal':local_ocr_ready()})
+                self.send_json(200,{'backend':True,'ollama':True,'ready':ready,'folder':str(ROOT),'model':self.server.model,'ocrLocal':local_ocr_ready()})
             except (OSError,ValueError,urllib.error.URLError):
-                self.send_json(200,{'backend':True,'ollama':False,'ready':False,'model':self.server.model,'ocrLocal':local_ocr_ready()})
+                self.send_json(200,{'backend':True,'ollama':False,'ready':False,'folder':str(ROOT),'model':self.server.model,'ocrLocal':local_ocr_ready()})
         elif path=='/api/vault':
             try:self.send_json(200,self.server.vault.read())
             except sqlite3.Error:self.send_json(500,{'error':'Datentresor nicht lesbar.'})
@@ -434,17 +436,35 @@ def local_ocr_ready():
     return (DIST/'vendor'/'installed.json').is_file()
 
 
+def stop_with_parent(pid, server):
+    """Closing the start window kills only PowerShell, so the server has to notice that itself (Windows only)."""
+    if os.name!='nt' or not pid:return
+    import ctypes
+    from ctypes import wintypes
+    kernel=ctypes.WinDLL('kernel32',use_last_error=True)
+    kernel.OpenProcess.restype=wintypes.HANDLE;kernel.OpenProcess.argtypes=(wintypes.DWORD,wintypes.BOOL,wintypes.DWORD)
+    kernel.WaitForSingleObject.restype=wintypes.DWORD;kernel.WaitForSingleObject.argtypes=(wintypes.HANDLE,wintypes.DWORD)
+    synchronize,infinite=0x00100000,0xFFFFFFFF
+    handle=kernel.OpenProcess(synchronize,False,pid)
+    if not handle:return
+    def wait():
+        if kernel.WaitForSingleObject(handle,infinite)==0:server.shutdown()
+    threading.Thread(target=wait,daemon=True).start()
+
+
 def main():
     p=argparse.ArgumentParser(description='ImmoSteuer lokaler Server')
     p.add_argument('--port',type=int,default=8765)
     p.add_argument('--model',choices=sorted(ALLOWED_MODELS),default='qwen3:4b')
     p.add_argument('--data-dir',type=Path,default=ROOT/'data')
+    p.add_argument('--parent-pid',type=int,default=0)
     args=p.parse_args()
     db_path=args.data_dir/'knowledge.sqlite3';init_db(db_path)
     seed=json.loads((ROOT/'server'/'knowledge_seed.json').read_text(encoding='utf-8-sig'))
     with ThreadingHTTPServer(('127.0.0.1',args.port),Handler) as server:
         server.db_path=db_path;server.vault=VaultStore(args.data_dir/'vault.sqlite3');server.seed=seed;server.model=args.model;server.legal_monitor=LegalMonitor(db_path.parent/'legal-monitor.json');server.legal_monitor.start()
         print(f'ImmoSteuer: http://127.0.0.1:{server.server_port} | Modell: {args.model}',flush=True)
+        stop_with_parent(args.parent_pid,server)
         try:server.serve_forever()
         except KeyboardInterrupt:pass
         finally:server.legal_monitor.stop()

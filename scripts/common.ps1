@@ -1,4 +1,4 @@
-# Shared Windows setup functions. No permanent execution-policy changes.
+﻿# Shared Windows setup functions. No permanent execution-policy changes.
 function Find-Python {
     foreach ($candidate in @((Get-Command python.exe -ErrorAction SilentlyContinue).Source, "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe", "$env:ProgramFiles\Python312\python.exe")) {
         if (!$candidate -or !(Test-Path -LiteralPath $candidate)) { continue }
@@ -35,4 +35,18 @@ function Start-Ollama([string]$Exe) {
     Start-Process -FilePath $Exe -ArgumentList 'serve' -WindowStyle Hidden
     for ($i=0;$i -lt 30;$i++) {Start-Sleep -Seconds 1;if(Test-Ollama){return}}
     throw 'Ollama startet nicht. Bitte Ollama in Windows öffnen und wiederholen.'
+}
+function Stop-ImmoSteuer([int]$Port) {
+    # Only stops a process that listens on this port and was started as our server.
+    $owners=@(Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique)
+    foreach ($owner in $owners) {
+        $process=Get-CimInstance Win32_Process -Filter "ProcessId=$owner"
+        if (!$process -or $process.CommandLine -notmatch 'server[\\/]app\.py') {throw "Port $Port ist von einem anderen Programm belegt. Bitte start.cmd -Port 18765 verwenden."}
+        Stop-Process -Id $owner -Force
+    }
+    for ($i=0;$i -lt 20;$i++) {
+        if (!(Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue)) {return}
+        Start-Sleep -Milliseconds 250
+    }
+    throw 'Der alte ImmoSteuer-Server ließ sich nicht beenden. Bitte Windows neu starten und start.cmd erneut öffnen.'
 }
