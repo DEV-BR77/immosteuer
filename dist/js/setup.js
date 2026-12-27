@@ -183,7 +183,7 @@ function openStep(stepId,ctxId){
  const step=setupStep(stepId),contexts=contextsOf(step),ctx=contexts.find(c=>c.id===ctxId)||contexts.find(c=>!settled(ctxState(step,c)))||contexts[0];
  if(!ctx)return openStep('house');
  const onHouse=page==='Haus'&&ctx.house,from=['Einrichtung','Haus'].includes(page)?'':page;
- if(!onHouse&&page!=='Einrichtung')go('Einrichtung');
+ if(!onHouse&&page!=='Einrichtung')go('Einrichtung',true);
  setupReturn=from;setupSaid='';setupOpen={step:stepId,ctx:ctx.id};render();focusStep();
 }
 const currentCtx=()=>{const step=setupStep(setupOpen.step);return [step,contextsOf(step).find(c=>c.id===setupOpen.ctx)]};
@@ -199,7 +199,7 @@ function storeStep(form){
 }
 function finishStep(step,text){
  save('Einrichtung geändert');
- if(setupReturn){const back=setupReturn;go(back);return notice(text)}
+ if(setupReturn){const back=setupReturn;go(back,true);return notice(text)}
  setupSaid=text;setupOpen=null;
  if(page==='Einrichtung'){
   const later=setupStore().later,all=setupSteps().filter(s=>s.per),i=all.indexOf(step);
@@ -237,7 +237,7 @@ function houseUI(){
  const house=data.objects.find(o=>o.id===houseShown);if(!house)return go('Objekte & Wohnungen');
  const {inc,cost}=sums(yearView().filter(e=>e.object===house.id)),flats=CONTEXTS.flat().filter(c=>c.house===house),one=CONTEXTS.house().filter(c=>c.house===house);
  const homeRow=c=>{const contract=flatContract(c.id),rent=contract?.['Kaltmiete EUR'],who=contractTenants(contract).map(t=>tenantName(t['Mieter-ID'])).join(', ');return stepRow(setupStep('flat'),[c],[c.unit||'Neue Wohnung',who,filled(rent)?euro(rent)+' kalt':''].filter(Boolean).join(' · '))};
- C.innerHTML=`<div class="setup"><div class="actions house-back">${btn('objects','‹ Alle Häuser')}</div>${numbersMarkup([[`Einnahmen ${year}`,inc],[`Ausgaben ${year}`,cost],['Überschuss',inc-cost]])}${saidMarkup()}
+ C.innerHTML=`<div class="setup"><div class="actions house-back">${btn('objects','‹ Alle Häuser')}</div><h2 class="page-name">${esc(house.name)}</h2>${numbersMarkup([[`Einnahmen ${year}`,inc],[`Ausgaben ${year}`,cost],['Überschuss',inc-cost]])}${saidMarkup()}
  <div class="card"><h2>Angaben zum Haus</h2><ol>${['house','buy','loan','trips'].map(key=>stepRow(setupStep(key),one)).join('')}</ol></div>
  <div class="card"><h2>Wohnungen und Mieter</h2><ol>${flats.map(homeRow).join('')}</ol><div class="actions">${plainButton('stepOpen:flat:neu-'+house.id,'+ Wohnung')}${house.units.length?plainButton('objectDetail:'+house.id,'Zahlen je Wohnung'):''}</div></div>
  <details><summary>Haus oder Wohnung löschen</summary><p class="muted">Löschen geht nur, solange keine Buchungen, Belege und Mietverträge dazugehören.</p><div class="actions">${house.units.map((u,i)=>plainButton('unitDelete:'+i,u+' löschen')).join('')}${plainButton('houseDelete','Haus löschen')}</div></details></div>`;
@@ -265,7 +265,7 @@ function deleteHouse(){
 function setupAction(key,value){
  const [step,...rest]=value.split(':'),actions={
   stepOpen:()=>openStep(step,rest.join(':')),stepLater:()=>flagStep('later'),stepNone:()=>flagStep('none'),
-  stepClose:()=>{if(setupReturn)return go(setupReturn);setupOpen=null;render()},
+  stepClose:()=>{if(setupReturn)return go(setupReturn,true);setupOpen=null;render()},
   setupAll:()=>go('Einrichtung'),houseOpen:()=>openHouse(value),houseDelete:deleteHouse,unitDelete:()=>deleteUnit(Number(value))
  };
  if(!actions[key])return false;

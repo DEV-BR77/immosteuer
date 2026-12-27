@@ -63,7 +63,7 @@ run(`openStep('flat')`);assert(get('#content').innerHTML.includes('Muster'));fil
 assert.strictEqual(state('flat'),'done');assert.strictEqual(run(`activeContract(data.objects[0].id,'Erdgeschoss','2026-05')['Kaltmiete EUR']`),780);
 // Bearbeiten auf der Seite des Hauses: Umbenennen behält Buchungen und Vertrag.
 run(`data.entries.push({id:'e1',date:'2026-01-01',object:h,unit:'Erdgeschoss',kind:'Einnahme',category:'Kaltmiete',label:'Miete',amount:780});openHouse(h)`);
-assert(get('#content').innerHTML.includes('Max Muster')&&get('#title').textContent==='Lindenstraße 8');
+assert(get('#content').innerHTML.includes('Max Muster')&&get('#content').innerHTML.includes('>Lindenstraße 8</h2>')&&get('#title').textContent==='Immobilien');
 run(`openStep('flat',CONTEXTS.flat()[0].id)`);assert.strictEqual(run('page'),'Haus');
 fill({unit:'EG links',last:'Muster',first:'Max',start:'2022-03-01',rent:'800',costs:'150',end:''});
 assert.strictEqual(run('page'),'Haus');assert.strictEqual(run('data.entries.at(-1).unit'),'EG links');assert.strictEqual(run(`masterRows('Mietverträge').length`),1);assert.strictEqual(run(`masterRows('Mieter').length`),1);

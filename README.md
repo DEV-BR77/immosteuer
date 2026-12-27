@@ -4,7 +4,7 @@
 
 [Herunterladen und starten](#-herunterladen-und-starten) · [Was die App kann](#-was-die-app-kann) · [Aktualisieren](#-auf-eine-neue-version-wechseln) · [Daten und Sicherheit](#-daten-und-sicherheit) · [Hilfe](#-wenn-etwas-nicht-klappt) · [Handbuch](docs/HANDBUCH.md) · [Was ist neu?](CHANGELOG.md)
 
-> **Teststand.** Die App ist noch nicht für echte persönliche Daten freigegeben. Sie gibt Hinweise zum Prüfen und ersetzt keine Steuerberatung.
+> Die App hilft beim Ordnen und Rechnen. Für die Steuererklärung ersetzt sie keine Steuerberatung.
 
 ![Startseite mit der Auswahl zwischen Demo und eigenen Daten](docs/bilder/start.png)
 
@@ -16,7 +16,7 @@
 |---|---|
 | **Privater Vermieter** | Häuser, Wohnungen, Mieter, Mietverträge, Zahlungen und Belege verwalten |
 | **Gewerblicher Vermieter oder Gewerbetreibender** | Zusätzlich Fahrzeuge, Personal und Investitionen |
-| **Angestellt (Beta)** | Zum Ausprobieren: Belege sammeln und Abzüge vergleichen. Eigene Fragen und Empfehlungen für Arbeitnehmer kommen erst mit Version 2. Bitte nicht für die Steuererklärung verwenden. |
+| **Angestellt (Beta)** | Zum Ausprobieren: Belege sammeln und Abzüge vergleichen |
 
 Beim ersten Start wählst du aus, was auf dich zutrifft. Die App zeigt dann nur, was du brauchst.
 
@@ -50,12 +50,12 @@ Python, [Ollama](https://ollama.com/download/windows) mit dem Sprachmodell Qwen3
 |---|---|
 | **Start** | Die Zahlen des Jahres, deine nächsten Schritte und die wichtigsten Empfehlungen |
 | **Immobilien** | Häuser mit Kaufdaten und Darlehen, Wohnungen, Vermieter, Mieter und Mietverträge, dazu Entwürfe für Mahnung, Mietanpassung und Zahlungsvereinbarung |
-| **Geld** | Einnahmen und Ausgaben, Import aus CSV, Kontoauszüge zum Abgleichen |
-| **Belege** | Rechnungen, Bescheide und Verträge als PDF oder Scan einlesen. Die App erkennt Lieferanten wieder und schlägt die Buchung vor. |
-| **Steuern** | Was du dieses Jahr abziehen kannst, in einfacher Sprache. Für Fortgeschrittene Prüfpunkte mit Quellen und Vergleichsrechnungen |
-| **Einstellungen** | Dein Profil, automatische Sicherung, KI- und Sprachmodelle, Demo löschen |
+| **Finanzen** | Einnahmen und Ausgaben suchen, filtern und sortieren, Import aus CSV, Kontoauszüge zum Abgleichen |
+| **Dokumente** | Rechnungen, Bescheide und Verträge als PDF oder Scan einlesen. Die App erkennt Lieferanten wieder und schlägt die Buchung vor. |
+| **Steuern** | Was du dieses Jahr abziehen kannst, in einfacher Sprache. Neue Gesetze und Urteile, die Vermieter betreffen. Für Fortgeschrittene Prüfpunkte mit Quellen und Vergleichsrechnungen |
+| **Einstellungen** | Profil, Sicherung, Daten, Assistent und Sprache, Rechtsquellen |
 
-- **Demo und eigene Daten** sind getrennt. Oben rechts schaltest du um.
+- **Demo und eigene Daten** sind getrennt. Links über dem Menü schaltest du um.
 - **Excel-Import:** Stammdaten in eine [Vorlage](docs/ImmoSteuer-Stammdatenimport.xlsx) eintragen und auf einmal übernehmen. Ein [ausgefülltes Beispiel](docs/ImmoSteuer-Stammdatenimport-Beispiel.xlsx) liegt bei.
 - **Assistent** unten rechts: Fragen eintippen oder sprechen, zum Beispiel „Wie hoch waren meine Ausgaben dieses Jahr?“. Zahlen kommen direkt aus deinen Buchungen. Andere Fragen beantwortet ein Sprachmodell auf deinem Rechner, das dauert je nach Rechner einige Sekunden bis Minuten.
 
@@ -67,7 +67,7 @@ Alle Seiten erklärt das [Handbuch](docs/HANDBUCH.md).
 
 Deine Daten liegen im Ordner **`data`** innerhalb des Projektordners. Sie sind nie Teil des Downloads.
 
-1. In der App unter **Einstellungen** eine Sicherung erstellen, dann die App mit `stop.cmd` beenden.
+1. In der App unter **Einstellungen → Sicherung** eine Sicherung erstellen, dann die App mit `stop.cmd` beenden.
 2. Neue ZIP-Datei herunterladen und in einen **neuen** Ordner entpacken.
 3. Den Ordner **`data`** aus dem alten in den neuen Ordner **kopieren**. Bitte vor dem ersten Start.
 4. Im neuen Ordner `install.cmd` ausführen und mit dem bisherigen Passwort anmelden.
@@ -101,14 +101,51 @@ Mehr dazu im [Handbuch](docs/HANDBUCH.md#fehlerbehebung).
 
 ---
 
+## 🗺️ Geplante Ausbaustufen
+
+- **Mieterverwaltung:** Erwartete und bezahlte Miete je Vertrag. Fehlt etwas, liegt die Zahlungserinnerung fertig ausgefüllt bereit.
+- **Bank:** Weitere Kontoauszug-Formate, Sammelbuchungen und auf Wunsch eine direkte Anbindung, die nur lesen darf
+- **Steuern:** Geerbte und verbilligt vermietete Häuser, Neubau und Denkmal, Prüfung von Steuerbescheiden
+- **Fahrzeuge:** Fahrtenbuch und Vergleich der Abrechnungsarten
+- **Lieferanten und Preise:** Einzelne Rechnungspositionen, elektronische Rechnungen, Preisverlauf
+- **Zugang und Aktualisierung:** Schlüssel für ein vergessenes Passwort, neue Version per Knopf
+- **Version 2:** Steuererklärung für Angestellte
+- **Spätere Idee:** Ein eigenes Feintuning des Sprachmodells
+
+---
+
+## 🧩 Welche Bausteine stecken drin?
+
+ImmoSteuer nutzt sechs fertige, frei verfügbare Bausteine. Alle arbeiten auf deinem Rechner. Die Einrichtung lädt sie einmal herunter, danach brauchen sie kein Internet.
+
+### Ollama: der Motor für die KI
+Ein Sprachmodell ist zunächst nur eine große Datei. Ollama lädt sie, startet sie und reicht deine Fragen und die Antworten hin und her. Man kann es sich wie ein Abspielgerät vorstellen, in das man verschiedene KI-Modelle einlegt. **Die Stärke:** Die KI läuft auf deinem Rechner, deine Fragen gehen an keinen KI-Anbieter. In den Einstellungen kannst du auch ein größeres Modell auswählen. [Zur Projektseite](https://ollama.com)
+
+### Qwen3: das Sprachmodell
+Qwen3 ist das „Gehirn“ des Assistenten. Solche Modelle heißen LLM, auf Deutsch großes Sprachmodell. Es versteht deine Frage, erklärt Zusammenhänge und schreibt die Antwort. Entwickelt hat es das Qwen-Team von Alibaba, es beherrscht mehr als 100 Sprachen und Dialekte. **Die Stärke:** Es kann gut Anweisungen folgen und mit den Rechenwegen der App zusammenarbeiten. ImmoSteuer nimmt die kleine Ausgabe mit etwa 2,5 GB, damit sie auf einem normalen PC läuft. Ein Sprachmodell kann sich irren. Deshalb rechnet die App deine Beträge selbst aus und lässt sie nicht von der KI schätzen. [Zur Projektseite](https://github.com/QwenLM/Qwen3)
+
+### faster-whisper: versteht, was du sagst
+Sprichst du eine Frage ein, macht faster-whisper daraus Text. Dahinter steckt Whisper, die Spracherkennung von OpenAI, in einer schnelleren Fassung. Sie läuft hier trotzdem nur auf deinem Rechner. **Die Stärke:** Laut Projektseite ist sie bis zu viermal so schnell wie das Original, bei gleicher Genauigkeit und weniger Speicherbedarf. Eine besondere Grafikkarte ist nicht nötig. Für schwierige Aufnahmen gibt es größere Modelle in den Einstellungen. [Zur Projektseite](https://github.com/SYSTRAN/faster-whisper)
+
+### Piper: liest dir vor
+Piper macht aus dem Text einer Antwort gesprochene Sprache. ImmoSteuer nutzt dafür die deutsche Stimme „Thorsten“, die ein Sprecher frei zur Verfügung gestellt hat. **Die Stärke:** Piper ist klein und schnell. Die Stimme braucht nur etwa 63 MB und kommt ohne Grafikkarte aus. Wer es etwas natürlicher mag, wählt in den Einstellungen die größere Fassung der Stimme. [Zur Projektseite](https://github.com/OHF-Voice/piper1-gpl)
+
+### PDF.js: zeigt PDF-Dateien an
+Mit PDF.js siehst du Rechnungen und Bescheide direkt in der App. Enthält die Datei echten Text, liest PDF.js ihn aus. So kommen zum Beispiel Datum und Betrag in die Felder. **Die Stärke:** Mozilla, der Hersteller von Firefox, unterstützt das Projekt. Du brauchst kein zusätzliches PDF-Programm, und die Datei wird nirgendwo hochgeladen. [Zur Projektseite](https://github.com/mozilla/pdf.js)
+
+### Tesseract.js: liest Scans und Fotos
+Ein Scan oder ein Foto vom Kassenbon ist nur ein Bild, darin steht kein Text, den der Rechner lesen kann. Tesseract.js erkennt die Buchstaben im Bild und macht wieder Text daraus. Diese Technik heißt Texterkennung oder OCR. Tesseract wird seit den 1980er-Jahren entwickelt und erkennt über 100 Sprachen. **Die Stärke:** Es arbeitet direkt im Browser, dein Beleg verlässt den Rechner nicht. Am besten klappt es mit scharfen, geraden und gut beleuchteten Bildern. [Zur Projektseite](https://github.com/naptha/tesseract.js)
+
+Jeder Baustein hat eine eigene Lizenz, du findest sie auf der jeweiligen Projektseite.
+
+---
+
 ## 📚 Weiterlesen
 
 | Dokument | Inhalt |
 |---|---|
 | [Handbuch](docs/HANDBUCH.md) | Alle Funktionen Schritt für Schritt |
 | [Was ist neu?](CHANGELOG.md) | Änderungen je Version |
-| [Nächste Schritte](docs/NEXT-STEPS.md) | Was fertig ist und was noch kommt |
+| [Geplante Ausbaustufen](docs/ROADMAP.md) | Was als Nächstes dazukommt |
 | [Entwicklung](docs/ENTWICKLUNG.md) | Aufbau, Tests, Versionen und Branches |
 | [Steuerkern](docs/STEUERKERN.md) | Wie gerechnet wird und wo die Grenzen liegen |
-
-Fremde Bausteine wie Ollama, Qwen3, Whisper, Piper, PDF.js und Tesseract.js haben eigene Lizenzen und werden aus ihren offiziellen Quellen geladen. Für den Quellcode von ImmoSteuer ist noch keine Lizenz festgelegt.

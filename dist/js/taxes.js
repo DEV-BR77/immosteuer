@@ -39,7 +39,7 @@ function taxTips(y=year){
  const watched=houses.map(house=>({house,...repairWatch(house,y)})).filter(w=>w.limit>0);
  for(const w of watched)add({key:'repair',title:'Vorsicht bei großen Reparaturen: '+w.house.name,amount:null,urgent:w.over,text:w.over?`Seit dem Kauf sind ${roundEuro(w.spent)} für Reparatur und Modernisierung gebucht, die Grenze liegt bei ${roundEuro(w.limit)} ohne Umsatzsteuer. Die Kosten musst du wahrscheinlich über viele Jahre verteilen. Sie sind hier nicht eingerechnet.`:`Bleib bis ${showDate(w.until)} unter ${roundEuro(w.limit)} ohne Umsatzsteuer, sonst musst du die Kosten über viele Jahre verteilen. Gebucht sind bisher ${roundEuro(w.spent)}.`,action:'houseOpen:'+w.house.id,label:'Haus ansehen'});
  const interest=houses.map(house=>({house,amount:houseInterest(house,y)||0})).filter(p=>p.amount>0),general=filter?0:bookedInterest('',y),known=total(interest)+general||(filter?0:amountOf(facts(y).interest)||0);
- add({key:'interest',title:'Zinsen abziehen',amount:known,parts:interest,text:'Die gezahlten Zinsen mindern deine Mieteinkünfte. Lege die Bescheinigung der Bank zu den Belegen.',action:'stepOpen:loan',label:'Zinsen ändern'});
+ add({key:'interest',title:'Zinsen abziehen',amount:known,parts:interest,text:'Die gezahlten Zinsen mindern deine Mieteinkünfte. Lege die Bescheinigung der Bank zu den Dokumenten.',action:'stepOpen:loan',label:'Zinsen ändern'});
  if(letsProperty()){
   const over=new Set(watched.filter(w=>w.over).map(w=>w.house.id)),costs=yearView(y).filter(e=>e.kind==='Ausgabe'&&!e.vehicleId&&RUNNING_COSTS.includes(e.category)&&!(e.category==='Reparatur'&&over.has(e.object)));
   add({key:'costs',title:'Laufende Kosten abziehen',amount:sums(costs).cost,text:'Aus deinen Buchungen: Grundsteuer, Versicherung, Reparaturen, Betriebskosten und Ähnliches.',action:'bookingsOpen',label:'Buchungen ansehen'});
@@ -91,8 +91,14 @@ function monthChart(view){
  const months=Array.from({length:12},(_,i)=>sums(view.filter(e=>Number(e.date.slice(5,7))===i+1))),max=Math.max(1,...months.flatMap(m=>[m.inc,m.cost]));
  return `<div class="chart">${months.map((m,i)=>`<div class="month"><div class="barpair"><div class="bar" title="${euro(m.inc)}" style="height:${m.inc/max*100}%"></div><div class="bar cost" title="${euro(m.cost)}" style="height:${m.cost/max*100}%"></div></div>${['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'][i]}</div>`).join('')}</div><div class="legend"><span><i></i>Einnahmen</span><span><i class="cost"></i>Ausgaben</span></div>`;
 }
+// Zu Jahresbeginn soll niemand die Zahlen des alten Jahres suchen.
+function otherYearMarkup(){
+ const now=today().slice(0,4),before=String(Number(year)-1);
+ if(year<now)return `<p class="muted">Für ${now} ist noch nichts eingetragen. Deshalb siehst du hier ${year}.</p>`;
+ return dataYears().includes(before)?`<p class="muted">${plainButton('bookingsOpen:'+before,`Zahlen aus ${before} ansehen`,'linklike')}</p>`:'';
+}
 function homeUI(){
  const view=yearView(),{inc,cost}=sums(view),plan=view.length>0&&view.every(e=>e.planned),p=plan?'Geplante ':'';
- C.innerHTML=`<div class="setup">${demoLeftoverMarkup()}${numbersMarkup([[p+'Einnahmen',inc],[p+'Ausgaben',cost],['Überschuss',inc-cost]])}${nextMarkup()}${homeTipsMarkup()}
+ C.innerHTML=`<div class="setup">${demoLeftoverMarkup()}${numbersMarkup([[`${p}Einnahmen ${year}`,inc],[`${p}Ausgaben ${year}`,cost],['Überschuss',inc-cost]])}${otherYearMarkup()}${nextMarkup()}${homeTipsMarkup()}
  <details class="advanced" ${filter?'open':''}><summary>Zahlen im Detail</summary>${data.objects.length>1?`<div class="actions">${objfilter()}</div>`:''}<div class="card"><h2>Einnahmen und Ausgaben ${year}</h2>${monthChart(view)}<p class="muted">Vor Steuern und Abschreibung. Es zählt nur, was gebucht ist.</p></div>${letsProperty()?`<div class="card">${heading('Je Haus',btn('objects','Häuser ansehen'))}${objectTable(view)}</div>`:''}</details></div>`;
 }

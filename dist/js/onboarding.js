@@ -16,7 +16,7 @@ const actionTile=(id,icon,title,text)=>`<button type="button" class="tile" id="$
 // Die Demo enthält nur Beispieldaten und braucht kein eigenes Passwort.
 const DEMO_PASSWORD='immosteuer-demo',DEMO_OPEN='immosteuer-demo-open';
 const SCREEN_OFFLINE='<div class="card" style="max-width:560px"><h2>ImmoSteuer ist nicht erreichbar</h2><p>Bitte start.cmd beenden und neu starten. Danach hier auf „Erneut versuchen“ klicken.</p><button type="button" class="primary" id="vaultRetry">Erneut versuchen</button></div>';
-function blankFrame(title){sessionStorage.removeItem(DEMO_OPEN);$('#nav').innerHTML='';$('#subnav').innerHTML='';$('#section').textContent='';$('#title').textContent=title;$('#assistantQuick').hidden=true;$('#modeSwitch').hidden=true;$('#storeInfo').textContent='Lokal auf diesem Rechner'}
+function blankFrame(title){sessionStorage.removeItem(DEMO_OPEN);$('#nav').innerHTML='';$('#subnav').innerHTML='';$('#title').textContent=title;$('#assistantQuick').hidden=true;$('#modeSwitch').hidden=true;$('#yearBox').innerHTML='';pageActions('');$('#storeInfo').textContent='Lokal auf diesem Rechner'}
 function offlineScreen(retry){C.innerHTML=SCREEN_OFFLINE;$('#vaultRetry').onclick=retry}
 
 async function startScreen(){
@@ -26,7 +26,7 @@ async function startScreen(){
  if(demoWasOpen&&demo.metadata)return openDemo();
  if(await resumeSession(real))return;
  if(real.metadata||browserVault())return vaultScreen();
- C.innerHTML=`<p class="lead">Wie möchtest du beginnen? Du kannst später jederzeit oben umschalten.</p><div class="tiles">${actionTile('startDemo','demo',demo.metadata?'Demo weiter ansehen':'Demo ansehen','Mit Beispieldaten alles ausprobieren. Ohne Passwort und getrennt von deinen eigenen Daten.')}${actionTile('startReal','real','Mit meinen Daten starten','Du legst ein Passwort fest. Danach führt dich die App Schritt für Schritt durch die Einrichtung.')}</div><p class="muted">Alles bleibt auf diesem Rechner. Vorabversion: Bitte noch nicht als einzige Ablage verwenden.</p>`;
+ C.innerHTML=`<p class="lead">Wie möchtest du beginnen? Du kannst später jederzeit links im Menü umschalten.</p><div class="tiles">${actionTile('startDemo','demo',demo.metadata?'Demo weiter ansehen':'Demo ansehen','Mit Beispieldaten alles ausprobieren. Ohne Passwort und getrennt von deinen eigenen Daten.')}${actionTile('startReal','real','Mit meinen Daten starten','Du legst ein Passwort fest. Danach führt dich die App Schritt für Schritt durch die Einrichtung.')}</div><p class="muted">Alles bleibt auf diesem Rechner. Vorabversion: Bitte noch nicht als einzige Ablage verwenden.</p>`;
  $('#startDemo').onclick=openDemo;$('#startReal').onclick=vaultScreen;
 }
 async function openDemo(){
@@ -39,14 +39,19 @@ async function openDemo(){
   sessionStorage.setItem(DEMO_OPEN,'1');go(startPage());refreshLegalMonitor();
  }catch(e){demoMode=false;sessionStorage.removeItem(DEMO_OPEN);vaultKey=null;console.error('Demo:',e);offlineScreen(startScreen)}
 }
-// Wechselt den Bestand. Offene Änderungen werden vorher gespeichert, danach ist der bisherige Bestand geschlossen.
-function switchStore(toDemo){if(toDemo!==demoMode)return lockVault(toDemo?openDemo:vaultScreen)}
+// Wechselt den Bestand. Offene Änderungen werden vorher gespeichert. Der eigene Bestand bleibt für diese Sitzung entsperrt.
+async function switchStore(toDemo){if(toDemo!==demoMode)await lockVault(toDemo?openDemo:openReal,true);if(vaultKey)renderStoreSwitch()}
+async function openReal(){
+ blankFrame('Meine Daten');C.innerHTML='<p class="muted">Deine Daten werden geladen …</p>';
+ let stored;try{stored=await localApi('/api/vault',undefined,FILE_TIMEOUT)}catch{return offlineScreen(openReal)}
+ if(!await resumeSession(stored))await vaultScreen();
+}
 function renderStoreSwitch(){
  const box=$('#modeSwitch');box.hidden=false;
- box.innerHTML=[[true,'Demo'],[false,'Meine Daten']].map(([mode,label])=>`<button type="button" class="${mode===demoMode?'active':''}" aria-pressed="${mode===demoMode}">${label}</button>`).join('');
- [...box.querySelectorAll('button')].forEach((b,i)=>b.onclick=()=>switchStore(i===0));
+ box.innerHTML=`<label><span class="${demoMode?'active':''}">Demo</span><input type="checkbox" role="switch" class="switch" id="storeToggle" aria-label="Meine Daten statt der Demo zeigen" ${demoMode?'':'checked'}><span class="${demoMode?'':'active'}">Meine Daten</span></label>`;
+ $('#storeToggle').onchange=e=>{e.target.disabled=true;switchStore(!e.target.checked)};
  document.body?.classList[demoMode?'add':'remove']('demo-mode');
- $('#storeInfo').textContent=demoMode?'Demo mit Beispieldaten':'Meine Daten, verschlüsselt';
+ $('#storeInfo').textContent=demoMode?'Beispieldaten':'Verschlüsselt gespeichert';
 }
 async function deleteDemo(){
  if(!confirm('Die Demo mit allen Änderungen darin löschen? Deine eigenen Daten bleiben unverändert.'))return;
@@ -58,14 +63,14 @@ async function resetDemo(){
  if(!confirm('Demo auf die ursprünglichen Beispieldaten zurücksetzen? Deine eigenen Daten bleiben unverändert.'))return;
  try{await replaceVault(makeDemo());current=null;letterDraft='';go(startPage())}catch(e){notice('Zurücksetzen fehlgeschlagen: '+e.message)}
 }
-const demoSettings=()=>`<div class="card"><h2>Demo</h2><p>Du arbeitest mit Beispieldaten. Deine eigenen Daten sind davon getrennt.</p><p class="note caution">Die Demo ist nicht durch ein Passwort geschützt. Bitte keine echten Belege oder Namen eintragen.</p><div class="actions">${btn('storeReal','Zu meinen Daten wechseln',true)} ${btn('demoReset','Demo zurücksetzen')} ${btn('demoDelete','Demo löschen')}</div></div>`;
+const demoSettings=()=>`<div class="card"><h2>Demo</h2><p>Du arbeitest mit Beispieldaten. Deine eigenen Daten sind davon getrennt.</p><p class="note caution">Die Demo ist nicht durch ein Passwort geschützt. Bitte keine echten Dokumente oder Namen eintragen.</p><div class="actions">${btn('storeReal','Zu meinen Daten wechseln',true)} ${btn('demoReset','Demo zurücksetzen')} ${btn('demoDelete','Demo löschen')}</div></div>`;
 
 // Ältere Tresore konnten den Musterbestand enthalten. Er lässt sich in die Demo verschieben, damit „Meine Daten“ leer beginnt.
 const holdsDemoData=()=>!demoMode&&data.demoVersion===2;
 const demoLeftoverMarkup=()=>holdsDemoData()?`<div class="card" style="margin-bottom:17px"><h2>Hier liegen noch Beispieldaten</h2><p>Unter „Meine Daten“ ist noch der Musterbestand aus einer früheren Version gespeichert. Du kannst alles, was hier liegt, in die Demo verschieben und mit deinen eigenen Daten neu beginnen.</p>${btn('demoSplit','In die Demo verschieben',true)}</div>`:'';
 async function moveToDemo(){
  if(!holdsDemoData())return;
- if(!confirm('Alle Buchungen, Häuser und Belege, die jetzt unter „Meine Daten“ liegen, in die Demo verschieben? Dort sind sie nicht mehr durch dein Passwort geschützt. „Meine Daten“ ist danach leer.'))return;
+ if(!confirm('Alle Buchungen, Häuser und Dokumente, die jetzt unter „Meine Daten“ liegen, in die Demo verschieben? Dort sind sie nicht mehr durch dein Passwort geschützt. „Meine Daten“ ist danach leer.'))return;
  try{
   await vaultQueue;if(vaultError)throw Error('Daten nicht vollständig gespeichert.');
   if((await localApi('/api/demo',undefined,FILE_TIMEOUT)).metadata)throw Error('Es gibt schon eine Demo. Bitte zuerst in den Einstellungen löschen.');

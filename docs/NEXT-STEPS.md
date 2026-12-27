@@ -64,6 +64,9 @@ Alle bereits vereinbarten Funktionen gehören zum Umsetzungsumfang. Diese Liste 
 ## Backlog für neue Ideen
 Nur nach der aktuellen Umfangsabgrenzung zusätzlich vereinbarte Erweiterungen hier eintragen.
 
+- **Spätere Idee:** Eigenes Feintuning des Sprachmodells (Björn, 27.12.2026). Nicht Teil der ersten Version.
+- Weitere Paragrafen für Vermieter in die beobachteten Gesetzestexte aufnehmen, nach gemeinsamer Auswahl.
+
 - **Version 2, nicht Teil der ersten Version (Entscheidung vom 27.12.2026).** In der ersten Version nur als Beta gekennzeichnet. Eigenständige Arbeitnehmer-Steuererklärung: Lohnsteuerbescheinigung, Werbungskosten, Vorsorge, Sonderausgaben, familienbezogene Angaben, weitere Einkünfte, Jahresregeln, Vergleichsrechnung und Erklärungsvorbereitung. Getrennt vom Immobilien-/Betriebsbestand. Spätere ELSTER-Anbindung nur nach gesonderter Schnittstellen- und Sicherheitsprüfung.
 
 ### Rechtsquellen und Bescheide (0.3)

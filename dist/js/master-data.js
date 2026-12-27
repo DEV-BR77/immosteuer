@@ -15,7 +15,7 @@ function allUnitRefs(){const rows=masterRows('Wohnungen');for(const o of data.ob
 // Verweise lesbar anzeigen; die technischen IDs bleiben im Hintergrund.
 const tenantName=key=>{const t=masterRows('Mieter').find(x=>x['Mieter-ID']===key);return t?[t.Vorname,t['Nachname / Firma']].filter(Boolean).join(' '):key};
 const unitLabel=key=>{const u=masterRows('Wohnungen').find(x=>x['Wohnungs-ID']===key);return u?name(u['Haus-ID'])+' / '+u.Bezeichnung:key};
-const contractLabel=key=>{const c=masterRows('Mietverträge').find(x=>x['Vertrag-ID']===key);return c?unitLabel(c['Wohnungs-ID'])+' ab '+c.Mietbeginn:key};
+const contractLabel=key=>{const c=masterRows('Mietverträge').find(x=>x['Vertrag-ID']===key);return c?unitLabel(c['Wohnungs-ID'])+' ab '+showDate(c.Mietbeginn):key};
 const MASTER_REFS={'Vermieter-ID':key=>masterRows('Vermieter').find(x=>x['Vermieter-ID']===key)?.['Name / Firma']||key,'Haus-ID':key=>name(key),'Wohnungs-ID':unitLabel,'Vertrag-ID':contractLabel,'Mieter-ID':tenantName};
 const MASTER_LABELS={'Vermieter-ID':'Vermieter','Haus-ID':'Haus','Wohnungs-ID':'Wohnung','Vertrag-ID':'Mietvertrag','Mieter-ID':'Mieter'};
 const MASTER_SINGULAR={'Mietverträge':'Mietvertrag','Lieferanten':'Lieferant'};
@@ -56,7 +56,21 @@ function activeContract(object,unit,month){
 }
 function contractRecipient(contract){const ids=masterRows('Vertragspartner').filter(r=>r['Vertrag-ID']===contract['Vertrag-ID']).map(r=>r['Mieter-ID']);return masterRows('Mieter').filter(r=>ids.includes(r['Mieter-ID'])).map(r=>[r.Vorname,r['Nachname / Firma'],r.Korrespondenzadresse].filter(Boolean).join(' ')).join('; ')}
 function ownerSender(object){const id=data.objects.find(x=>x.id===object)?.ownerId;const row=masterRows('Vermieter').find(x=>x['Vermieter-ID']===id);return row?[row['Name / Firma'],row['Straße und Hausnummer'],[row.PLZ,row.Ort].filter(Boolean).join(' ')].filter(Boolean).join(', '):''}
+function masterColumn(k){
+ const value=r=>MASTER_REFS[k]&&r[k]?MASTER_REFS[k](r[k]):r[k];
+ if(/EUR$/.test(k))return {...moneyColumn(k,k.replace(/ EUR$/,''),value),text:r=>filled(r[k])?euro(r[k]):''};
+ return /Mietbeginn|Mietende|datum$/i.test(k)?dateColumn(k,masterLabel(k),value):{key:k,label:masterLabel(k),value};
+}
 function masterDataUI(){
- C.innerHTML=`<div class="card">${heading('Stammdaten',btn('initialImport','Aus Excel übernehmen')+btn('ownerAssign','Vermieter zuordnen'))}<div class="actions"><select id="mastertab">${opts(masterTabs,masterTab)}</select><span id="masterAdd"></span></div><div id="masterRows"></div></div>`;
- const update=()=>{const rows=masterRows(masterTab),cols=(masterFields[masterTab]||Object.keys(rows[0]||{})).slice(masterTab==='Vertragspartner'?0:1);$('#masterAdd').innerHTML=masterFields[masterTab]?btn('masterNew','+ Neu',true):'';$('#masterRows').innerHTML=rows.length?`<div class="tablewrap"><table><thead><tr>${cols.map(k=>'<th>'+esc(masterLabel(k))+'</th>').join('')}${masterTab==='Mieter'?'<th>Haus / Wohnung</th>':''}${masterFields[masterTab]||rows[0]['Haus-ID']?'<th>Aktionen</th>':''}</tr></thead><tbody>${rows.map((r,i)=>'<tr>'+cols.map(k=>'<td>'+esc(MASTER_REFS[k]&&r[k]?MASTER_REFS[k](r[k]):r[k])+'</td>').join('')+(masterTab==='Mieter'?'<td>'+esc(tenantHomes(r['Mieter-ID'])||'Noch keine')+'</td>':'')+(masterFields[masterTab]?'<td>'+btn('masterEdit:'+i,'Bearbeiten')+'</td>':r['Haus-ID']?'<td>'+plainButton('houseOpen:'+r['Haus-ID'],'Bearbeiten')+'</td>':'')+'</tr>').join('')}</tbody></table></div>`:'<div class="empty">Keine Stammdaten in dieser Kategorie.</div>'};$('#mastertab').onchange=e=>{masterTab=e.target.value;update()};update()
+ pageActions('<span id="masterAdd"></span>'+btn('initialImport','Aus Excel übernehmen')+btn('ownerAssign','Vermieter zuordnen'));
+ C.innerHTML=`<div class="card"><div class="master-choice"><select id="mastertab" aria-label="Was möchtest du sehen?">${opts(masterTabs,masterTab)}</select></div><div id="masterList"></div></div>`;
+ const update=()=>{
+  const rows=masterRows(masterTab),editable=!!masterFields[masterTab],keys=(masterFields[masterTab]||Object.keys(rows[0]||{})).slice(masterTab==='Vertragspartner'?0:1),columns=keys.map(masterColumn);
+  if(masterTab==='Mieter')columns.push({key:'home',label:'Haus / Wohnung',value:r=>tenantHomes(r['Mieter-ID'])||'Noch keine'});
+  if(!columns.length)columns.push({key:'name',label:'Name',value:()=>''});
+  $('#masterAdd').innerHTML=editable?btn('masterNew','+ Neu',true):'';$('#masterList').innerHTML=listMarkup('master',masterTab+' durchsuchen');
+  mountList('master',{rows,noun:masterTab,empty:'Hier ist noch nichts eingetragen.',columns,
+   actions:editable?r=>btn('masterEdit:'+rows.indexOf(r),'Bearbeiten'):rows[0]?.['Haus-ID']?r=>plainButton('houseOpen:'+r['Haus-ID'],'Bearbeiten'):null,sort:columns[masterTab==='Mieter'?1:0].key});
+ };
+ $('#mastertab').onchange=e=>{masterTab=e.target.value;delete listStates.master;update()};update();
 }

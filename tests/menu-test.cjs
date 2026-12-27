@@ -9,9 +9,9 @@ context.window=context;context.scrollTo=()=>{};vm.createContext(context);loadApp
 const run=code=>vm.runInContext(code,context),same=(a,b)=>assert.deepStrictEqual(JSON.parse(JSON.stringify(a)),b);
 const pages=()=>run('MENU.flatMap(s=>visiblePages(s).map(p=>p.page))');
 
-same(run('MENU.map(s=>s.name)'),['Start','Immobilien','Geld','Belege','Steuern','Einstellungen']);
+same(run('MENU.map(s=>s.name)'),['Start','Immobilien','Finanzen','Dokumente','Steuern','Einstellungen']);
 const settings=['Mein Profil','Sicherung','Daten','Assistent & Sprache','Rechtsquellen'];
-const all=['Übersicht','Objekte & Wohnungen','Stammdaten','Mietdokumente','Buchungen','Kontoauszüge','Dokumentenarchiv','Steuern sparen','Gesetze & Urteile','Fahrzeuge',...settings];
+const all=['Übersicht','Objekte & Wohnungen','Stammdaten','Mietdokumente','Buchungen','Kontoauszüge','Dokumente','Steuern sparen','Gesetze & Urteile','Fahrzeuge',...settings];
 
 // Ohne Auswahl und mit „Alles anzeigen“ bleibt jede Seite erreichbar.
 const guided=[all[0],'Einrichtung',...all.slice(1)];
@@ -21,7 +21,7 @@ same(run('analysisFindings().map(x=>x.title)'),JSON.parse(JSON.stringify(run('an
 
 // Angestellte sehen keine leeren Vermieterseiten, vorhandene Daten bleiben immer sichtbar.
 run('data.audience={employed:true}');
-same(pages(),['Übersicht','Buchungen','Kontoauszüge','Dokumentenarchiv','Steuern sparen',...settings]);
+same(pages(),['Übersicht','Buchungen','Kontoauszüge','Dokumente','Steuern sparen',...settings]);
 assert(!run('navMarkup()').includes('Immobilien'));
 assert(!run('analysisFindings().map(x=>x.title)').includes('Gewerbesteuer & Strukturwechsel'));
 assert(run('analysisFindings().map(x=>x.title)').includes('Ausgaben & Belegabdeckung'));
@@ -43,9 +43,9 @@ assert.strictEqual(run('unreadAnalysis()'),0);same(run('resolvedAnalysis()'),[])
 
 // Unterseiten, Bereichsname und aktiver Menüpunkt.
 run(`data=makeDemo();data.audience={};go('Kontoauszüge')`);
-assert.strictEqual(get('#section').textContent,'Geld');assert(get('#subnav').innerHTML.includes('Buchungen'));
-run(`page='Dokument anlernen';renderNavigation()`);assert.strictEqual(get('#section').textContent,'Belege');assert.strictEqual(get('#subnav').innerHTML,'');
-same(run(`['Öffne Geld','Zeige Stammdaten','Öffne Unbekanntes'].map(assistantNavigation)`),['Buchungen','Stammdaten',null]);
+assert.strictEqual(get('#title').textContent,'Finanzen');assert(get('#subnav').innerHTML.includes('Buchungen'));
+run(`page='Dokument anlernen';renderNavigation()`);assert.strictEqual(get('#title').textContent,'Dokumente');assert.strictEqual(get('#subnav').innerHTML,'');
+same(run(`['Öffne Finanzen','Öffne Belege','Zeige Stammdaten','Öffne Unbekanntes'].map(assistantNavigation)`),['Buchungen','Dokumente','Stammdaten',null]);
 
 // Rechenmodelle erscheinen erst, wenn sie geöffnet sind; das Menü führt zurück.
 run(`go('Steueranalyse')`);same(run('visiblePages(sectionOf(page)).map(p=>p.page)'),['Steuern sparen','Gesetze & Urteile','Steueranalyse','Szenariorechner','Fahrzeuge']);
