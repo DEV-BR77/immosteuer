@@ -2,6 +2,16 @@
 
 Alle relevanten Änderungen werden hier verständlich beschrieben. Die technische Historie und Branch-/Merge-Referenzen werden über `python scripts/git_history.py` aus Git generiert; GitHub Actions protokolliert die auslösenden Push-/PR-Ereignisse separat.
 
+## [0.2.9] - 2026-12-27 (Musterbestand, Fahrzeuge und Steuerempfehlungen)
+
+- Fiktive Objekt- und Fahrzeugkosten 2026/2027, zwei Fahrzeuge im Dezember 2025 angeschafft; 2027 ausdrücklich Planung. Keine echten Rechnungen übernommen.
+- Cockpit: Zahlungseingänge, Ausgaben, Zahlungsüberschuss vor Steuern/AfA, Zahlungen als Anzahl, übergreifende Kosten separat.
+- Fahrzeugstammdaten anlegen/bearbeiten und Buchungen inklusive Tank-, Versicherungs-, Kfz-Steuer- und Wartungskosten dem Fahrzeug zuordnen. Fahrzeugmodell mit linearer AfA, Nutzungsanteil und Vergleich der Privatnutzung; keine verbindliche Steuerentscheidung.
+- Direkte Gesamtübersicht der Steuerempfehlungen mit Prüfwegen, offenen Angaben und Quellen; persönliche Sonderausgaben, Entnahmen und Arbeitgeberleistungen getrennt.
+- Musterbestand nur bewusst in leeren Bestand laden oder unveränderten Demo-Bestand ergänzen. Initial-Reset mit Texteingabe, löscht lokale Browserdaten samt Archivdateien, nicht serverseitiges KI-Wissen oder Modelle.
+- Leere XLSX-Stammdatenvorlage mit 10 Reitern. Vollständiger Import und sichere Mieterstammdaten erst in 0.4. Release-Abgrenzung in docs/NEXT-STEPS.md.
+- Modell-/UI-Logiktests ausgeführt; produktive Browser-/Resetprüfung und Sicherheitshärtung offen.
+
 ## [0.2.8] - 2026-12-27 (Lieferanten-CSV)
 
 - Lieferant bleibt optional bei manuellen und belegbasierten Buchungen; CSV-Import erhaelt Lieferantenfelder aus Exporten und anderen Dateien.
