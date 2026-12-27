@@ -22,6 +22,9 @@ Alle bereits vereinbarten Funktionen gehören zum Umsetzungsumfang. Diese Liste 
 - Offen: robuste Stammdatenpflege und Historisierung, Mieterdetail-/Objektverknüpfungen, Serienentwürfe mit Vorschau und Freigabe; kein automatischer Versand.
 - Implementiert und isolierter Browsertest bestanden: EUR-CSV und einfache camt.053-Kontoauszüge, Vorschau, Dublettenprüfung, getrennte verschlüsselte Bankbewegungen und manuelle Zuordnung zu vorhandenen Ist-Buchungen. Offen: weitere Bankformate/Sammelbuchungen, Originaldateiarchivierung, PDF-Kontoauszüge, Soll-/Ist-Abgleich auf Vertragsebene, optionale Bankanbindung nach Bank-/Anbieterprüfung. Kein automatischer Rückstand bei unvollständiger Kontoübersicht.
 
+## Einstieg und Menü (0.4)
+- Umgesetzt: Zielgruppen, sechs Menüpunkte mit Unterseiten, Assistent als Seitenfenster, nächste Aufgaben. Offen: Live-Test des Assistenten mit lokalem Modell, Feinschliff in der Gesamtabnahme.
+
 ## Ebenfalls bereits vereinbart – steuerliche und fachliche Erweiterungen
 - Fahrzeug-Anlagenverzeichnis, Fahrzeughistorie, Fahrtenbuch, tatsächliche Privatnutzung und steuerlich differenzierter Vergleich (privat/gewerblich, Arbeitnehmer/Selbstständige, AfA-Methoden, Vorsteuer, Kostendeckelung, Fahrten Wohnung/Betriebsstätte).
 - Persönliche Einkommensteuer-Berechnung getrennt von Immobilien-/Betriebsrechnung: Sonderausgaben, Vorsorge, Kinderbetreuung je Kind, weitere Abzüge, Erholungsbeihilfe/Arbeitgeberzuschüsse anhand Rechtsstand und Voraussetzungen. Entnahmen und Einlagen gesondert verbuchen; kein steuerfreies Urlaubsbudget für Inhaber.

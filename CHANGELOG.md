@@ -11,6 +11,14 @@ Alle relevanten Änderungen werden hier verständlich beschrieben. Die technisch
 - Kontoauszüge: getrennte EUR-Bankbewegungen aus CSV und einfachen camt.053-XML-Dateien, Vorschau, Bankreferenz-/Dublettenprüfung und expliziter Abgleich vorhandener Ist-Buchungen. Keine automatische Buchung/Mahnung. Originaldateiarchivierung und Vertrags-Soll/Ist weiterhin offen.
 - Sperren des Datentresors leert zusätzlich KI-Frage/Antwort, Dokumentvorschau und Dialogzustand; isolierter Browsertest für Kontoauszüge, Zuordnung und erneutes Entsperren bestanden.
 
+### Einstieg und Menü (2026-12-27)
+
+- Beim ersten Entsperren fragt die App, was zutrifft: angestellt, private Vermietung, gewerbliche Vermietung oder Gewerbe. Mehrere Antworten sind möglich, „Alles anzeigen“ blendet nichts aus. Änderbar unter Einstellungen → Mein Profil. Seiten mit vorhandenen Daten bleiben immer sichtbar.
+- Sechs Menüpunkte (Start, Immobilien, Geld, Belege, Steuern, Einstellungen) statt zwölf; die bisherigen Seiten sind Unterseiten.
+- Der Menüpunkt KI-Assistent entfällt. Der Assistent öffnet sich auf jeder Seite als Seitenfenster, bleibt beim Seitenwechsel offen, schlägt passende Fragen vor und erhält Angaben zur geöffneten Seite.
+- Startseite zeigt die nächsten Aufgaben, zum Beispiel fehlende Mietverträge, offene Kontobewegungen und fehlende Sicherung.
+- Steueranalyse zeigt zuerst die drei wichtigsten Prüfpunkte. Zum Profil unpassende Themen werden ausgeblendet und benannt; ein errechneter Vorteil bleibt immer sichtbar.
+
 ### Fundament (2026-12-27)
 
 - Datentresor in `data/vault.sqlite3` auf dem lokalen Server statt im Browser. Ver- und Entschlüsselung bleiben im Browser; der Server erhält weder Passwort noch Klartext. Die Größenbegrenzung des Browsers entfällt, und der Tresor ist in jedem Browser auf diesem Rechner nutzbar.

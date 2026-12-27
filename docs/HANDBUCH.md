@@ -6,9 +6,13 @@
 3. Die Web-App öffnet auf `http://127.0.0.1:8765`. Danach genügt `start.cmd`. Startfenster offen lassen. Die Modelle können im Hintergrund von Ollama geladen bleiben.
 4. Im Header das Steuerjahr und die Farbdarstellung (System/Hell/Dunkel) auswählen. 2027-Mietwerte sind Musterplanung, keine tatsächlichen Zahlungseingänge.
 5. In Einstellungen das Steuerprofil erst nach Sichtung der Unterlagen festlegen. Zum Üben stehen acht Musterhäuser mit je vier Wohnungen bereit.
+6. Beim ersten Entsperren fragt die App, was auf dich zutrifft: angestellt, private Vermietung, gewerbliche Vermietung oder Gewerbe. Mehrere Antworten sind möglich. **Alles anzeigen** blendet nichts aus. Ändern unter **Einstellungen → Mein Profil**. Seiten mit vorhandenen Daten bleiben immer sichtbar. Die Auswahl ist keine steuerliche Einordnung.
+
+### Menü
+**Start**, **Immobilien**, **Geld**, **Belege**, **Steuern** und **Einstellungen**. Die Unterseiten stehen als Reiter unter der Überschrift, z. B. Buchungen und Kontoauszüge unter **Geld**. Auf **Start** stehen die nächsten Aufgaben mit einem Knopf zur passenden Seite.
 
 ## 2. Immobilien verwalten
-Im Menü **Objekte & Wohnungen** zeigt die Liste je Haus die Zahl der Wohnungen, Einnahmen, erfasste Kosten und Zahlungssaldo. Ein Klick auf eine Spaltenüberschrift sortiert auf- bzw. absteigend. Mit **Wohnungen** öffnet sich ein Detaildialog; mit **Schließen** oder Escape beenden. Häuser/Wohnungen über die jeweiligen Plus-Schaltflächen ergänzen. Hausübergreifende Kosten werden nicht automatisch auf Wohnungen verteilt.
+Unter **Immobilien → Objekte & Wohnungen** zeigt die Liste je Haus die Zahl der Wohnungen, Einnahmen, erfasste Kosten und Zahlungssaldo. Ein Klick auf eine Spaltenüberschrift sortiert auf- bzw. absteigend. Mit **Wohnungen** öffnet sich ein Detaildialog; mit **Schließen** oder Escape beenden. Häuser/Wohnungen über die jeweiligen Plus-Schaltflächen ergänzen. Hausübergreifende Kosten werden nicht automatisch auf Wohnungen verteilt.
 
 ## 3. Dokumentenarchiv, PDF und OCR
 1. **Dokumentenarchiv → PDF / Scan importieren**: PDF oder Bild wählen. PDF-Text wird zuerst verwendet. Bei Bildern oder PDFs ohne Textschicht versucht das Modul OCR für die erste Seite; weitere Seiten können separat ausgelesen werden. Einfache Rechnungsmuster erzeugen Feldvorschläge, die nicht automatisch als korrekt gelten.
@@ -35,7 +39,7 @@ Datum;Objekt;Einheit;Art;Kategorie;Beschreibung;Betrag
 Zahlungserinnerung/Mahnung, Mietanpassung nach § 558 BGB oder freiwillige Zahlungsvereinbarung auswählen. Objekt, Wohnung, Empfänger, Absender, Zeitraum, geprüften Betrag, Frist und Begründung eingeben. Die App zeigt erfasste Mietzahlungen als Anhaltspunkt; geplante Zahlungen sind keine echten Einnahmen und begründen keinen Rückstand. Bestätige erst nach Abgleich des tatsächlichen Sollbetrages, Vertrages und Zahlungseingangs. Die App erstellt nur einen editierbaren Entwurf; sie versendet nichts. Als TXT oder druckbare HTML-Datei herunterladen (Browserdruck → PDF), oder im Dokumentenarchiv speichern. Eine juristische Prüfung von Vergleichsmiete, Kappungsgrenze und Fristen ist weiterhin erforderlich.
 
 ## 6. Steueranalyse / Szenariorechner
-Unter Steueranalyse werden Befund, Status, möglicher Prüfweg, erforderliche Daten und Rechtsquelle angezeigt. „Daten ergänzen“ öffnen und nur nachgewiesene Werte eingeben. Leer bedeutet unbekannt, nicht Null. Die Szenariorechnung trennt Liquidität und angenommene Steuerwirkung. Ein Personalmodell muss den tatsächlichen Lohn, Arbeitszeit, Arbeitgeberabgaben und eingesparte Fremdleistungen berücksichtigen. Keine Empfehlung zum Wechsel der Rechtsform ohne geprüfte individuelle Ausgangslage. Rechtsnotizen wurden zuletzt am 27.12.2026 geprüft; kein automatischer Rechtsdienst.
+Unter Steueranalyse werden Befund, Status, möglicher Prüfweg, erforderliche Daten und Rechtsquelle angezeigt. „Daten ergänzen“ öffnen und nur nachgewiesene Werte eingeben. Leer bedeutet unbekannt, nicht Null. Die Szenariorechnung trennt Liquidität und angenommene Steuerwirkung. Ein Personalmodell muss den tatsächlichen Lohn, Arbeitszeit, Arbeitgeberabgaben und eingesparte Fremdleistungen berücksichtigen. Die drei wichtigsten Prüfpunkte stehen oben, die übrigen unter **weitere Prüfpunkte**. Für dein Profil ausgeblendete Themen werden darunter genannt. Keine Empfehlung zum Wechsel der Rechtsform ohne geprüfte individuelle Ausgangslage. Rechtsnotizen wurden zuletzt am 27.12.2026 geprüft; kein automatischer Rechtsdienst.
 
 ## 7. KI, Stimmen und Modelldownloads
 ### Modellmanager
@@ -46,7 +50,7 @@ In **Einstellungen → KI- und Sprachmodelle verwalten**:
 - Whisper CPU/int8 ist voreingestellt. Für CUDA/float16 sind eine kompatible NVIDIA-GPU mit genügend VRAM, aktuelle Treiber und die zu CTranslate2 passenden CUDA/cuDNN-Bibliotheken erforderlich. Piper verwendet CPU. Bei GPU-Speicherfehlern kleinere Modelle oder CPU nutzen. Installierte Modelle verbleiben auf dem Datenträger.
 
 ### Fragen, Diktat und Vorlesen
-Im **KI-Assistent** oder per Schnellzugriff unten rechts eine Frage bzw. Aufgabe eingeben. Die Antwort erscheint direkt unter der Eingabe. Über **Kontext und Dokumente** können Rechnerdaten und ausgewählte Dokumenttexte einbezogen werden. Keine ganzen PDF-Binärdateien; keine Internet-Recherche. Lokale Wissensnotizen, Modellwahl und Hardwareeinstellungen befinden sich unter **Einstellungen**.
+Auf jeder Seite unten rechts **Assistent** öffnen und eine Frage bzw. Aufgabe eingeben. Das Seitenfenster bleibt beim Seitenwechsel offen, schlägt passende Fragen vor und kennt die geöffnete Seite, z. B. den Beleg beim Anlernen oder offene Kontobewegungen. Auf schmalen Bildschirmen schließt es beim Seitenwechsel. Der Assistent schlägt nur vor und ändert keine Daten. Die Antwort erscheint direkt unter der Eingabe. Über **Kontext und Dokumente** können Rechnerdaten und ausgewählte Dokumenttexte einbezogen werden. Keine ganzen PDF-Binärdateien; keine Internet-Recherche. Lokale Wissensnotizen, Modellwahl und Hardwareeinstellungen befinden sich unter **Einstellungen**.
 
 - **Aufnehmen**: Browser-Mikrofonberechtigung einmalig bestätigen. Aufnahme manuell beenden oder automatisch maximal 60 Sekunden. Whisper transkribiert lokal. Transkript kontrollieren, anschließend absenden.
 - **Antwort vorlesen**: Piper wandelt den Antworttext lokal in WAV um (max. 3.500 Zeichen). Bei blockiertem Autoplay den Audio-Player starten. **Tagesüberblick vorlesen** spricht die deterministische Jahresauswertung.
@@ -66,7 +70,7 @@ Lokale Wissensnotizen werden separat und unverschlüsselt in `data/knowledge.sql
 | Problem | Maßnahme |
 |---|---|
 | App öffnet nicht | `start.cmd` starten; Port 8765, eigene lokale Firewall/Portbelegung prüfen. Alternativ `start.cmd -Port 8766` (neue Browser-Origin). |
-| Ollama nicht verbunden | Windows-Ollama öffnen, `install.cmd` bei fehlendem Modell ausführen; im KI-Assistent Verbindung prüfen. |
+| Ollama nicht verbunden | Windows-Ollama öffnen, `install.cmd` bei fehlendem Modell ausführen; im Assistent Verbindung prüfen. |
 | Modelldownload scheitert | Internet, Speicher und Modellstatus prüfen, Download bewusst erneut starten. Keine privaten Daten in Downloads enthalten. |
 | OCR-Dateien fehlen | `install.cmd` ohne `-SkipOcrAssets` erneut ausführen. |
 | Spracherkennung nicht verfügbar | Mikrofonberechtigung, installierte Modelle und Python-Sprachpakete prüfen; bei CUDA-Problemen CPU auswählen. |
