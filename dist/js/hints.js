@@ -84,7 +84,7 @@ function allHints(){
    add('check','news:'+x.id,legalTitle(x),`${match.rule.about} ${match.rule.ask}`,'newsCheck:'+x.id,'Prüfen',{found:match.found});
   }
  }
- assessmentHints(add);
+ assessmentHints(add);priceHints(add);
  const plural=countOf,missingState=letsProperty()&&!setupVisible()?housesWith(o=>!houseRow(o).Bundesland):[];
  const open=openCategories().reduce((n,g)=>n+g.count,0);if(open)add('todo','categories',plural(open,'Buchung braucht','Buchungen brauchen')+' eine feste Kategorie','Erst dann weiß die App, ob eine Ausgabe abziehbar ist.','categoryReview','Zuordnen');
  const interest=new Set(unbookedInterest().map(r=>r.id)),rents=letsProperty()&&data.bankRows?.length?rentSafe():{groups:[],months:[]},rentRows=new Set(rents.groups.map(g=>g.row.id)),bank=(data.bankRows||[]).filter(r=>!bankRowDone(r)&&!interest.has(r.id)&&!rentRows.has(r.id)).length;

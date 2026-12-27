@@ -51,8 +51,8 @@ Python, [Ollama](https://ollama.com/download/windows) mit dem Sprachmodell Qwen3
 | **Start** | Die Zahlen des Jahres, der nächste Schritt und die wichtigsten Hinweise |
 | **Hinweise** | Was du beachten solltest, wo du sparen kannst und welche neuen Urteile zu deinen Häusern passen |
 | **Immobilien** | Häuser mit Kaufdaten und Darlehen, Wohnungen, Mieter und Mietverträge. Nebenkostenabrechnung und fertige Schreiben: Zahlungserinnerung, Mieterhöhung, Ratenzahlung |
-| **Finanzen** | Einnahmen und Ausgaben suchen, filtern und sortieren, Import aus CSV, Kontoauszüge vieler Banken einlesen. Die App erkennt Mieteingänge und zeigt, welche Miete fehlt. Auswertung je Haus und Kostenart |
-| **Dokumente** | Rechnungen, Bescheide und Verträge als PDF oder Scan einlesen. Die App erkennt Lieferanten wieder und schlägt die Buchung vor. |
+| **Finanzen** | Einnahmen und Ausgaben suchen, filtern und sortieren, Import aus CSV, Kontoauszüge vieler Banken einlesen. Die App erkennt Mieteingänge und zeigt, welche Miete fehlt. Auswertung je Haus und Kostenart, Preisvergleich zwischen deinen Lieferanten |
+| **Dokumente** | Rechnungen, Bescheide und Verträge als PDF oder Scan einlesen. Die App erkennt Lieferanten wieder und schlägt die Buchung vor. Liest auch XRechnung und ZUGFeRD |
 | **Steuern** | Was du dieses Jahr abziehst und dadurch sparst, mit Rechenweg. Werte für die Anlage V. Was noch möglich ist, Vergleichsrechnungen, neue Gesetze und Urteile. Prüft Steuerbescheide und nennt die Einspruchsfrist. Bei Gewerbe: Fahrtenbuch und Vergleich mit der 1-%-Regel |
 | **Einstellungen** | Vermieter und Profil, Sicherung, Daten, Passwort, Assistent, Sprache und KI-Modelle, Rechtsquellen, Aktualisierung |
 
@@ -115,7 +115,6 @@ Mehr dazu im [Handbuch](docs/HANDBUCH.md#fehlerbehebung).
 
 - **Steuern:** Geerbte Häuser, Neubau und Denkmal
 - **Bank:** Sammelbuchungen und auf Wunsch eine direkte Anbindung, die nur lesen darf
-- **Lieferanten und Preise:** Einzelne Rechnungspositionen, elektronische Rechnungen, Preisverlauf
 - **Version 2:** Steuererklärung für Angestellte und Abgabe über ELSTER
 - **Spätere Idee:** Ein eigenes Feintuning des Sprachmodells
 

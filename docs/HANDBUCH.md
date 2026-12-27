@@ -39,6 +39,10 @@ Unter **Immobilien → Häuser** zeigt die Liste je Haus die Zahl der Wohnungen,
 
 Erkannte Werte sind Vorschläge und müssen geprüft werden. Früher gespeicherte Vorlagen gelten weiter, wenn ihr Name im Beleg steht.
 
+**Elektronische Rechnungen:** Eine XRechnung wählst du als .xml-Datei aus, eine ZUGFeRD-Rechnung als PDF. Lieferant, Beträge und Positionen kommen dann direkt aus der Rechnung und müssen nicht erraten werden.
+
+**Positionen für den Preisvergleich** aufklappen, um Artikel, Menge und Summe zu prüfen. Darunter steht, ob alles zusammen zum Beleg passt. Für die Buchung brauchst du die Positionen nicht.
+
 ### Gespeicherte Dokumente
 - Rechnungen, Mietverträge, Bescheide und erzeugte Schreiben stehen in einer Liste. Dokument öffnen, um das Original und die Felder anzusehen.
 - **Buchung erzeugen** öffnet dieselbe Buchung auch später aus der Liste. Mehrere Buchungen pro Original sind möglich; Doppelerfassung vermeiden. Buchungen zeigen den Link „Dokument öffnen“. Beim Löschen verknüpfter Dokumente erst die Verknüpfung in Buchungen lösen.
@@ -61,6 +65,16 @@ Datum;Objekt;Einheit;Art;Kategorie;Beschreibung;Betrag
 05.01.2026;Musterhaus;;Ausgabe;Instandhaltung;Material;49,95
 ```
 
+
+### Lieferanten und Preise
+Unter **Finanzen → Lieferanten** steht, was du für denselben Artikel bezahlt hast: der letzte Preis, die Änderung zum Kauf davor und der günstigste Kauf. **Verlauf** zeigt alle Käufe mit dem Beleg dahinter.
+
+- Beim selben Lieferanten erkennt die App einen Artikel an der Artikelnummer, sonst an der Bezeichnung.
+- Heißt er bei einem anderen Lieferanten anders, fragt sie **Ist das derselbe Artikel?** Du kannst Artikel auch im Verlauf selbst zusammenlegen und wieder trennen.
+- Verglichen wird nur in derselben Einheit, immer mit Umsatzsteuer. Versandkosten und Mengenrabatte sind nicht herausgerechnet.
+- Alle Preise stammen aus deinen eigenen Belegen. Im Internet sucht die App nicht.
+
+Darunter stehen alle Lieferanten mit Ausgaben und Belegen. **Buchungen** zeigt, was du dort bezahlt hast.
 
 ## 5. Schreiben
 Unter **Immobilien → Schreiben** wählst du aus, was du brauchst. Die App füllt Anschrift, Anrede und Beträge aus deinen Daten aus. Danach liest du den Brief, änderst bei Bedarf etwas und klickst auf **Drucken oder als PDF speichern**. Verschickt wird nichts. Gespeicherte Schreiben stehen darunter und unter **Dokumente**.

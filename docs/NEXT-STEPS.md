@@ -4,7 +4,6 @@ Offene Punkte. Was fertig ist, steht in [Was ist neu?](../CHANGELOG.md). Die Üb
 
 ## Vereinbart, Reihenfolge nach Absprache
 
-- **Lieferanten und Preise:** Rechnungspositionen, elektronische Rechnungen (XRechnung, ZUGFeRD), Preisverlauf. Externe Preise nur nach Freigabe.
 - **Version 2:** Steuererklärung für Angestellte, getrennt vom Immobilienbestand. Abgabe über ELSTER nach Prüfung von Schnittstelle und Lizenz.
 
 ## Offene Punkte zu vorhandenen Funktionen
@@ -31,6 +30,12 @@ Offene Punkte. Was fertig ist, steht in [Was ist neu?](../CHANGELOG.md). Die Üb
 - Schreiben an mehrere Mieter auf einmal, mit Vorschau je Empfänger und ohne Versand
 - Nebenkosten: Heizkosten selbst verteilen, abweichendes Abrechnungsjahr
 - Sammelbuchungen in camt.053, ältere MT940-Dateien, direkte Anbindung nur lesend
+
+### Lieferanten und Preise
+- Erkennung der Positionen an echten Rechnungen prüfen, besonders HORNBACH
+- Positionen je Lieferant anlernen, wenn eine Rechnung anders aufgebaut ist
+- Preis je Liter oder Meter bei verschiedenen Packungsgrößen, Versandkosten verteilen
+- Preise aus dem Internet nur nach Freigabe und ohne Belegdaten
 
 ### Technik
 - Eigene Wissensnotizen verschlüsseln

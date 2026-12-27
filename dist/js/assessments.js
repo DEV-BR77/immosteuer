@@ -21,7 +21,7 @@ const ASSESSMENT_FLAGS=[
 ];
 const ASSESSMENT_STATES={offen:'Noch offen',passt:'Geprüft, passt',einspruch:'Einspruch eingelegt'};
 // Grundsteuer, Gewerbesteuer und Kfz-Steuer haben eigene Bescheide mit eigenen Regeln.
-const isAssessment=d=>d.type==='Steuerbescheid'||/steuerbescheid/i.test(d.name||'')&&!/grund(?:erwerb)?steuer|gewerbesteuer|kfz|kraftfahrzeug/i.test(d.name||'');
+const isAssessment=d=>(d.type==='Steuerbescheid'||/steuerbescheid/i.test(d.name||''))&&!/grund(?:erwerb)?steuer|gewerbesteuer|kfz|kraftfahrzeug/i.test(d.name||'');
 function assessmentFingerprint(d){const text=JSON.stringify([d.id,d.type,d.name,d.date,d.fields,d.extractedText]);let hash=2166136261;for(let i=0;i<text.length;i++)hash=Math.imul(hash^text.charCodeAt(i),16777619);return (hash>>>0).toString(16)+':'+text.length}
 const assessmentReview=d=>{const r=data.assessmentReviews?.[d.id];return r?.fingerprint===assessmentFingerprint(d)?r:null};
 

@@ -4,6 +4,18 @@ Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheite
 
 **Aktuell ist Version 0.4.0.** [Herunterladen](https://github.com/DEV-BR77/immosteuer/releases/latest). Vorabversionen zum Testen stehen in der [Liste aller Versionen](https://github.com/DEV-BR77/immosteuer/releases).
 
+## [0.8.0] - 2026-12-27, Vorabversion
+
+**Kurz gesagt:** Die App liest die einzelnen Positionen deiner Rechnungen und zeigt, wo derselbe Artikel wie viel gekostet hat.
+
+- **Positionen lesen:** Beim Einlesen einer Rechnung erkennt die App Artikel, Menge und Preis. Sie übernimmt nur Zeilen, bei denen Menge mal Einzelpreis die Summe ergibt. Unter **Positionen für den Preisvergleich** prüfst und änderst du sie.
+- **Elektronische Rechnungen:** XRechnung (.xml) und ZUGFeRD (PDF mit eingebetteter Rechnung) liest die App genau aus.
+- **Neue Seite Finanzen → Lieferanten:** Artikel mit letztem Preis, Änderung zum Kauf davor und günstigstem Kauf. Darunter alle Lieferanten mit Ausgaben und Belegen.
+- **Gleiche Artikel bei verschiedenen Lieferanten** schlägt die App vor. Verglichen wird erst, wenn du zustimmst.
+- **Hinweis,** wenn ein Artikel zuletzt deutlich teurer war.
+- **Vorhandene Belege** lassen sich mit einem Klick nach Positionen durchsuchen.
+- **Behoben:** Ein Grundsteuer- oder Kfz-Steuerbescheid erscheint nicht mehr unter den Einkommensteuerbescheiden, wenn er als „Steuerbescheid“ abgelegt ist.
+
 ## [0.7.0] - 2026-12-27, Vorabversion
 
 **Kurz gesagt:** Die App führt dein Fahrtenbuch und zeigt, auf welchem Weg du für dein Fahrzeug am meisten abziehst.

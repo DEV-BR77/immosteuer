@@ -63,8 +63,24 @@ function addDemoCosts(d){
    if(m===6||m===11)expense(y,m,'','Fahrzeug – Wartung / Reparatur','Werkstatt · '+v.name,i?480:390,'Muster-Werkstatt',v.id);
   }
  }
- d.logbook=demoTrips('demo-pkw');
+ d.logbook=demoTrips('demo-pkw');addDemoInvoices(d);
  d.demoCostVersion=1;
+}
+// Erfundene Rechnungen, an denen die Demo den Preisvergleich zeigt.
+function addDemoInvoices(d){
+ const invoice=(key,date,supplier,items)=>{
+  const list=items.map(([article,label,qty,unit,price])=>({article,ean:'',label,qty,unit,price,total:Math.round(qty*price*100)/100})),net=list.reduce((n,i)=>n+i.total,0),tax=Math.round(net*19)/100,money=n=>n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
+  d.docs.push({id:'demo-re-'+key,name:`Rechnung ${key} · Muster`,type:'Rechnung',object:'c',date,demo:true,itemBasis:'net',itemsSource:'invoice',items:list,textByPage:{},fields:Object.entries({Rechnungsnummer:'M-'+key,Datum:date.split('-').reverse().join('.'),Lieferant:supplier,Netto:money(net),Umsatzsteuer:money(tax),Brutto:money(net+tax)}).map(([name,value])=>({name,value,box:null}))});
+  d.entries.push({id:id(),date,object:'c',unit:'',kind:'Ausgabe',category:'Reparatur',label:'Material · Muster',amount:Math.round((net+tax)*100)/100,supplier,docId:'demo-re-'+key,demo:true,planned:false});
+ };
+ invoice('101','2026-03-12','Muster-Baumarkt GmbH',[['4711200','Wandfarbe weiß matt 10 l',4,'Stück',29.9],['4711310','Abdeckvlies 25 m²',2,'Rolle',18.5]]);
+ invoice('102','2026-07-03','Farben Beispiel GmbH',[['FB-1010','Profi Wandfarbe weiß matt 10 l',3,'Stück',26.4],['FB-2200','Malerkrepp 50 m',6,'Rolle',3.2]]);
+ invoice('103','2026-11-18','Muster-Baumarkt GmbH',[['4711200','Wandfarbe weiß matt 10 l',2,'Stück',34.5],['4711310','Abdeckvlies 25 m²',1,'Rolle',17.9]]);
+}
+// Die Demo hat keine echten Dateien. Beim Öffnen entsteht daraus eine elektronische Rechnung.
+function demoInvoice(d){
+ if(!d.demo||!d.items)return null;const field=name=>esc(d.fields.find(f=>f.name===name)?.value||''),number=name=>parseMoney(field(name)).toFixed(2);
+ return new File([`<Invoice><ID>${field('Rechnungsnummer')}</ID><IssueDate>${d.date}</IssueDate><AccountingSupplierParty><Party><PartyName><Name>${field('Lieferant')}</Name></PartyName></Party></AccountingSupplierParty><TaxTotal><TaxAmount>${number('Umsatzsteuer')}</TaxAmount></TaxTotal><LegalMonetaryTotal><TaxExclusiveAmount>${number('Netto')}</TaxExclusiveAmount><TaxInclusiveAmount>${number('Brutto')}</TaxInclusiveAmount></LegalMonetaryTotal>${d.items.map(i=>`<InvoiceLine><InvoicedQuantity unitCode="${esc(i.unit)}">${i.qty}</InvoicedQuantity><LineExtensionAmount>${i.total}</LineExtensionAmount><Item><Name>${esc(i.label)}</Name><SellersItemIdentification><ID>${esc(i.article)}</ID></SellersItemIdentification></Item></InvoiceLine>`).join('')}</Invoice>`],d.name+'.xml',{type:'text/xml'});
 }
 // Ein Jahr Fahrtenbuch: jede Woche eine geschäftliche Runde und ein paar private Kilometer.
 function demoTrips(vehicleId){
