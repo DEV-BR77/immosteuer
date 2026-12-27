@@ -45,11 +45,11 @@ In **Einstellungen → KI- und Sprachmodelle verwalten**:
 - Whisper CPU/int8 ist voreingestellt. Für CUDA/float16 sind eine kompatible NVIDIA-GPU mit genügend VRAM, aktuelle Treiber und die zu CTranslate2 passenden CUDA/cuDNN-Bibliotheken erforderlich. Piper verwendet CPU. Bei GPU-Speicherfehlern kleinere Modelle oder CPU nutzen. Installierte Modelle verbleiben auf dem Datenträger.
 
 ### Fragen, Diktat und Vorlesen
-Im **KI-Assistent** sind lokale Verbindung, Modell und Quellen sichtbar. Eine Frage eingeben; optional Rechnerdaten und ausgewählte Dokumenttexte freigeben. Die KI erhält keine ganzen PDF-Binärdateien. Der Kontext basiert auf Steuerjahr, Buchungen, Objekt-/Wohnungssummen und Prüfergebnissen. Eigene Notizen in der Wissensbasis müssen eine Quelle und einen Stand tragen. Die lokale Stichwort-RAG-Suche gibt relevante Ausschnitte an das LLM. Keine Internet-Recherche, keine garantierte Vollständigkeit.
+Im **KI-Assistent** oder per Schnellzugriff unten rechts eine Frage bzw. Aufgabe eingeben. Die Antwort erscheint direkt unter der Eingabe. Über **Kontext und Dokumente** können Rechnerdaten und ausgewählte Dokumenttexte einbezogen werden. Keine ganzen PDF-Binärdateien; keine Internet-Recherche. Lokale Wissensnotizen, Modellwahl und Hardwareeinstellungen befinden sich unter **Einstellungen**.
 
 - **Aufnehmen**: Browser-Mikrofonberechtigung einmalig bestätigen. Aufnahme manuell beenden oder automatisch maximal 60 Sekunden. Whisper transkribiert lokal. Transkript kontrollieren, anschließend absenden.
 - **Antwort vorlesen**: Piper wandelt den Antworttext lokal in WAV um (max. 3.500 Zeichen). Bei blockiertem Autoplay den Audio-Player starten. **Tagesüberblick vorlesen** spricht die deterministische Jahresauswertung.
-- **Sprachbefehl ausführen**: Nach Diktat z. B. „Öffne Buchungen“ oder „Öffne Dokumentenarchiv“ bestätigen. Nur Navigation, keine Änderung/Versand/Löschung.
+- **Senden**: Nach Diktat oder Texteingabe z. B. "Öffne Buchungen" oder "Öffne Dokumentenarchiv". Nur bestätigte Navigation zu vorgesehenen Menüpunkten, keine Änderung/Versand/Löschung. Schnellzugriff, Spracheingabe und automatisches Vorlesen werden separat in den Einstellungen aktiviert.
 - Direkte Datenabfragen ohne Modell: „Zeige Einnahmen für Lindenstraße 8“ oder „Finde Rechnungen für Heizung“. Die Antwort stammt aus dem App-Datenbestand. LLM-Fragen wie „Welche Angaben fehlen für die Fahrzeugoptimierung?“ nutzen Rechenkern und Quellen. Komplexere Tool-Calling-Abfragen, automatische Mahnungsaktionen und Erinnerungsplanung sind nächste Ausbaustufen.
 
 ## 8. Datenspeicherung und Datenschutz

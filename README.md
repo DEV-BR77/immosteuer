@@ -75,7 +75,7 @@ Weitere Modelle können **direkt in Einstellungen → KI- und Sprachmodelle verw
 | Wissen | SQLite + lokale Stichwortsuche (RAG) | Versionierte Rechtsnotizen, eigene Wissenseinträge und ausgewählte OCR-Felder. |
 | Rechenkern | JavaScript + nachvollziehbare Regeln | Berechnet Beträge; KI ändert keine Buchungen oder Steuerwerte automatisch. |
 
-Im **KI-Assistent** eine Frage eingeben oder aufnehmen, Transkript prüfen und absenden. Direkte Fragen wie „Zeige Einnahmen für Lindenstraße 8“ oder „Finde Rechnungen für Heizung“ werden bei passender Formulierung aus den lokalen Daten beantwortet, ohne LLM. Die Sprachbefehle „Öffne Dokumentenarchiv“ oder „Öffne Buchungen“ navigieren nach Bestätigung durch **Sprachbefehl ausführen**. „Tagesüberblick vorlesen“ nutzt die deterministischen Prüfergebnisse. Keine dauerhafte Mikrofonüberwachung.
+Im **KI-Assistent** oder über den Schnellzugriff unten rechts eine Frage eingeben oder aufnehmen, Transkript prüfen und **Senden** wählen. Die Antwort steht unmittelbar darunter. Direkte Datenabfragen benötigen kein LLM. Befehle wie "Öffne Dokumentenarchiv" navigieren nach dem Absenden zu erlaubten Menüpunkten. In **Einstellungen** werden Modelle, Sprachaktivierung, Schnellzugriff, optionales automatisches Vorlesen und Wissensbasis verwaltet. Keine dauerhafte Mikrofonüberwachung.
 
 Das Modell lernt nicht automatisch durch neue Dokumente. Die Wissensbasis erweitert den Abrufkontext; Vorlagen und Korrekturen verbessern die Extraktion. Eigene Wissensnotizen benötigen Titel, Quelle und Stand. Ein Modell-Fine-Tuning, semantische Embeddings und echte LLM-Tool-Calls sind geplant, noch nicht implementiert.
 

@@ -2,6 +2,12 @@
 
 Alle relevanten Änderungen werden hier verständlich beschrieben. Die technische Historie und Branch-/Merge-Referenzen werden über `python scripts/git_history.py` aus Git generiert; GitHub Actions protokolliert die auslösenden Push-/PR-Ereignisse separat.
 
+## [0.3.0] - in Entwicklung
+
+- Kompakter KI-Assistent mit gemeinsamer Eingabe fuer Text und Sprache, direkter Antwort und optionalen Kontextdetails.
+- Optionaler globaler Schnellzugriff, schliessbarer Dialog; Spracheingabe und automatisches Vorlesen zentral in Einstellungen konfigurierbar. Modelle und Wissensbasis nicht mehr auf der Frageseite.
+- Freigegebene Navigationsbefehle werden ueber dieselbe Senden-Schaltflaeche ausgefuehrt.
+
 ## [0.2.6] - 2026-12-27 (Sprachabfragen und Fehlerstatus)
 
 - Ersetzt den im Test erkannten Satzanfang "Hier hoch" im lokalen Abfrageparser durch "Wie hoch"; erkennt Strasse/Str. und exakte Adressen, statt unbekannte Adressen als Gesamtportfolio zu interpretieren.

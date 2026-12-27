@@ -36,3 +36,12 @@ assert(unknown.clarification);assert(!unknown.answer.includes('201.120'));
 const spelling=ask('Wie hoch sind die Einnahmen in der Gartenstrasse 3?');assert(spelling.answer.includes('24.600'));
 evalJS(`aiState.answer=null;aiState.busy=true;renderAIAnswer()`);assert(get('#aiAnswer').textContent.includes('verarbeitet'));evalJS(`aiState.busy=false`);
 console.log('Transcription correction, exact address, unmatched address and new-request status OK.');
+
+evalJS(`go('Objekte & Wohnungen');openQuickAssistant()`);assert(get('#assistantDialog').open);assert(get('#assistantDialogBody').innerHTML.includes('id="aiQuestion"'));assert(!get('#assistantDialogBody').innerHTML.includes('id="voiceWhisper"'));
+evalJS(`aiState.question='Wie hoch sind die Einnahmen pro Haus?';askAI()`);assert(get('#aiAnswer').innerHTML.includes('<table>'));
+evalJS(`aiState.question='\u00d6ffne Dokumentenarchiv';askAI()`);assert(!get('#assistantDialog').open);assert.strictEqual(evalJS('page'),'Dokumentenarchiv');
+evalJS(`go('KI-Assistent')`);assert(get('#assistantQuick').hidden);assert(get('#content').innerHTML.includes('Aufnehmen'));assert(!get('#content').innerHTML.includes('Whisper-Modell'));assert(!get('#content').innerHTML.includes('Lokale Wissensbasis'));
+evalJS(`go('Einstellungen')`);assert(get('#content').innerHTML.includes('Antworten automatisch vorlesen'));assert(get('#content').innerHTML.includes('Lokale Wissensbasis'));
+get('#prefQuick').onchange({target:{checked:false}});assert(get('#assistantQuick').hidden);
+get('#prefQuick').onchange({target:{checked:true}});assert(!get('#assistantQuick').hidden);
+console.log('Shared quick assistant, direct answer, navigation, preferences and separate settings OK.');
