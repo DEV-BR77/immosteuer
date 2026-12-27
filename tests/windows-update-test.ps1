@@ -10,8 +10,9 @@ $python=Join-Path $repo '.venv\Scripts\python.exe'
 $utf8=New-Object Text.UTF8Encoding $false
 
 function Wait-Until([scriptblock]$Condition,[string]$What,[int]$Seconds=90) {
-    for($i=0;$i -lt $Seconds*2;$i++){if(& $Condition){Write-Host "OK: $What";return};Start-Sleep -Milliseconds 500}
-    Get-ChildItem (Join-Path $app 'data') -Filter 'server-start.*' -ErrorAction SilentlyContinue | ForEach-Object {Write-Host "--- $($_.Name)";Get-Content $_.FullName}
+    $end=(Get-Date).AddSeconds($Seconds)
+    while((Get-Date) -lt $end){if(& $Condition){Write-Host "OK: $What";return};Start-Sleep -Milliseconds 500}
+    Get-ChildItem (Join-Path $app 'data') -Include 'server-start.*','window*.log' -Recurse -Depth 0 -ErrorAction SilentlyContinue | ForEach-Object {Write-Host "--- $($_.Name)";Get-Content $_.FullName}
     throw "FAILED: $What"
 }
 function Assert([bool]$Condition,[string]$What) { if(!$Condition){throw "FAILED: $What"};Write-Host "OK: $What" }
@@ -36,6 +37,11 @@ function Publish([string]$Folder,[string]$Version) {
     $release=@{tag_name="v$Version";body='Test';assets=@(@{name='ImmoSteuer.zip';digest="sha256:$hash";browser_download_url="$feedUrl/ImmoSteuer.zip"})}
     [IO.File]::WriteAllText((Join-Path $feed 'latest.json'),($release|ConvertTo-Json -Depth 5),$utf8)
 }
+function Open-Window([string]$Log) {
+    # Like a double click, but what the window shows can be read when something fails.
+    $line='/c ""{0}" -NoBrowser -Port {1} > "{2}" 2>&1"' -f (Join-Path $app 'start.cmd'),$port,(Join-Path $app "data\$Log")
+    Start-Process -FilePath cmd.exe -ArgumentList $line -PassThru
+}
 function Config { try{Invoke-RestMethod "$url/api/config" -TimeoutSec 3}catch{$null} }
 function Post([string]$Path) { Invoke-RestMethod "$url$Path" -Method Post -ContentType 'application/json' -Body '{}' -TimeoutSec 120 }
 
@@ -53,7 +59,7 @@ try {
     Publish "$base\good" '9.9.9'
 
     # 1. The app offers and installs the new version, the start window stays the same.
-    $window=Start-Process -FilePath (Join-Path $app 'start.cmd') -ArgumentList '-NoBrowser','-Port',"$port" -PassThru
+    $window=Open-Window 'window1.log'
     Wait-Until {(Config).version -eq '0.4.0'} 'version 0.4.0 is running'
     Assert ((Invoke-RestMethod "$url/api/update").release.version -eq '9.9.9') 'new version is offered'
     $vault=(Get-FileHash "$app\data\vault.sqlite3").Hash
@@ -82,7 +88,7 @@ try {
     Wait-Until {!(Config)} 'server stopped' 20
     & $python -c "import sys;sys.path.insert(0,sys.argv[1]+'/server');import updater,shutil;from pathlib import Path;r=Path(sys.argv[1]);shutil.copytree(sys.argv[2],r/'data/update/new');shutil.copy(r/'server/updater.py',r/'data/update/updater.py');updater.apply(r)" $app "$base\bad\ImmoSteuer"
     if($LASTEXITCODE -ne 0){throw 'Could not prepare the interrupted update.'}
-    $window=Start-Process -FilePath (Join-Path $app 'start.cmd') -ArgumentList '-NoBrowser','-Port',"$port" -PassThru
+    $window=Open-Window 'window2.log'
     Wait-Until {(Config).version -eq '9.9.9'} 'interrupted update was undone'
 } finally {
     if(Test-Path (Join-Path $app 'stop.cmd')){& (Join-Path $app 'stop.cmd') -Port $port}
