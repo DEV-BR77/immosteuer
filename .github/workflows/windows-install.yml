@@ -1,7 +1,7 @@
 name: Fresh Windows installation
 on:
   push:
-    paths: ['install.*', 'scripts/**', 'server/voice.py', 'server/ollama_client.py', 'tests/windows-ollama-test.ps1', '.github/workflows/windows-install.yml']
+    paths: ['install.*', 'scripts/**', 'server/voice.py', 'server/ollama_client.py', 'tests/windows-ollama-test.ps1', 'tests/voice_check.py', '.github/workflows/windows-install.yml']
 permissions:
   contents: read
 jobs:
