@@ -79,6 +79,10 @@ Im **KI-Assistent** oder über den Schnellzugriff unten rechts eine Frage eingeb
 
 Das Modell lernt nicht automatisch durch neue Dokumente. Die Wissensbasis erweitert den Abrufkontext; Vorlagen und Korrekturen verbessern die Extraktion. Eigene Wissensnotizen benötigen Titel, Quelle und Stand. Ein Modell-Fine-Tuning, semantische Embeddings und echte LLM-Tool-Calls sind geplant, noch nicht implementiert.
 
+## Geplante Erweiterungen
+
+- [Entwicklungsplanung 0.4 und optionale Bankanbindung](docs/ROADMAP.md): sichere Stammdaten, Mietverhaeltnisse, Serienentwuerfe und Zahlungsabgleich.
+
 ## 🔐 Daten & Grenzen
 
 - Lokaler Server bindet nur an `127.0.0.1`; kein Internet- oder Cloud-KI-Fallback, keine Schlüssel im Code. HTTPS-Webzugriff aus der KI ist nicht eingebaut.
