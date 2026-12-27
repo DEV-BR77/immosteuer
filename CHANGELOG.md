@@ -11,6 +11,17 @@ Alle relevanten Änderungen werden hier verständlich beschrieben. Die technisch
 - Kontoauszüge: getrennte EUR-Bankbewegungen aus CSV und einfachen camt.053-XML-Dateien, Vorschau, Bankreferenz-/Dublettenprüfung und expliziter Abgleich vorhandener Ist-Buchungen. Keine automatische Buchung/Mahnung. Originaldateiarchivierung und Vertrags-Soll/Ist weiterhin offen.
 - Sperren des Datentresors leert zusätzlich KI-Frage/Antwort, Dokumentvorschau und Dialogzustand; isolierter Browsertest für Kontoauszüge, Zuordnung und erneutes Entsperren bestanden.
 
+### Behoben (2026-12-27)
+
+- Automatische Sicherung: Grenze von 13 MB auf 250 MB angehoben, Wiederherstellung passend von 100 MB auf 250 MB.
+- Unverschlüsselter Bestand aus 0.2/0.3 wird in den Einstellungen angezeigt; Übernahme in den leeren Tresor und getrenntes, ausdrücklich bestätigtes Löschen. Ohne Bestätigung bleibt er unverändert.
+- Fahrzeugreparaturen zählen nicht mehr als Gebäudereparatur (Musterbestand 2026: 11.600 € statt 13.340 €).
+- Eine gemeinsame Vorgabe von 35 % für die angenommene Steuerwirkung statt 30 % und 35 % nebeneinander. Eigene Eingaben haben Vorrang.
+- Beträge: „1.234“ wird als 1.234 € gelesen statt als 1,23 €. Nicht eindeutige Schreibweisen wie „1,234“ werden als Fehler gemeldet.
+- CSV-Import: Einnahme mit negativem Betrag wird gemeldet statt still in eine positive Einnahme umgewandelt. Gleiche Zeilen innerhalb einer Datei werden aufgelistet und lassen sich als eigene Zahlungen übernehmen.
+- Minijob-Abgaben 2024 auf 31,4 % und 2025 auf 31,47 % korrigiert (vorher 31,17 %), Regelkatalog 2026-12-27.3.
+- Offen: Die Buchungsdaten liegen weiterhin in einem begrenzten Browser-Eintrag.
+
 ## [0.3.0] - in Entwicklung
 
 - Kompakter KI-Assistent mit gemeinsamer Eingabe fuer Text und Sprache, direkter Antwort und optionalen Kontextdetails.
