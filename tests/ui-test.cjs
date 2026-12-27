@@ -48,3 +48,13 @@ console.log('Vendor layouts, deposit vs invoice total, and confirmed supplier ex
 
 const supplied=JSON.parse(evalJS(`JSON.stringify(analyzeCSV(parseCSV('Datum;Art;Betrag;Lieferant\\n01.06.2026;Ausgabe;10,00;Demo A'),{date:0,kind:1,amount:2,supplier:3},false).valid[0])`));
 assert.strictEqual(supplied.supplier,'Demo A');
+
+// Compact model settings: closed by default, persisted model and missing-model state.
+const modelHtml=evalJS("modelManagerMarkup({job:{status:'idle'},models:[{kind:'llm',name:'qwen3:4b',active:true,installed:true},{kind:'whisper',name:'small',installed:true},{kind:'whisper',name:'medium',installed:false},{kind:'piper',name:'test-voice',installed:true}]},{whisper:'medium',device:'cuda'},false,new Set(['whisper']))");
+assert(modelHtml.includes('data-model-group="whisper" open'));
+assert(modelHtml.includes('data-model-group="llm" >'));
+assert(modelHtml.includes('Nicht installiert'));
+assert(modelHtml.includes('NVIDIA CUDA'));
+assert(modelHtml.indexOf('managerDevice')<modelHtml.indexOf('data-model-group="piper"'));
+assert(modelHtml.includes('data-model-install="whisper|medium"'));
+console.log('Compact model groups, selection, missing installed model and hardware placement OK.');

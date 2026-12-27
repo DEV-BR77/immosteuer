@@ -2,6 +2,10 @@
 
 Alle relevanten Änderungen werden hier verständlich beschrieben. Die technische Historie und Branch-/Merge-Referenzen werden über `python scripts/git_history.py` aus Git generiert; GitHub Actions protokolliert die auslösenden Push-/PR-Ereignisse separat.
 
+## Bedienbarkeitsupdate - 2026-12-27
+
+- Kompakte Modellverwaltung: aktive Modelle und Installationsstatus sichtbar, Alternativen aufklappbar, Whisper-Hardwareauswahl im zugehörigen Bereich. Offene Bereiche bleiben bei Download-Aktualisierung erhalten; Hell-/Dunkel- und Mobilansicht im Browser getestet (simulierte Modelldownloads).
+
 ## Dokumentationsaktualisierung – 2026-12-27
 
 - README neu ausgerichtet: laufende Steueroptimierung, Dokumente, Rechtsquellen, lokale KI und Entwicklungsstand; Musterbestand separat als Testhilfe beschrieben. Keine Änderung des stabilen Programmstands.

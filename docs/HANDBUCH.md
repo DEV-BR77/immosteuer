@@ -65,3 +65,7 @@ Objekte, Buchungen, Einstellungen und Dokumentmetadaten liegen im jeweiligen Bro
 | Spracherkennung nicht verfügbar | Mikrofonberechtigung, installierte Modelle und Python-Sprachpakete prüfen; bei CUDA-Problemen CPU auswählen. |
 | Vorlesen stumm | Audioplayer manuell starten, Piper-Stimme auswählen, Lautstärke selbst prüfen. |
 | Daten fehlen nach Wechsel | Identischen Browser, Browserprofil und dieselbe URL/Port nutzen; HTML-Demo und localhost speichern getrennt. |
+
+### Kompakte Modellverwaltung
+
+In den Einstellungen zeigt jede Modellgruppe die aktuelle Auswahl und die Anzahl installierter Modelle. Mit einem Klick auf die Zeile (auch per Tastatur) werden Alternativen und Installationsschaltflächen sichtbar. Die Whisper-Hardwareausführung befindet sich im Whisper-Bereich; Piper verwendet die CPU. Beim Download bleibt der aufgeklappte Bereich geöffnet.
