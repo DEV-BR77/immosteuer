@@ -18,7 +18,7 @@ function Wait-Until([scriptblock]$Condition,[string]$What,[int]$Seconds=90) {
 function Assert([bool]$Condition,[string]$What) { if(!$Condition){throw "FAILED: $What"};Write-Host "OK: $What" }
 function Edit([string]$File,[string]$Pattern,[string]$Value) {
     $text=[IO.File]::ReadAllText($File);$changed=[regex]::Replace($text,$Pattern,$Value)
-    if($changed -eq $text){throw "Nothing to change in $File"}
+    if(![regex]::IsMatch($text,$Pattern)){throw "Nothing to change in $File"}
     [IO.File]::WriteAllText($File,$changed,$utf8)
 }
 function Copy-App([string]$Target,[string]$Version) {

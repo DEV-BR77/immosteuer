@@ -7,7 +7,7 @@ const url=process.argv[2]||'http://127.0.0.1:8765',password='Test-'+crypto.rando
 const invoice='<body style="font:22px Arial;padding:40px"><h1>Muster Baumarkt GmbH</h1><p>Rechnung Nr. RE-2026-4711</p><p>Rechnungsdatum: 14.03.2026</p><p>Farbe und Pinsel</p><p><b>Gesamtbetrag 119,00 EUR</b></p></body>';
 (async()=>{
  const browser=await chromium.launch(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{channel:'msedge'}),errors=[];
- const open=async()=>{const p=await (await browser.newContext({viewport:{width:1280,height:850}})).newPage();p.setDefaultTimeout(60000);p.on('pageerror',e=>errors.push(e.message));await p.goto(url);return p};
+ const open=async()=>{const p=await (await browser.newContext({viewport:{width:1280,height:850}})).newPage();p.setDefaultTimeout(60000);p.on('pageerror',e=>errors.push(e.stack||e.message));await p.goto(url);return p};
  const step=text=>console.log('OK  '+text);
  try{
   let p=await open();
@@ -16,7 +16,7 @@ const invoice='<body style="font:22px Arial;padding:40px"><h1>Muster Baumarkt Gm
   assert(pages.length>15,'pages: '+pages);
   for(const x of pages){await p.evaluate(x=>go(x),x);await p.waitForTimeout(150);assert((await p.textContent('#content')).trim().length>10,x+' is empty')}
   assert.deepStrictEqual(errors,[]);step(pages.length+' Seiten ohne Fehler');
-  const sheet=await open();await sheet.setContent(invoice);const files=[['pdf','application/pdf',await sheet.pdf()],['png','image/png',await sheet.screenshot()]];await sheet.close();
+  const sheet=await browser.newPage();await sheet.setContent(invoice);const files=[['pdf','application/pdf',await sheet.pdf()],['png','image/png',await sheet.screenshot()]];await sheet.close();
   for(const [ending,mimeType,buffer] of files){
    await p.evaluate(()=>go('Dokument anlernen'));await p.setInputFiles('#upload',{name:'Rechnung.'+ending,mimeType,buffer});
    await p.waitForFunction(()=>/4711/.test(docText)&&/119,00/.test(docText));await p.evaluate(()=>{current=null});step('Beleg gelesen: '+ending);

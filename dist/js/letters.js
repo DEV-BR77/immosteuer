@@ -46,15 +46,17 @@ function ratesLetter(contract,cents,count,first){
    closing:'Die laufende Miete zahlen Sie bitte weiter wie vereinbart.\n\nSind Sie einverstanden, schicken Sie mir dieses Schreiben bitte unterschrieben zurück.',sign:'Einverstanden'});
 }
 
-// Mieterhöhung bis zur ortsüblichen Vergleichsmiete, §§ 558 bis 558b BGB. Alles gerechnet ab dem Datum des Briefs.
+// Mieterhöhung bis zur ortsüblichen Vergleichsmiete, §§ 558 bis 558b BGB. Gerechnet ab dem Tag, an dem der Brief ankommt.
 const RAISE_REASONS=[{value:'mirror',label:'Mietspiegel',hint:'Name, Jahr und Spanne je m², zum Beispiel „Mietspiegel 2026, 8,10 bis 9,40 € je m²“'},{value:'homes',label:'Drei vergleichbare Wohnungen',hint:'Je Wohnung Anschrift, Lage im Haus, Größe und Kaltmiete'},{value:'report',label:'Gutachten oder Mietdatenbank',hint:'Woher die Auskunft stammt und was sie für diese Wohnung nennt. Bitte beilegen'}];
 const shiftDate=(date,months)=>{const [y,m,d]=date.split('-').map(Number),last=new Date(y,m+months,0).getDate();return new Date(y,m-1+months,Math.min(d,last),12).toLocaleDateString('sv')};
-function raiseLimits(contract,percent,on=today()){
- const terms=rentTerms(contract),colds=terms.filter((t,i)=>!i||t.cold!==terms[i-1].cold),last=colds.at(-1).from;
+// known: frühere Miete und letzte Erhöhung laut Vermieter. Die App kennt nur Änderungen, die in ihr eingetragen wurden.
+const raiseRecorded=(contract,until='9999')=>rentTerms(contract).slice(1).some(t=>t.from<=until);
+function raiseLimits(contract,percent,on=today(),known={}){
+ const terms=rentTerms(contract),colds=terms.filter((t,i)=>!i||t.cold!==terms[i-1].cold),last=known.last||colds.at(-1).from;
  // Zustimmung frühestens ein Jahr nach der letzten Änderung verlangen, neue Miete frühestens nach 15 Monaten und ab dem dritten Monat nach Zugang.
  const askFrom=shiftDate(last,12),wait=shiftDate(last,15),third=shiftDate(on.slice(0,7)+'-01',3),month=wait.slice(8)==='01'?wait:shiftDate(wait.slice(0,7)+'-01',1);
- const from=month>third?month:third,before=shiftDate(from,-36),base=(terms.filter(t=>t.from<=before).at(-1)||terms[0]).cold;
- return {last,askFrom,from,base,now:colds.at(-1).cold,max:Math.floor(toCents(base)*(100+percent)/100)/100};
+ const from=month>third?month:third,before=shiftDate(from,-36),base=known.base||(terms.filter(t=>t.from<=before).at(-1)||terms[0]).cold;
+ return {last,before:before>contract.Mietbeginn?before:contract.Mietbeginn,askFrom,from,base,now:colds.at(-1).cold,max:Math.floor(toCents(base)*(100+percent)/100)/100};
 }
 function raiseLetter(contract,{rent,usual,reason,detail,from}){
  const now=Number(contract['Kaltmiete EUR']),costs=amountOf(contract['Nebenkosten EUR'])||0,title=RAISE_REASONS.find(r=>r.value===reason).label;
@@ -94,17 +96,24 @@ const LETTER_DIALOGS={
   const running=letterContracts().filter(c=>!contractEnded(c)&&amountOf(c['Kaltmiete EUR']));
   if(!running.length)return notice('Dafür braucht die App einen laufenden Mietvertrag mit Kaltmiete.');
   letterDialog('Mieterhöhung',running,chosen,c=>{
-   const w=raiseLimits(c,15),wide=raiseLimits(c,20);
-   if(w.askFrom>today())return `<p class="wide note caution">Das geht erst ab dem ${showDate(w.askFrom)}. Nach dem Einzug oder der letzten Erhöhung am ${showDate(w.last)} muss mindestens ein Jahr vergehen.</p>`;
-   return `<div class="wide">${calcRows([['Kaltmiete jetzt','',euro(w.now)],['Höchstens in angespannten Wohnungsmärkten','15 % mehr als vor drei Jahren',euro(w.max)],['Höchstens sonst','20 % mehr als vor drei Jahren',euro(wide.max)],['Gilt frühestens ab','',showDate(w.from)]])}</div>
+   const arrives=dayPlus(3),w=raiseLimits(c,15,arrives),wide=raiseLimits(c,20,arrives),known=raiseRecorded(c,w.before),since=known?'mehr als vor drei Jahren':`mehr als ${euro(w.base)} am ${showDate(w.before)}`;
+   if(w.askFrom>arrives)return `<p class="wide note caution">Das geht erst ab dem ${showDate(w.askFrom)}. Nach dem Einzug oder der letzten Erhöhung am ${showDate(w.last)} muss mindestens ein Jahr vergehen.</p>`;
+   return `<div class="wide">${calcRows([['Kaltmiete jetzt','',euro(w.now)],['Höchstens in angespannten Wohnungsmärkten','15 % '+since,euro(w.max)],['Höchstens sonst','20 % '+since,euro(wide.max)],['Gilt frühestens ab','',showDate(w.from)]])}</div>
+   ${dateInput('arrives','Der Brief ist beim Mieter am',arrives)}
+   ${known?'':moneyInput('base',`Kaltmiete am ${showDate(w.before)} in €`,'','Daraus ergibt sich die Obergrenze. Hat sich nichts geändert, trag die jetzige Miete ein')}${raiseRecorded(c)?'':`<div><label>Letzte Mieterhöhung am<small>Leer lassen, wenn es seit dem Einzug keine gab</small></label><input name="last" type="date" max="${today()}"></div>`}
    <div><label>Ist der Wohnungsmarkt angespannt?<small>Steht in einer Verordnung deines Bundeslands, die Gemeinde weiß es</small></label><select name="percent">${opts([{value:15,label:'Ja oder weiß ich nicht: 15 %'},{value:20,label:'Nein: 20 %'}])}</select></div>
    ${moneyInput('usual','Ortsübliche Kaltmiete in €','','Für diese Wohnung im Monat, zum Beispiel aus dem Mietspiegel')}${moneyInput('rent','Neue Kaltmiete in €')}
    <div><label>Womit begründest du sie?</label><select name="reason">${opts(RAISE_REASONS)}</select></div>
    <div class="wide"><label>Angaben zur Begründung<small>${RAISE_REASONS.map(r=>`${r.label}: ${r.hint}`).map(esc).join('<br>')}</small></label><textarea name="detail" rows="3" required></textarea></div>
    <p class="muted wide">Gilt nicht bei Staffel- oder Indexmiete. Gibt es für die Gemeinde einen qualifizierten Mietspiegel, müssen seine Werte im Brief stehen, auch wenn du anders begründest. <a href="https://www.gesetze-im-internet.de/bgb/__558.html" target="_blank" rel="noopener">§ 558 BGB</a></p>`},
    (c,f)=>{
-    if(raiseLimits(c,15).askFrom>today())return letterError('Für diese Wohnung ist es noch zu früh.');
-    const limit=raiseLimits(c,Number(f.get('percent'))),rent=Number(f.get('rent')),usual=Number(f.get('usual')),detail=String(f.get('detail')||'').trim();
+    const arrives=f.get('arrives'),known={base:Number(f.get('base'))||0,last:f.get('last')||''};
+    if(!arrives)return letterError('Für diese Wohnung ist es noch zu früh.');
+    if(arrives<today())return letterError('Der Brief kann nicht in der Vergangenheit ankommen.');
+    if(known.base&&toCents(known.base)!==toCents(c['Kaltmiete EUR'])&&!known.last&&!raiseRecorded(c))return letterError('Die Miete hat sich geändert. Bitte trag ein, wann die letzte Erhöhung war.');
+    const limit=raiseLimits(c,Number(f.get('percent')),arrives,known);
+    if(limit.askFrom>arrives)return letterError(`Der Brief darf erst ab dem ${showDate(limit.askFrom)} ankommen, ein Jahr nach der letzten Erhöhung.`);
+    const rent=Number(f.get('rent')),usual=Number(f.get('usual')),detail=String(f.get('detail')||'').trim();
     if(rent<=limit.now)return letterError('Die neue Miete muss über der jetzigen liegen.');
     if(rent>limit.max)return letterError(`Mehr als ${euro(limit.max)} sind nicht erlaubt.`);
     if(rent>usual)return letterError('Die neue Miete darf nicht über der ortsüblichen Miete liegen.');

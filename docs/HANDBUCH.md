@@ -66,7 +66,7 @@ Datum;Objekt;Einheit;Art;Kategorie;Beschreibung;Betrag
 Unter **Immobilien → Schreiben** wählst du aus, was du brauchst. Die App füllt Anschrift, Anrede und Beträge aus deinen Daten aus. Danach liest du den Brief, änderst bei Bedarf etwas und klickst auf **Drucken oder als PDF speichern**. Verschickt wird nichts. Gespeicherte Schreiben stehen darunter und unter **Dokumente**.
 
 - **Zahlungserinnerung:** Nennt jeden Monat, für den Miete fehlt. Noch schneller geht es unter **Finanzen → Mieteingänge** mit **Erinnern**.
-- **Mieterhöhung:** Bis zur ortsüblichen Vergleichsmiete (§ 558 BGB). Die App prüft die Wartezeit nach dem Einzug oder der letzten Erhöhung, die Obergrenze von 15 oder 20 % in drei Jahren und den frühesten Beginn. Die ortsübliche Miete und die Begründung gibst du an. Für Staffel- und Indexmiete ist das Schreiben nicht gedacht. Stimmt der Mieter zu, trägst du die neue Miete im Mietvertrag mit **Neue Miete gilt ab** ein.
+- **Mieterhöhung:** Bis zur ortsüblichen Vergleichsmiete (§ 558 BGB). Die App prüft die Wartezeit nach dem Einzug oder der letzten Erhöhung, die Obergrenze von 15 oder 20 % in drei Jahren und den frühesten Beginn. Dafür zählt, wann der Brief beim Mieter ankommt. Kennt die App nur die heutige Miete, fragt sie nach der Miete vor drei Jahren und der letzten Erhöhung. Die ortsübliche Miete und die Begründung gibst du an. Für Staffel- und Indexmiete ist das Schreiben nicht gedacht. Stimmt der Mieter zu, trägst du die neue Miete im Mietvertrag mit **Neue Miete gilt ab** ein.
 - **Ratenzahlung:** Aus Betrag, Anzahl und erstem Termin entsteht der Zahlungsplan.
 - **Eigenes Schreiben:** Anschrift, Betreff und Anrede stehen schon da.
 
