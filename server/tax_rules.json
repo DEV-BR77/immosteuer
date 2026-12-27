@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-27.6",
+  "version": "2026-12-27.7",
   "sources": {
     "tariff_2024_2025": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/Broschueren_Bestellservice/datensammlung-zur-steuerpolitik-2026.pdf?__blob=publicationFile&channel=MSN&v=8#page=33",
     "tariff_2026": "https://www.gesetze-im-internet.de/estg/__32a.html",
@@ -132,7 +132,7 @@
           "settled": 21,
           "relatives_prepaid": 22,
           "relatives_settled": 23,
-          "other": 31,
+          "other": 29,
           "income": 32,
           "building": 33,
           "interest": 46,
@@ -157,7 +157,7 @@
           "settled": 21,
           "relatives_prepaid": 22,
           "relatives_settled": 23,
-          "other": 31,
+          "other": 29,
           "income": 32,
           "building": 33,
           "interest": 46,
