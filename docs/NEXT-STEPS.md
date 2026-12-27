@@ -20,9 +20,12 @@
 - Bankauszug (CSV/camt.053/PDF), Zahlungseingänge und Soll-/Ist-Abgleich; kein automatischer Mahnungsversand. Online-Banking optional später.
 - Dokumenterstellung aus Verträgen; Serienentwürfe mit Freigabe und rechtlichen Prüfungen.
 
-## Weitere Ausbaustufen – erst nach 0.4
+## Ebenfalls bereits vereinbart – steuerliche und fachliche Erweiterungen
 - Anlagenverzeichnis, Fahrzeughistorie, Fahrtenbuch, tatsächliche Privatnutzung und steuerlich differenzierter Vergleich (privat/gewerblich, Arbeitnehmer/Selbstständige, AfA-Methoden, Vorsteuer, Kostendeckelung, Fahrten Wohnung/Betriebsstätte).
 - Persönliche Einkommensteuer-Berechnung getrennt von Immobilien-/Betriebsrechnung: Sonderausgaben, Vorsorge, Kinderbetreuung je Kind, weitere Abzüge, Erholungsbeihilfe/Arbeitgeberzuschüsse anhand Rechtsstand und Voraussetzungen. Entnahmen und Einlagen gesondert verbuchen; kein steuerfreies Urlaubsbudget für Inhaber.
 - Preisvergleiche und Lieferantenstatistik auf Artikelebene; aktuelle externe Preise nur optional mit ausdrücklicher Freigabe.
 - Gesetzesänderungen versioniert je Steuerjahr, Quellen und Freigabe durch fachkundige Person; keine automatisch bestätigte Steuerberatung.
 - Produktivreife: Browser-Ende-zu-Ende-Tests, Migration/Reset mit Sicherung und Wiederherstellung, Sicherheitsprüfung, Abschluss der offenen Aufgaben.
+
+## Backlog – neu vereinbart, nach dem aktuellen Umfang
+- Eigenständige Arbeitnehmer-Steuererklärung: Lohnsteuerbescheinigung, Werbungskosten, Vorsorge, Sonderausgaben, familienbezogene Angaben, weitere Einkünfte, Jahresregeln, Vergleichsrechnung und Erklärungsvorbereitung. Getrennt vom Immobilien-/Betriebsbestand. Spätere ELSTER-Anbindung nur nach gesonderter Schnittstellen- und Sicherheitsprüfung.
