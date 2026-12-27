@@ -11,6 +11,10 @@ Alle bereits vereinbarten Funktionen gehören zum Umsetzungsumfang. Diese Liste 
 - Lokale semantische Embeddings und echte kontrollierte LLM-Tool-Calls implementiert, simulierte Tests bestanden. Browser-/Live-Modellabnahme und Integration mit dem Datentresor noch offen.
 - Lokales Wörterbuch für Sprachkorrekturen implementiert und Logiktest bestanden. Offen: Lernfunktion für neue Aufgaben; vollständige Live-Abnahme; priorisierte Gesamtübersicht ohne Addition überlappender Vorteile.
 
+## Gemeinsamer Steuerrechenkern – verbindlicher Architekturumbau
+- Implementiert: zentrale Jahresregeln, gemeinsame Python-Berechnung für Personal/Szenarien und tarifliche Einkommensteuer, API und KI-Tools nutzen dieselben Methoden; 2027 Planung nach 2026.
+- Offen: bestehende regelmäßige lokale Prüfhinweise und Fahrzeug-/AfA-Berechnungen stufenweise in denselben Rechenkern migrieren; bestätigte Steuerdaten je Jahr, fachliche Verlust-/Abzugsprüfung und priorisierte Optimierungsvergleiche. Keine automatische Ableitung steuerlicher Einkünfte aus Zahlungssalden. Vollständige Arbeitnehmererklärung weiterhin Backlog.
+
 ## 0.4 – Stammdaten, Datentresor und Zahlungen (Entwicklung)
 - Entwickelt und Parser-/Krypto-Logiktests bestanden: XLSX-Import mit Vorschau und Referenz-/Dublettenprüfung; Vermieter, Mieter, Verträge/Vertragspartner; Zuordnung zu Wohnungen; Vorbefüllung von Mietdokumententwürfen.
 - Entwickelt: separater passwortgeschützter lokaler AES-GCM-Datentresor für Browser-Metadaten und Archivdateien, verschlüsselte Sicherung, Wiederherstellung in leeren Tresor, versionierte automatische Sicherung in einen gewählten Ordner bei geöffneter entsperrter App. Keine Freigabe für Echtdaten bis Browsertests, Sicherheitsprüfung, Sicherungs-/Wiederherstellungstest und Migration. Serverseitige Wissensdatenbank noch nicht verschlüsselt; keine serverseitigen persönlichen Daten verwenden.
