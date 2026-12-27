@@ -7,12 +7,14 @@ from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, build_opener, ProxyHandler, HTTPRedirectHandler
 from xml.etree import ElementTree as ET
 import hashlib, json, os, re, threading, time
+from legal_review import screen_text
 
 SOURCES = {
     'bmf': ('BMF – Steuern', 'https://www.bundesfinanzministerium.de/SiteGlobals/Functions/RSSFeed/DE/Steuern/RSSSteuern.xml', 'rss'),
     'bfh': ('BFH – Entscheidungen', 'https://www.bundesfinanzhof.de/de/precedent.rss', 'rss'),
     'bgbl': ('Bundesgesetzblatt – Veröffentlichungen', 'https://recht.bund.de/', 'publication'),
-    **{f'estg-{p}': (f'EStG § {p}', f'https://www.gesetze-im-internet.de/estg/__{p}.html', 'statute') for p in ('4','6','7','7g','10','12','21','40')},
+    **{f'estg-{p}': (f'EStG § {p}', f'https://www.gesetze-im-internet.de/estg/__{p}.html', 'statute') for p in ('4','6','7','7g','9','10','12','21','32a','35a','40')},
+    **{f'ao-{p}': (f'AO § {p}', f'https://www.gesetze-im-internet.de/ao_1977/__{p}.html', 'statute') for p in ('157','164','165','355')},
     'ustg-15': ('UStG § 15', 'https://www.gesetze-im-internet.de/ustg_1980/__15.html','statute'),
     'gewstg-9': ('GewStG § 9','https://www.gesetze-im-internet.de/gewstg/__9.html','statute')
 }
@@ -67,20 +69,21 @@ def parse_source(kind,url,raw):
             stamp=clean(item.findtext('pubDate'))[:150]
             # Version includes the public description without storing HTML or executing it.
             version=digest(title+'|'+link+'|'+stamp+'|'+clean(item.findtext('description'))[:16000])
-            if title:out.append({'title':title,'url':link,'published':stamp,'version':version})
+            if title:
+                plain=VisibleText();plain.feed(item.findtext('description') or '');preview=clean(' '.join(plain.all))[:2000];out.append({'title':title,'url':link,'published':stamp,'version':version,'preview':preview,'signals':screen_text(title+' '+preview,'preview')['signals']})
         if not out:raise ValueError('RSS enthält keine lesbaren Einträge.')
         return out
     parser=VisibleText();parser.feed(raw.decode('utf-8','replace'))
     if kind=='statute':
         text=clean(' '.join(parser.statute))
         if len(text)<100:raise ValueError('Gesetzestext konnte nicht eindeutig erkannt werden.')
-        return [{'title':'Gesetzestext – Änderung zur fachlichen Prüfung','url':url,'published':'','version':digest(text)}]
+        return [{'title':'Gesetzestext – Änderung zur fachlichen Prüfung','url':url,'published':'','version':digest(text),'preview':text[:2000],'signals':screen_text(text[:120000],'preview')['signals']}]
     out=[]
     for href,title in parser.links:
         if re.search(r'BGBl\.?\s*20\d{2}\s+[IVX]+\s+Nr\.',title,re.I):
             link=public_url(url,href)
             if link==url:continue
-            out.append({'title':title[:500],'url':link,'published':'','version':digest(link+'|'+title)})
+            out.append({'title':title[:500],'url':link,'published':'','version':digest(link+'|'+title),'preview':'','signals':screen_text(title,'preview')['signals']})
     if not out:raise ValueError('Veröffentlichungen im Seitenformat nicht erkannt.')
     return out[:100]
 

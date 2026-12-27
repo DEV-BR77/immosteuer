@@ -71,3 +71,12 @@ assert.strictEqual(bank.rows.length,1);assert.strictEqual(bank.rows[0].cents,-12
 const duplicates=JSON.parse(evalJS(`JSON.stringify(classifyBankRows(${JSON.stringify(bank.rows)},${JSON.stringify(bank.rows)}))`));assert(duplicates[0].duplicate);
 assert.throws(()=>evalJS(`bankCents('1.234')`));
 console.log('Bank import: signed EUR, currency rejection, reference duplicate, ambiguous amounts rejected OK.');
+// Legal archive print view: retain source attribution and escape untrusted text.
+assert.strictEqual(evalJS("legalSourceUrl('javascript:alert(1)')"),'');
+assert.strictEqual(evalJS("legalSourceUrl('https://user:pass@example.org/')"),'');
+const printed=evalJS("legalPrintHTML({name:'QA <script>',legalMeta:{url:'https://example.org/source',topics:'Einkommensteuer; Pkw',ruleVersion:'QA-1',implementedAt:'2026-12-27'},generatedText:'<script>test</script>'})");
+assert(printed.includes('href="https://example.org/source"'));
+assert(printed.includes('QA-1')&&printed.includes('2026-12-27'));
+assert(printed.includes('&lt;script&gt;test&lt;/script&gt;'));
+assert(!printed.includes('<script>test</script>'));
+console.log('Legal archive printable source attribution, implementation version and escaping OK.');
