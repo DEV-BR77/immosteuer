@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
 import threading
 import json
@@ -338,7 +339,7 @@ class Handler(SimpleHTTPRequestHandler):
         elif path=='/api/voice/status':
             self.send_json(200,voice_status(self.server.db_path.parent))
         elif path=='/api/config':
-            self.send_json(200,{'ocrLocal':local_ocr_ready()})
+            self.send_json(200,{'ocrLocal':local_ocr_ready(),'version':STARTED_VERSION,'outdated':server_fingerprint()!=STARTED_FINGERPRINT})
         elif is_public(path):
             target=Path(self.translate_path(path)).resolve()
             if not target.is_relative_to(DIST.resolve()) or (path!='/' and not target.is_file()):
@@ -430,6 +431,22 @@ class Handler(SimpleHTTPRequestHandler):
 
 def is_public(path):
     return path in {'/','/index.html','/style.css','/tax-year-rules.js'} or path.startswith('/vendor/') or re.fullmatch(r'/js/[a-z-]+\.js',path) is not None
+
+
+def app_version():
+    found=re.search(r"APP_VERSION='([^']+)'",(DIST/'js'/'version.js').read_text(encoding='utf-8'))
+    return found[1] if found else ''
+
+
+def server_fingerprint():
+    digest=hashlib.sha256()
+    for source in sorted((ROOT/'server').glob('*.py')):digest.update(source.read_bytes())
+    return digest.hexdigest()
+
+
+# Remembered at start: a server that keeps running after an update must be recognisable.
+STARTED_VERSION=app_version()
+STARTED_FINGERPRINT=server_fingerprint()
 
 
 def local_ocr_ready():

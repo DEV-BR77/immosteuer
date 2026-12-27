@@ -47,3 +47,4 @@ body{background:var(--canvas);color:var(--text)}aside{background:var(--side);col
 @media(min-width:1001px){body.assistant-open{padding-right:420px}body.assistant-open .section,body.assistant-open .split{grid-template-columns:1fr}body.assistant-open .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}body.assistant-open #toast{right:440px}}
 @media(max-width:650px){.assistant-dialog{max-height:none}}
 .folder-field{display:flex;gap:8px;margin-bottom:6px}.folder-field input{flex:1;min-width:0}.folder-field button{white-space:nowrap}
+.brand .app-version{letter-spacing:0;text-transform:none;margin-top:4px}#versionWarning[hidden]{display:none}
