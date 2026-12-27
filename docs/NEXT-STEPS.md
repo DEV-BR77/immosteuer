@@ -34,7 +34,12 @@ Alle bereits vereinbarten Funktionen gehören zum Umsetzungsumfang. Diese Liste 
 
 ## Demo und eigene Daten, geführter Start (0.4)
 - Umgesetzt: getrennte Bestände mit Umschalter, Kacheln beim Start, geführte Einrichtung, Excel-Import auch in einen gefüllten Bestand.
-- Offen vor der Weitergabe an andere: Test einer frischen Installation auf einem fremden Windows-Rechner, Freigabe nach `main` (der ZIP-Download von GitHub liefert immer `main`), Verschlüsselung der Wissensnotizen, Lizenz für den Quellcode.
+- Frische Installation unter Windows wird automatisch auf einem Testrechner von GitHub geprüft (Einrichtung, Sprache, Ollama).
+
+## Weitergabe an andere (Vorschlag, noch nicht freigegeben)
+- Nach der Gesamtabnahme `release/0.4.0` nach `main` übernehmen, Tag `v0.4.0` setzen und eine Veröffentlichung mit `ImmoSteuer.zip` anlegen. Der Link zum Weitergeben ist dann `https://github.com/DEV-BR77/immosteuer/releases/latest`. Bis dahin liefert GitHub den alten Stand 0.2.10.
+- Offen davor: `update.cmd`, das die neue Version lädt, vorher sichert und den Ordner `data` unverändert lässt (bis dahin Anleitung in der README); Test auf einem fremden Windows-Rechner; Verschlüsselung der Wissensnotizen; Lizenz für den Quellcode; Freigabe für echte Daten.
+- Danach `release/0.3.0` und `feature/local-ollama` löschen, beide sind vollständig in 0.4.0 enthalten.
 
 ## Belege automatisch auslesen (Anforderung vom 27.12.2026)
 - Ziel: Belege werden beim Import ohne Auswahl einer Vorlage ausgelesen. Ein einmal angelernter Lieferant wird beim nächsten Beleg selbst erkannt; Korrekturen werden für diesen Lieferanten gemerkt, ebenso Kategorie, Haus und Fahrzeug als Vorschlag. Übernahme weiterhin erst nach Bestätigung.

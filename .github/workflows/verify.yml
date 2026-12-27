@@ -20,12 +20,7 @@ jobs:
       - name: JavaScript syntax and model tests
         run: |
           for file in dist/js/*.js; do node --check "$file"; done
-          node tests/model-test.cjs
-          node tests/ui-test.cjs
-          node tests/auto-analysis-test.cjs
-          node tests/vault-test.cjs
-          node tests/menu-test.cjs
-          node tests/import-test.cjs
+          for file in tests/*-test.cjs; do node "$file"; done
       - name: Python backend tests
         run: python -m unittest discover -s tests -p 'test_*.py'
       - name: Git history and event summary

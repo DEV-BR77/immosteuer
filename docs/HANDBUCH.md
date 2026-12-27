@@ -1,9 +1,9 @@
 # ImmoSteuer – Benutzerhandbuch
 
 ## 1. Erste Schritte
-1. Repository ZIP herunterladen, vollständig entpacken, `install.cmd` öffnen. Internet ist für die Erstinstallation erforderlich.
+1. Herunterladen, entpacken und `install.cmd` öffnen, wie in der [README](../README.md#-herunterladen-und-starten) beschrieben. Internet ist für die Einrichtung erforderlich.
 2. Den Modell- und Bibliotheksdownload abwarten. Bei Fehlermeldung nicht ignorieren: nach Behebung `install.cmd` erneut starten.
-3. Die Web-App öffnet auf `http://127.0.0.1:8765`. Danach genügt `start.cmd`. Startfenster offen lassen; beim Schließen endet die App. `stop.cmd` beendet sie ebenfalls. Die Modelle können im Hintergrund von Ollama geladen bleiben.
+3. Die Web-App öffnet auf `http://127.0.0.1:8765`. Danach genügt `start.cmd`. Startfenster offen lassen; beim Schließen endet die App. `stop.cmd` beendet sie ebenfalls. Ollama läuft ohne Fenster im Hintergrund weiter; das Sprachmodell gibt den Speicher nach 15 Minuten ohne Frage frei.
 4. Im Header das Steuerjahr und die Farbdarstellung (System/Hell/Dunkel) auswählen. 2027-Mietwerte sind Musterplanung, keine tatsächlichen Zahlungseingänge.
 5. In Einstellungen das Steuerprofil erst nach Sichtung der Unterlagen festlegen. Zum Üben gibt es die Demo mit acht Musterhäusern.
 6. **Demo oder eigene Daten:** Beim ersten Start wählst du eine Kachel. Die Demo enthält Beispieldaten und braucht kein Passwort. Für eigene Daten legst du ein Passwort fest; ohne dieses Passwort sind die Daten nicht wiederherstellbar. Oben rechts schaltest du später zwischen **Demo** und **Meine Daten** um. Beide Bestände sind getrennt.
@@ -61,7 +61,7 @@ Auf jeder Seite unten rechts **Assistent** öffnen und eine Frage bzw. Aufgabe e
 - **Aufnehmen**: Browser-Mikrofonberechtigung einmalig bestätigen. Aufnahme manuell beenden oder automatisch maximal 60 Sekunden. Whisper transkribiert lokal. Transkript kontrollieren, anschließend absenden.
 - **Antwort vorlesen**: Piper wandelt den Antworttext lokal in WAV um (max. 3.500 Zeichen). Bei blockiertem Autoplay den Audio-Player starten. **Tagesüberblick vorlesen** spricht die deterministische Jahresauswertung.
 - **Senden**: Nach Diktat oder Texteingabe z. B. "Öffne Buchungen" oder "Öffne Dokumentenarchiv". Nur bestätigte Navigation zu vorgesehenen Menüpunkten, keine Änderung/Versand/Löschung. Schnellzugriff, Spracheingabe und automatisches Vorlesen werden separat in den Einstellungen aktiviert.
-- Direkte Datenabfragen ohne Modell: „Zeige Einnahmen für Lindenstraße 8“ oder „Finde Rechnungen für Heizung“. Die Antwort stammt aus dem App-Datenbestand. LLM-Fragen wie „Welche Angaben fehlen für die Fahrzeugoptimierung?“ nutzen Rechenkern und Quellen. Komplexere Tool-Calling-Abfragen, automatische Mahnungsaktionen und Erinnerungsplanung sind nächste Ausbaustufen.
+- Direkte Datenabfragen ohne Modell: „Wie hoch waren meine Ausgaben dieses Jahr?“, „Zeige Einnahmen für Lindenstraße 8“, „Wie hoch waren die Ausgaben für Reparaturen?“ oder „Finde Rechnungen für Heizung“. Die Antwort kommt sofort aus deinen Daten. LLM-Fragen wie „Welche Angaben fehlen für die Fahrzeugoptimierung?“ nutzen Rechenkern und Quellen. Komplexere Tool-Calling-Abfragen, automatische Mahnungsaktionen und Erinnerungsplanung sind nächste Ausbaustufen.
 
 ## 8. Datenspeicherung und Datenschutz
 Objekte, Buchungen, Einstellungen und Originaldateien liegen verschlüsselt in `data/vault.sqlite3` im Projektordner. Das Passwort bleibt im Browser; ohne Passwort sind die Daten nicht wiederherstellbar.
@@ -69,7 +69,7 @@ Objekte, Buchungen, Einstellungen und Originaldateien liegen verschlüsselt in `
 - **Übernahme aus dem Browser:** Lag der Tresor bisher im Browser, einfach mit dem bisherigen Passwort entsperren. Die App übernimmt Daten und Belege. Danach alles prüfen, eine Sicherung erstellen und erst dann unter **Einstellungen → Frühere Tresor-Kopie im Browser** die alte Kopie löschen.
 - **Automatische Sicherung:** Unter **Einstellungen → Automatische Sicherung konfigurieren** oder über die Aufgabe auf **Start** auf **Ordner wählen …** klicken. Es öffnet sich das Auswahlfenster von Windows, einen neuen Ordner legst du dort oben links mit **Neuer Ordner** an. Nach dem Speichern erstellt die App sofort die erste Sicherung.
 - **Passwort:** Nach dem Neuladen der Seite bleibt der Tresor offen. Das Passwort ist wieder nötig, wenn du den Tresor sperrst, den Browser-Tab schließt oder `start.cmd` neu startest. Am gemeinsam genutzten Rechner **Einstellungen → Datentresor sperren** verwenden.
-- **Projektordner:** Jeder Projektordner hat einen eigenen Tresor. Vor dem Löschen, Neuherunterladen oder Bereinigen des Ordners (`git clean -x`) eine Sicherung erstellen oder den Ordner `data/` mitnehmen.
+- **Projektordner:** Jeder Projektordner hat einen eigenen Tresor. Vor dem Löschen des Ordners eine Sicherung erstellen oder den Ordner `data/` mitnehmen. So geht der [Wechsel auf eine neue Version](../README.md#-auf-eine-neue-version-wechseln).
 - **Mehrere Fenster:** Meldet die App eine Änderung in einem anderen Fenster, die Seite neu laden und die letzte Eingabe wiederholen.
 
 Lokale Wissensnotizen werden separat und unverschlüsselt in `data/knowledge.sqlite3` gespeichert. `data/`, `.venv/`, `dist/vendor/` und Modelle gehören nicht in Git. Export der JSON-Metadaten/CSV ist noch kein vollständiges Backup. Vor dem Betrieb mit echten Mieterdaten stehen die Abnahme unter Windows, ein Wiederherstellungstest und die Verschlüsselung der Wissensnotizen noch aus. Nur Testdaten verwenden.
@@ -77,7 +77,7 @@ Lokale Wissensnotizen werden separat und unverschlüsselt in `data/knowledge.sql
 ## Fehlerbehebung
 | Problem | Maßnahme |
 |---|---|
-| App öffnet nicht | `start.cmd` starten; Port 8765, eigene lokale Firewall/Portbelegung prüfen. Alternativ `start.cmd -Port 8766` (neue Browser-Origin). |
+| App öffnet nicht | `start.cmd` starten; Port 8765, eigene lokale Firewall/Portbelegung prüfen. Alternativ `start.cmd -Port 18765 -RememberPort`. |
 | Ollama nicht verbunden | Die App startet Ollama selbst, ein Ollama-Fenster ist nicht nötig. Im Assistenten **Prüfen** klicken; hilft das nicht, einmal `install.cmd` ausführen. |
 | Modelldownload scheitert | Internet, Speicher und Modellstatus prüfen, Download bewusst erneut starten. Keine privaten Daten in Downloads enthalten. |
 | OCR-Dateien fehlen | `install.cmd` ohne `-SkipOcrAssets` erneut ausführen. |
@@ -86,12 +86,13 @@ Lokale Wissensnotizen werden separat und unverschlüsselt in `data/knowledge.sql
 | Daten fehlen nach Wechsel | Prüfen, ob die App aus demselben Projektordner gestartet wurde; jeder Ordner hat einen eigenen Tresor in `data/`. |
 | Datentresor nicht erreichbar | `start.cmd` beenden und neu starten, besonders nach einer Aktualisierung. |
 
-## Kontoauszüge (0.4 Entwicklungsstand)
+## Kontoauszüge
 
 Unter **Kontoauszüge → Kontoauszug importieren** ein gleichbleibendes Konto-Kürzel eintragen. Unterstützt sind einfache camt.053-Dateien (ein Kontoauszug, EUR, keine aufgesplitteten Sammelbuchungen) und CSV mit `Buchungsdatum;Betrag;Verwendungszweck;Bankreferenz;Währung` (Beträge mit Vorzeichen, nur EUR, Referenz/Währung optional; bei fehlender Währung vorab EUR sicherstellen). Der Bankexport muss nötigenfalls auf diese Spalten gebracht werden.
 
 Vorschau prüfen; Bankreferenz-Dubletten sind gesperrt, mögliche Dubletten einzeln prüfen. Importierte Bewegungen werden als separate Daten im Tresor gespeichert, nicht als Buchungen. Über **Zuordnen** eine bereits erfasste Ist-Buchung mit gleicher Richtung, gleichem Betrag und Datum innerhalb von sieben Tagen bestätigen; Muster- und Planbuchungen sind ausgeschlossen. Zuordnung ist lösbar. Originaldatei gesondert aufbewahren; automatische Archivierung und Miet-Soll/Ist-Prüfung folgen noch. Nur Testdaten verwenden.
-## Rechtsquellenarchiv und Bescheidvergleich (0.3)
+
+## Rechtsquellenarchiv und Bescheidvergleich
 
 Unter **Dokumentenarchiv → Rechtsquelle erfassen** einen öffentlichen Originaltext oder Auszug mit HTTPS-Quellenlink eingeben. Alternativ einen Quellenhinweis in der Steueranalyse öffnen, den Text prüfen und archivieren. Thema, Fundstelle, Rechtsstatus, Gültigkeit und Prüfjahr kontrollieren. Die separate Regelübernahme erfordert bei dokumentiertem Status eine tatsächliche Regelversion und ein Datum; Änderungen werden protokolliert. Im Archiv nach Typ Rechtsquelle und per Textsuche nach Themen, Quelle oder Aktenzeichen suchen. Öffnen zeigt den gespeicherten Text; die HTML-Druckvorlage kann im Browser als PDF gespeichert werden. Kein automatischer Volltextabruf und kein amtlich beglaubigtes PDF.
 
