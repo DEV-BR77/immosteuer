@@ -41,11 +41,6 @@ Alle bereits vereinbarten Funktionen gehören zum Umsetzungsumfang. Diese Liste 
 - Umgesetzt: eine Ablaufliste (`dist/js/setup.js`), Seite je Haus mit Bearbeiten, vereinfachte Startseite und Steuerseite (`dist/js/taxes.js`), Beta-Hinweis bei „Angestellt“. Jede Nutzungsart bringt nur eigene Schritte und Regeln mit, damit Angestellte in Version 2 ohne Umbau dazukommen.
 - Offen: fachliche Abnahme der Beträge, geerbte und geschenkte Häuser, eigene Nutzung und verbilligte Vermietung, Gebäude ohne Wohnungen, kürzere Nutzungsdauer laut Gutachten, höhere Abschreibung bei Neubau und Denkmal.
 
-## Mieterverwaltung – Schreiben ohne Formular (Anforderung vom 27.12.2026)
-- Niemand soll für ein Schreiben ein Formular ausfüllen. Fehlt eine Miete, zeigt die App das beim Mieter und bietet **Zahlungserinnerung erstellen** an. Der Brief ist aus Vertrag, Mieter, Vermieter und Zahlungen fertig ausgefüllt. Lesen, bei Bedarf ändern, als PDF speichern.
-- Ebenso für Mietanpassung und Zahlungsvereinbarung, jeweils beim Mieter. Nichts wird automatisch verschickt.
-- Ersetzt die heutige Seite **Mietdokumente**. Braucht den Abgleich von Soll und Ist je Vertrag.
-
 ## Wiederherstellungsschlüssel
 - Beim Festlegen des Passworts einen Schlüssel zum Ausdrucken oder Speichern anbieten, mit dem sich ein neues Passwort setzen lässt. Heute gibt es ohne das Passwort keinen Zugang mehr. Vor der Weitergabe umsetzen; betrifft Tresorformat und Sicherungen, deshalb eigenes Paket.
 - Passwort ändern im geöffneten Bestand.

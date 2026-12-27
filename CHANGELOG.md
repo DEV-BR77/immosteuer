@@ -8,6 +8,12 @@ Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheite
 
 **Kurz gesagt:** Beim ersten Start wählst du Demo oder eigene Daten, und die App führt dich durch die Einrichtung. Das Menü ist aufgeräumt, der Assistent ist auf jeder Seite da, und deine Daten liegen verschlüsselt auf deinem Rechner.
 
+### Fertige Schreiben an Mieter (2026-12-27)
+
+- **Kein Formular mehr:** Zahlungserinnerung, Mieterhöhung, Ratenzahlung und eigene Schreiben sind mit Anschrift, Anrede und Beträgen ausgefüllt. Lesen, ändern, drucken oder als PDF speichern.
+- **Mieterhöhung:** Die App prüft Wartezeit, Obergrenze und frühesten Beginn nach § 558 BGB.
+- Schreiben aus früheren Versionen lassen sich weiter öffnen.
+
 ### KI-Modelle auswählen (2026-12-27)
 
 - **Einstellungen → Assistent & Sprache** zeigt die KI-Modelle jetzt direkt, je Aufgabe eine Zeile. Mit **Ändern** wählst du zwischen schnell und gründlich und lädst ein Modell mit einem Klick.

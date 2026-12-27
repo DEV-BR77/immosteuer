@@ -144,7 +144,7 @@ function rentAction(key,value){
   rentPick:()=>{closeModal();rentPick(value)},
   rentUnclear:()=>openList('bank','Kontoauszüge',{only:{label:'Eingänge ohne Mieter',ids:rentSafe().unclear.map(u=>u.rowId)}}),
   rentShow:()=>{const {month,contract}=split(),tenancies=rentTenancies(),ids=[...data.entries.filter(e=>e.contract===contract['Vertrag-ID']&&e.rentMonth===month),...rentEntries(tenancies).filter(m=>m.tenancyId===contract['Vertrag-ID']&&m.month===month).map(m=>m.entry)].map(e=>e.id);openList('bookings','Buchungen',{only:{label:`Miete ${monthName(month)}, ${rentNames(contract).join(' und ')}`,ids}})},
-  rentRemind:()=>{const {month,contract}=split(),open=rentSafe().months.find(m=>m.month===month&&m.tenancyId===contract['Vertrag-ID'])?.openCents;go('Schreiben');fillReminder(contract,month,(open||0)/100)}
+  rentRemind:()=>{const {contract}=split();openLetter(reminderLetter(contract,lateFor(contract),dayPlus(10)))}
  };
  if(!actions[key])return false;
  actions[key]();return true;

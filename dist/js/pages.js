@@ -30,7 +30,7 @@ const ACTIONS={
  enrichDemo:()=>{if(!canEnrichDemo(data))return notice('Das geht nur, solange die Demo unverändert ist.');addDemoCosts(data);save();go('Übersicht')},
  reset:async()=>{
   if(prompt('Alle deine Häuser, Buchungen, Fahrzeuge und Dokumente werden gelöscht. Ohne Sicherung lassen sie sich nicht wiederherstellen. Die Demo bleibt erhalten. Tippe LÖSCHEN ein, um fortzufahren.')!=='LÖSCHEN')return;
-  try{await replaceVault(emptyPortfolio());current=null;letterDraft='';go(startPage());notice('Alles gelöscht. Du kannst neu beginnen.')}catch(e){notice('Löschen fehlgeschlagen: '+e.message)}
+  try{await replaceVault(emptyPortfolio());current=null;letterDraft=null;go(startPage());notice('Alles gelöscht. Du kannst neu beginnen.')}catch(e){notice('Löschen fehlgeschlagen: '+e.message)}
  },
  addvehicle:()=>editVehicle(''),editvehicle:v=>editVehicle(v),
  delvehicle:v=>{if(data.entries.some(e=>e.vehicleId===v))return notice('Zu diesem Fahrzeug gibt es noch Buchungen. Entferne dort zuerst das Fahrzeug.');if(confirm('Fahrzeug löschen?')){data.vehicles=data.vehicles.filter(x=>x.id!==v);save();render()}},
@@ -44,7 +44,7 @@ const ACTIONS={
  view:async v=>{
   const d=data.docs.find(x=>x.id===v);if(!d)return;
   if(d.generated&&d.legalMeta)return openLegalArchive(d);
-  if(d.generated){letterDraft=d.generatedText||'';go('Schreiben');return}
+  if(d.generated)return openLetter(letterOf(d));
   const file=await getBlob(v);if(!file)return notice('Die Datei fehlt.');
   closeModal();current={...d,fields:structuredClone(d.fields),file};go('Dokument anlernen');
  },
@@ -57,12 +57,14 @@ const ACTIONS={
 };
 async function act(action){
  const [key,...rest]=action.split(':'),value=rest.join(':');
- if([onboardingAction,setupAction,taxAction,hintsAction,marginAction,legalAction,rentAction,modelAction].some(handle=>handle(key,value)))return;
+ if([onboardingAction,setupAction,taxAction,hintsAction,marginAction,legalAction,rentAction,letterAction,modelAction].some(handle=>handle(key,value)))return;
  if(PAGE_ACTIONS[key])return go(PAGE_ACTIONS[key]);
  await ACTIONS[key]?.(value);
 }
 // Eine Jahresauswahl gilt nur im selben Menüpunkt. keepYear: Angaben für das gewählte Jahr ergänzen und zurückkehren.
 function go(p,keepYear=false){
+ if(letterDraft?.dirty&&!confirm('Das Schreiben ist nicht gespeichert. Trotzdem verlassen?'))return;
+ letterDraft=null;
  const section=sectionOf(p)?.name;if(!keepYear&&(section==='Start'||section!==sectionOf(page)?.name))year=defaultYear();
  // Eine Auswahl wie „Diese Buchungen“ gilt nur für den einen Besuch.
  for(const state of Object.values(listStates))state.only=null;

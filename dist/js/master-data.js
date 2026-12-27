@@ -52,8 +52,6 @@ function activeContract(object,unit,month){
  const u=masterRows('Wohnungen').find(r=>r['Haus-ID']===object&&r.Bezeichnung===unit);if(!u)return null;
  const matches=masterRows('Mietverträge').filter(r=>r['Wohnungs-ID']===u['Wohnungs-ID']&&r.Mietbeginn.slice(0,7)<=month&&(!r['Mietende (optional)']||r['Mietende (optional)'].slice(0,7)>=month));if(matches.length!==1)return null;return matches[0]
 }
-function contractRecipient(contract){const ids=masterRows('Vertragspartner').filter(r=>r['Vertrag-ID']===contract['Vertrag-ID']).map(r=>r['Mieter-ID']);return masterRows('Mieter').filter(r=>ids.includes(r['Mieter-ID'])).map(r=>[r.Vorname,r['Nachname / Firma'],r.Korrespondenzadresse].filter(Boolean).join(' ')).join('; ')}
-function ownerSender(object){const id=data.objects.find(x=>x.id===object)?.ownerId;const row=masterRows('Vermieter').find(x=>x['Vermieter-ID']===id);return row?[row['Name / Firma'],row['Straße und Hausnummer'],[row.PLZ,row.Ort].filter(Boolean).join(' ')].filter(Boolean).join(', '):''}
 function masterColumn(k){
  const value=r=>MASTER_REFS[k]&&r[k]?MASTER_REFS[k](r[k]):r[k];
  if(/EUR$/.test(k))return {...moneyColumn(k,k.replace(/ EUR$/,''),value),text:r=>filled(r[k])?euro(r[k]):''};

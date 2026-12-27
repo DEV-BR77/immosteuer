@@ -1,11 +1,165 @@
 'use strict';
-// Mietdokumente und Schreiben.
+// Schreiben an Mieter: Die App füllt den Brief aus Vertrag, Mieter, Vermieter und Zahlungen aus.
+// Lesen, bei Bedarf ändern, drucken. Verschickt wird nichts.
 
-let letterDraft='';
-// Zahlungserinnerung zu einer fehlenden Miete, fertig ausgefüllt.
-function fillReminder(contract,month,open){
- const flat=rentFlat(contract);$('#letterObject').value=flat['Haus-ID'];$('#letterObject').onchange();$('#letterUnit').value=flat.Bezeichnung;$('#letterMonth').value=month;$('#letterMonth').onchange();
- $('#letterAmount').value=open;$('#letterDeadline').value=dayPlus(10);
+// Ein Brief: {docId?, type, object, unit, sender, recipient, date, subject, text, tables:[{head,rows,sum}], closing}
+let letterDraft=null;
+const LETTER_CHOICES=[
+ ['reminder','Zahlungserinnerung','Fehlende Mieten stehen schon drin.'],
+ ['raise','Mieterhöhung','Mit Prüfung von Wartezeit und Obergrenze.'],
+ ['rates','Ratenzahlung','Aus einem offenen Betrag wird ein fertiger Zahlungsplan.'],
+ ['free','Eigenes Schreiben','Anschrift und Anrede sind ausgefüllt, den Text schreibst du.']
+];
+const lines=(...parts)=>parts.flat().map(p=>String(p??'').trim()).filter(Boolean).join('\n');
+function letterSender(house){
+ const row=masterRows('Vermieter').find(r=>r['Vermieter-ID']===houseOwner(data.objects.find(o=>o.id===house)||{}))||{};
+ return {name:row['Name / Firma']||'',text:lines(row['Name / Firma'],row['Straße und Hausnummer'],[row.PLZ,row.Ort].filter(Boolean).join(' '),row.Telefon,row['E-Mail'])};
 }
-function lettersUI(){C.innerHTML=`<div class="card" style="margin-bottom:16px">${heading('Mietdokumente erstellen')}<div class="note caution">Nur bearbeitbare Entwürfe. Keine automatische Zustellung, keine verbindliche Rechtsprüfung. Beträge und Fälligkeit anhand des Mietvertrags und vollständiger Zahlungshistorie bestätigen.</div><div class="fields"><div><label>Dokumenttyp</label><select id="letterType">${opts(['Zahlungserinnerung / Mahnung','Mietanpassung (§ 558 BGB)','Zahlungsvereinbarung / Ratenvorschlag'])}</select></div><div><label>Objekt</label><select id="letterObject">${objopts(data.objects[0]?.id||'')}</select></div><div><label>Wohnung</label><select id="letterUnit"></select></div><div><label>Empfänger / Mieter</label><input id="letterTenant" placeholder="Name und Anschrift"></div><div><label>Absender / Vermieter</label><input id="letterSender" placeholder="Name und Anschrift"></div><div><label>Bezugsmonat</label><input type="month" id="letterMonth" value="${year}-12"></div><div><label>Vertragliche Kaltmiete bzw. bestätigter Sollbetrag (€)</label><input type="number" id="letterRent" min="0" step="0.01"></div><div><label id="letterAmountLabel">Manuell bestätigter offener Betrag (€)</label><input type="number" id="letterAmount" min="0" step="0.01" placeholder="Nicht automatisch übernehmen"></div><div><label>Zahlungsfrist / gewünschtes Datum</label><input type="date" id="letterDeadline"></div><div><label>Begründung / Zahlungsvereinbarung / Prüfangaben</label><textarea id="letterReason" rows="2" placeholder="Bei Mieterhöhung Vergleichsmiete und Begründung; bei Ratenvereinbarung genaue Raten und Termine"></textarea></div></div><div id="letterEvidence" class="note" style="margin-top:14px"></div><label class="ai-check"><input id="letterConfirm" type="checkbox"> Ich habe den tatsächlichen Sollbetrag, Zahlungseingänge, Vertragsbedingungen und die rechtlichen Voraussetzungen geprüft. Bei Musterobjekten bleibt der Text ein Testentwurf.</label><div class="actions"> <button id="createLetter" class="primary">Entwurf erzeugen</button></div><details><summary>Rechtliche Hinweise</summary><p class="muted">Mietanpassungen nach § 558 BGB erfordern insbesondere Vergleichsmiete, Wartefrist, Kappungsgrenze und Begründung. Die App berechnet diese Grenzen nicht automatisch. Andere Arten von Mietanpassungen sind nicht abgedeckt. Bei Mahnungen Fälligkeit und Zahlungseingang prüfen; keine pauschalen Gebühren, Verzugs- oder Kündigungsbehauptungen.</p><div class="actions"><a href="https://www.gesetze-im-internet.de/bgb/__558.html" target="_blank" rel="noopener">§ 558 BGB</a><a href="https://www.gesetze-im-internet.de/bgb/__558a.html" target="_blank" rel="noopener">§ 558a BGB</a><a href="https://www.gesetze-im-internet.de/bgb/__286.html" target="_blank" rel="noopener">§ 286 BGB</a></div></details></div><div class="card"><h2>Bearbeitbarer Entwurf</h2><textarea id="letterOutput" style="min-height:320px" placeholder="Erzeuge einen Entwurf …">${esc(letterDraft)}</textarea><div class="actions" style="margin-top:12px"><button id="letterTxt">TXT herunterladen</button><button id="letterPrint">Druckvorlage (PDF über Drucken)</button><button id="letterSave">Entwurf lokal speichern</button></div><div id="letterSaved" style="margin-top:15px"></div></div>`;
-const o=$('#letterObject'),u=$('#letterUnit'),m=$('#letterMonth');function loadUnits(){u.innerHTML=opts(data.objects.find(x=>x.id===o.value)?.units||[]);updateEvidence(true)}function updateEvidence(reset=false){let es=data.entries.filter(e=>e.object===o.value&&e.unit===u.value&&e.date.startsWith(m.value)&&e.kind==='Einnahme'&&e.category==='Kaltmiete'),paid=es.filter(e=>!e.planned).reduce((a,e)=>a+e.amount,0),planned=es.filter(e=>e.planned).reduce((a,e)=>a+e.amount,0);if(reset){let last=data.entries.find(e=>e.object===o.value&&e.unit===u.value&&e.demo&&e.category==='Kaltmiete');const contract=activeContract(o.value,u.value,m.value);$('#letterRent').value=contract?.['Kaltmiete EUR']??last?.amount??'';$('#letterTenant').value=contract?contractRecipient(contract):'';$('#letterSender').value=ownerSender(o.value);$('#letterAmount').value='';$('#letterConfirm').checked=false}let rent=Number($('#letterRent').value)||0;$('#letterEvidence').textContent=`Buchungen für ${m.value||'Monat'}: ${euro(paid)} erfasste Ist-Kaltmiete${planned?' · '+euro(planned)+' nur als Planung (kein Zahlungseingang)':''}. ${planned?'Aus Planwerten wird kein Rückstand abgeleitet.':rent?'Rechnerische Differenz (ungeprüft): '+euro(Math.max(0,rent-paid))+'.':'Sollbetrag fehlt.'} Offenen Betrag immer manuell bestätigen; Nebenkosten, Minderungen, Gutschriften und weitere Zahlungen prüfen.`}o.onchange=loadUnits;u.onchange=()=>updateEvidence(true);m.onchange=()=>updateEvidence(true);$('#letterRent').oninput=()=>updateEvidence();$('#letterType').onchange=()=>{$('#letterAmountLabel').textContent=$('#letterType').value.startsWith('Mietanpassung')?'Vorgeschlagene neue Kaltmiete (€)':'Manuell bestätigter offener Betrag (€)';$('#letterAmount').value='';$('#letterConfirm').checked=false};$('#createLetter').onclick=()=>{try{const type=$('#letterType').value,tenant=$('#letterTenant').value.trim(),sender=$('#letterSender').value.trim(),deadline=$('#letterDeadline').value,reason=$('#letterReason').value.trim(),rent=Number($('#letterRent').value),amt=Number($('#letterAmount').value);if(!$('#letterConfirm').checked||!tenant||!sender||!u.value||!m.value||!deadline||!$('#letterAmount').value||amt<=0)throw Error('Bitte Mieter, Absender, Wohnung, Bezugsmonat, Datum, Betrag und Prüffreigabe angeben.');if(type.startsWith('Mietanpassung')&&(!reason||rent<=0||amt<=rent))throw Error('Für Mietanpassung bitte bisherige und höhere vorgeschlagene Miete sowie konkrete Begründung angeben.');let title=type.startsWith('Mietanpassung')?'Entwurf: Bitte um Zustimmung zur Mietanpassung':type.startsWith('Zahlungsvereinbarung')?'Entwurf: Vorschlag einer Zahlungsvereinbarung':'Entwurf: Zahlungserinnerung';let base=`ENTWURF – vor Verwendung prüfen\n\n${sender}\n\n${tenant}\n\n${title}\nObjekt: ${name(o.value)} / ${u.value}\nBezugszeitraum: ${m.value}\n\nGuten Tag,\n\n`;if(type.startsWith('Mietanpassung'))base+=`wir möchten Sie um Zustimmung zur Anpassung der monatlichen Kaltmiete von ${euro(rent)} auf ${euro(amt)} bitten. Als möglicher Änderungszeitpunkt ist der ${dateLabel(deadline)} vorgesehen.\n\nBegründung und Vergleichsgrundlage: ${reason}\n\nBitte prüfen Sie das Zustimmungsverlangen. Der Entwurf setzt eine individuelle Prüfung der gesetzlichen Voraussetzungen und Fristen voraus.`;else if(type.startsWith('Zahlungsvereinbarung')){if(!reason)throw Error('Bitte genaue Raten und Termine eingeben.');base+=`für den genannten Zeitraum wurde nach unserer Prüfung ein offener Betrag von ${euro(amt)} festgestellt. Wir schlagen folgende einvernehmliche Zahlungsvereinbarung vor: ${reason}\n\nBitte teilen Sie uns bis ${dateLabel(deadline)} mit, ob Sie dem Vorschlag zustimmen. Falls Ihre Zahlungsübersicht abweicht, nehmen Sie bitte Kontakt auf.`}else base+=`laut der von uns geprüften Zahlungsübersicht besteht für den genannten Zeitraum ein offener Betrag von ${euro(amt)}. Bitte prüfen Sie die Zahlung und überweisen Sie den offenen Betrag bis ${dateLabel(deadline)} auf das vereinbarte Mietkonto. ${reason?'\n\nHinweis: '+reason:''}\n\nSollte der Betrag bereits bezahlt sein oder die Übersicht abweichen, bitten wir um Rückmeldung.`;letterDraft=base+'\n\nMit freundlichen Grüßen\n'+sender;$('#letterOutput').value=letterDraft;notice('Entwurf erstellt – vor dem Versand nochmals prüfen.')}catch(e){notice(e.message)}};$('#letterOutput').oninput=e=>letterDraft=e.target.value;$('#letterTxt').onclick=()=>{if(letterDraft.trim())download('mietdokument-entwurf.txt',letterDraft);else notice('Kein Entwurf vorhanden.')};$('#letterPrint').onclick=()=>{if(!letterDraft.trim())return notice('Kein Entwurf vorhanden.');download('mietdokument-entwurf.html',`<!doctype html><meta charset="utf-8"><title>Mietdokument – Entwurf</title><style>body{font-family:Arial,sans-serif;max-width:680px;margin:40px auto;line-height:1.55}pre{white-space:pre-wrap;font:inherit}@media print{body{margin:20mm}button{display:none}}</style><button onclick="window.print()">Drucken / als PDF speichern</button><pre>${esc(letterDraft)}</pre>`,'text/html')};$('#letterSave').onclick=async()=>{if(!letterDraft.trim())return notice('Kein Entwurf vorhanden.');const docId=id(),date=new Date().toISOString().slice(0,10),type=$('#letterType').value.startsWith('Mietanpassung')?'Mietanpassung':$('#letterType').value.startsWith('Zahlungsvereinbarung')?'Zahlungsvereinbarung':'Mahnung';try{await putBlob(docId,new Blob([letterDraft],{type:'text/plain'}));data.docs.push({id:docId,name:type+' – '+name(o.value)+' '+u.value+' – '+date+'.txt',type,object:o.value,date,fields:[{name:'Wohnung',value:u.value},{name:'Dokumentstatus',value:'Entwurf'}],generated:true,generatedText:letterDraft,extractedText:letterDraft});data.letters||=[];data.letters.push({id:docId,date,type,text:letterDraft});save();savedLetters();notice('Entwurf unter Dokumente gespeichert.')}catch(e){notice('Speichern fehlgeschlagen: '+e.message)}};function savedLetters(){$('#letterSaved').innerHTML=`<details><summary>${(data.letters||[]).length} gespeicherte Entwürfe</summary>${(data.letters||[]).map(d=>`<div class="item"><span>${esc(d.date)} · ${esc(d.type)}</span><button data-letter-open="${d.id}">Öffnen</button></div>`).join('')}</details>`;$('#letterSaved').querySelectorAll('[data-letter-open]').forEach(e=>e.onclick=()=>{letterDraft=data.letters.find(d=>d.id===e.dataset.letterOpen).text;$('#letterOutput').value=letterDraft})}loadUnits();savedLetters()}
+function letterRecipient(contract){
+ const flat=rentFlat(contract),house=masterRows('Häuser').find(r=>r['Haus-ID']===flat['Haus-ID'])||{},own=contractTenants(contract).map(t=>t.Korrespondenzadresse).find(filled);
+ return lines(rentNames(contract),own?own.split(/\s*[,;]\s*/):[house['Straße und Hausnummer']||name(flat['Haus-ID']),[house.PLZ,house.Ort].filter(Boolean).join(' ')]);
+}
+// Rahmen für jedes Schreiben an einen Mieter.
+function makeLetter(contract,type,subject,text,{tables=[],closing='',sign=''}={}){
+ const flat=rentFlat(contract),sender=letterSender(flat['Haus-ID']);
+ return {type,object:flat['Haus-ID'],unit:flat.Bezeichnung,sender:sender.text,recipient:letterRecipient(contract),date:today(),subject,text:`Guten Tag ${rentNames(contract).join(' und ')},\n\n${text}`,tables,closing:lines(closing)+(closing?'\n\n':'')+'Mit freundlichen Grüßen\n\n\n'+sender.name+(sign?`\n\n\n${sign}: ______________________________\nDatum, Unterschrift`:'')};
+}
+const homeText=contract=>{const flat=rentFlat(contract);return `${name(flat['Haus-ID'])}, ${flat.Bezeichnung}`};
+
+function reminderLetter(contract,months,deadline){
+ const open=months.reduce((sum,m)=>sum+m.openCents,0),known=months.every(m=>m.month);
+ return makeLetter(contract,'Zahlungserinnerung',`Zahlungserinnerung für die Wohnung ${homeText(contract)}`,
+  `für Ihre Wohnung ist nach meinen Unterlagen noch Miete offen, insgesamt ${euro(open/100)}.`,
+  {tables:known?[{head:['Monat','Miete','Bezahlt','Offen'],rows:months.map(m=>[monthName(m.month),euro(m.expectedCents/100),euro(m.confirmedCents/100),euro(m.openCents/100)]),sum:['Summe','','',euro(open/100)]}]:[],
+   closing:`Bitte überweisen Sie den offenen Betrag bis zum ${showDate(deadline)} auf das bekannte Mietkonto.\n\nHaben Sie inzwischen bezahlt, betrachten Sie dieses Schreiben bitte als erledigt. Stimmt etwas nicht, melden Sie sich gern bei mir.`});
+}
+// Gleich hohe Raten, übrige Cent kommen in die ersten. Der 31. wird in kurzen Monaten zum letzten Tag.
+function ratePlan(cents,count,first){
+ const [y,m,d]=first.split('-').map(Number),base=Math.floor(cents/count);
+ return Array.from({length:count},(_,i)=>{const last=new Date(y,m+i,0).getDate();return {date:new Date(y,m-1+i,Math.min(d,last),12).toLocaleDateString('sv'),cents:base+(i<cents-base*count?1:0)}});
+}
+function ratesLetter(contract,cents,count,first){
+ const plan=ratePlan(cents,count,first);
+ return makeLetter(contract,'Ratenzahlung',`Vorschlag zur Ratenzahlung für die Wohnung ${homeText(contract)}`,
+  `für Ihre Wohnung sind noch ${euro(cents/100)} offen. Ich schlage vor, dass Sie den Betrag in ${count} Raten bezahlen:`,
+  {tables:[{head:['Rate','Fällig am','Betrag'],rows:plan.map((r,i)=>[String(i+1),showDate(r.date),euro(r.cents/100)]),sum:['Summe','',euro(cents/100)]}],
+   closing:'Die laufende Miete zahlen Sie bitte weiter wie vereinbart.\n\nSind Sie einverstanden, schicken Sie mir dieses Schreiben bitte unterschrieben zurück.',sign:'Einverstanden'});
+}
+
+// Mieterhöhung bis zur ortsüblichen Vergleichsmiete, §§ 558 bis 558b BGB. Alles gerechnet ab dem Datum des Briefs.
+const RAISE_REASONS=[{value:'mirror',label:'Mietspiegel',hint:'Name, Jahr und Spanne je m², zum Beispiel „Mietspiegel 2026, 8,10 bis 9,40 € je m²“'},{value:'homes',label:'Drei vergleichbare Wohnungen',hint:'Je Wohnung Anschrift, Lage im Haus, Größe und Kaltmiete'},{value:'report',label:'Gutachten oder Mietdatenbank',hint:'Woher die Auskunft stammt und was sie für diese Wohnung nennt. Bitte beilegen'}];
+const shiftDate=(date,months)=>{const [y,m,d]=date.split('-').map(Number),last=new Date(y,m+months,0).getDate();return new Date(y,m-1+months,Math.min(d,last),12).toLocaleDateString('sv')};
+function raiseLimits(contract,percent,on=today()){
+ const terms=rentTerms(contract),colds=terms.filter((t,i)=>!i||t.cold!==terms[i-1].cold),last=colds.at(-1).from;
+ // Zustimmung frühestens ein Jahr nach der letzten Änderung verlangen, neue Miete frühestens nach 15 Monaten und ab dem dritten Monat nach Zugang.
+ const askFrom=shiftDate(last,12),wait=shiftDate(last,15),third=shiftDate(on.slice(0,7)+'-01',3),month=wait.slice(8)==='01'?wait:shiftDate(wait.slice(0,7)+'-01',1);
+ const from=month>third?month:third,before=shiftDate(from,-36),base=(terms.filter(t=>t.from<=before).at(-1)||terms[0]).cold;
+ return {last,askFrom,from,base,now:colds.at(-1).cold,max:Math.floor(toCents(base)*(100+percent)/100)/100};
+}
+function raiseLetter(contract,{rent,usual,reason,detail,from}){
+ const now=Number(contract['Kaltmiete EUR']),costs=amountOf(contract['Nebenkosten EUR'])||0,title=RAISE_REASONS.find(r=>r.value===reason).label;
+ const until=new Date(from+'T12:00:00');until.setDate(0);
+ return makeLetter(contract,'Mieterhöhung',`Bitte um Zustimmung zur Mieterhöhung für die Wohnung ${homeText(contract)}`,
+  `die Kaltmiete für Ihre Wohnung beträgt zurzeit ${euro(now)} im Monat. Sie liegt unter der ortsüblichen Vergleichsmiete von ${euro(usual)}. Ich bitte Sie deshalb nach § 558 BGB, einer Erhöhung zuzustimmen:`,
+  {tables:[{head:['Im Monat','Bisher',`Ab ${showDate(from)}`],rows:[['Kaltmiete',euro(now),euro(rent)],...(costs?[['Nebenkosten',euro(costs),euro(costs)]]:[])],sum:['Gesamt',euro(now+costs),euro(rent+costs)]}],
+   closing:`Begründung (${title}):\n${detail}\n\nBitte schicken Sie mir Ihre Zustimmung bis zum ${until.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'})}. Stimmen Sie zu, zahlen Sie die neue Miete ab dem ${showDate(from)}.`,sign:'Ich stimme zu'});
+}
+
+const letterContracts=()=>masterRows('Mietverträge').filter(c=>rentNames(c).length&&masterRows('Wohnungen').some(u=>u['Wohnungs-ID']===c['Wohnungs-ID'])).sort((a,b)=>contractEnded(a)-contractEnded(b)||rentWho(a).localeCompare(rentWho(b),'de'));
+const tenantSelect=(contracts,chosen)=>`<div class="wide"><label for="letterTenant">Mieter</label><select id="letterTenant" name="tenant">${opts(contracts.map(c=>({value:c['Vertrag-ID'],label:rentWho(c)})),chosen||'')}</select></div>`;
+const letterError=text=>{notice(text);return false};
+// Dialog mit den wenigen Angaben, die die App nicht kennen kann. fields(contract) zeigt, was für diesen Mieter gilt.
+function letterDialog(title,contracts,chosen,fields,create){
+ const list=contracts||letterContracts();if(!list.length)return notice('Dafür braucht die App einen Mieter mit Mietvertrag.');
+ modal(title,`<div class="fields">${tenantSelect(list,chosen)}</div><div class="fields" id="letterFields"></div>`,f=>{const letter=create(rentContract(f.get('tenant')),f);if(!letter)return false;setTimeout(()=>openLetter(letter));return true});
+ const select=$('#letterTenant'),draw=()=>{$('#letterFields').innerHTML=fields(rentContract(select.value))};select.onchange=draw;
+ if(list.some(c=>c['Vertrag-ID']===chosen))select.value=chosen;else select.value=list[0]['Vertrag-ID'];draw();
+ $('#modalform button[type=submit]').textContent='Schreiben erstellen';
+}
+const lateFor=(contract,late=lateRents(rentSafe()))=>late.filter(m=>m.tenancyId===contract['Vertrag-ID']).sort((a,b)=>a.month.localeCompare(b.month));
+const moneyInput=(key,label,value='',hint='')=>`<div><label>${label}${hint?`<small>${esc(hint)}</small>`:''}</label><input name="${key}" type="number" min="0.01" step="0.01" value="${esc(value)}" required></div>`;
+const dateInput=(key,label,value)=>`<div><label>${label}</label><input name="${key}" type="date" value="${esc(value)}" required></div>`;
+const LETTER_DIALOGS={
+ reminder(chosen){
+  const late=lateRents(rentSafe()),has=c=>late.some(m=>m.tenancyId===c['Vertrag-ID']);
+  letterDialog('Zahlungserinnerung',letterContracts().sort((a,b)=>has(b)-has(a)),chosen,c=>{const months=lateFor(c,late);return (months.length?`<div class="wide">${calcRows([...months.map(m=>[monthName(m.month),'',euro(m.openCents/100)]),['Offen','',euro(months.reduce((n,m)=>n+m.openCents,0)/100)]])}</div>`:`<p class="muted wide">Bei diesem Mieter erkennt die App keine fehlende Miete. Trag den offenen Betrag selbst ein.</p>${moneyInput('open','Offener Betrag in €')}`)+dateInput('deadline','Bezahlen bis',dayPlus(10))},
+   (c,f)=>{const months=lateFor(c,late);return f.get('deadline')<=today()?letterError('Das Datum liegt nicht in der Zukunft.'):reminderLetter(c,months.length?months:[{openCents:toCents(f.get('open'))}],f.get('deadline'))});
+ },
+ rates(chosen){
+  const late=lateRents(rentSafe());
+  letterDialog('Ratenzahlung',letterContracts().sort((a,b)=>lateFor(b,late).length-lateFor(a,late).length),chosen,c=>{const open=lateFor(c,late).reduce((n,m)=>n+m.openCents,0);return moneyInput('open','Offener Betrag in €',open?open/100:'')+`<div><label>Anzahl der Raten</label><select name="count">${opts([2,3,4,5,6,8,10,12],3)}</select></div>`+dateInput('first','Erste Rate am',nextMonth(today().slice(0,7))+'-01')},
+   (c,f)=>f.get('first')<today()?letterError('Die erste Rate liegt in der Vergangenheit.'):ratesLetter(c,toCents(f.get('open')),Number(f.get('count')),f.get('first')));
+ },
+ raise(chosen){
+  const running=letterContracts().filter(c=>!contractEnded(c)&&amountOf(c['Kaltmiete EUR']));
+  if(!running.length)return notice('Dafür braucht die App einen laufenden Mietvertrag mit Kaltmiete.');
+  letterDialog('Mieterhöhung',running,chosen,c=>{
+   const w=raiseLimits(c,15),wide=raiseLimits(c,20);
+   if(w.askFrom>today())return `<p class="wide note caution">Das geht erst ab dem ${showDate(w.askFrom)}. Nach dem Einzug oder der letzten Erhöhung am ${showDate(w.last)} muss mindestens ein Jahr vergehen.</p>`;
+   return `<div class="wide">${calcRows([['Kaltmiete jetzt','',euro(w.now)],['Höchstens in angespannten Wohnungsmärkten','15 % mehr als vor drei Jahren',euro(w.max)],['Höchstens sonst','20 % mehr als vor drei Jahren',euro(wide.max)],['Gilt frühestens ab','',showDate(w.from)]])}</div>
+   <div><label>Ist der Wohnungsmarkt angespannt?<small>Steht in einer Verordnung deines Bundeslands, die Gemeinde weiß es</small></label><select name="percent">${opts([{value:15,label:'Ja oder weiß ich nicht: 15 %'},{value:20,label:'Nein: 20 %'}])}</select></div>
+   ${moneyInput('usual','Ortsübliche Kaltmiete in €','','Für diese Wohnung im Monat, zum Beispiel aus dem Mietspiegel')}${moneyInput('rent','Neue Kaltmiete in €')}
+   <div><label>Womit begründest du sie?</label><select name="reason">${opts(RAISE_REASONS)}</select></div>
+   <div class="wide"><label>Angaben zur Begründung<small>${RAISE_REASONS.map(r=>`${r.label}: ${r.hint}`).map(esc).join('<br>')}</small></label><textarea name="detail" rows="3" required></textarea></div>
+   <p class="muted wide">Gilt nicht bei Staffel- oder Indexmiete. Gibt es für die Gemeinde einen qualifizierten Mietspiegel, müssen seine Werte im Brief stehen, auch wenn du anders begründest. <a href="https://www.gesetze-im-internet.de/bgb/__558.html" target="_blank" rel="noopener">§ 558 BGB</a></p>`},
+   (c,f)=>{
+    if(raiseLimits(c,15).askFrom>today())return letterError('Für diese Wohnung ist es noch zu früh.');
+    const limit=raiseLimits(c,Number(f.get('percent'))),rent=Number(f.get('rent')),usual=Number(f.get('usual')),detail=String(f.get('detail')||'').trim();
+    if(rent<=limit.now)return letterError('Die neue Miete muss über der jetzigen liegen.');
+    if(rent>limit.max)return letterError(`Mehr als ${euro(limit.max)} sind nicht erlaubt.`);
+    if(rent>usual)return letterError('Die neue Miete darf nicht über der ortsüblichen Miete liegen.');
+    if(!detail)return letterError('Bitte die Begründung angeben. Ohne sie ist die Erhöhung unwirksam.');
+    return raiseLetter(c,{rent,usual,reason:f.get('reason'),detail,from:limit.from});
+   });
+ },
+ free(chosen){letterDialog('Eigenes Schreiben',null,chosen,()=>'<div class="wide"><label>Betreff</label><input name="subject" required></div>',(c,f)=>makeLetter(c,'Schreiben',String(f.get('subject')).trim(),''))}
+};
+
+const isLetter=d=>d.generated&&!d.legalMeta;
+function openLetter(letter){go('Schreiben');if(page!=='Schreiben'||letterDraft)return;letterDraft=letter;render()}
+// Entwürfe aus früheren Versionen bestehen nur aus Text.
+const letterOf=doc=>({...(doc.letter?structuredClone(doc.letter):{type:doc.type,object:doc.object,sender:'',recipient:'',date:doc.date,subject:'',text:doc.generatedText||'',tables:[],closing:'',plain:true}),docId:doc.id});
+const tableText=t=>[t.head,...t.rows,...(t.sum?[t.sum]:[])].map(r=>r.filter(Boolean).join(' · ')).join('\n');
+const letterText=l=>[l.sender,l.recipient,showDate(l.date),l.subject,l.text,...l.tables.map(tableText),l.closing].filter(Boolean).join('\n\n');
+const letterTable=t=>`<table>${t.title?`<caption>${esc(t.title)}</caption>`:''}<thead><tr>${t.head.map((c,i)=>`<th class="${i?'num':''}">${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${i?'num':''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>${t.sum?`<tfoot><tr>${t.sum.map((c,i)=>`<th class="${i?'num':''}">${esc(c)}</th>`).join('')}</tr></tfoot>`:''}</table>`;
+const LETTER_PRINT='@page{size:A4;margin:20mm 20mm 18mm 25mm}body{font:11pt/1.45 Arial,sans-serif;color:#000;margin:0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0 0 5mm}.sender{font-size:9.5pt;text-align:right}.recipient{min-height:32mm}.date{text-align:right}h1{font-size:12pt;margin:8mm 0 6mm}table{width:100%;border-collapse:collapse;margin:0 0 6mm;font-size:9.5pt}caption{text-align:left;font-weight:bold;padding:0 0 2mm}th,td{text-align:left;vertical-align:top;padding:1.5mm 2mm 1.5mm 0;border-bottom:.2mm solid #999}tr{break-inside:avoid}.num{text-align:right}.closing{break-inside:avoid}';
+const letterPage=l=>`<!doctype html><html lang="de"><meta charset="utf-8"><title>${esc(letterName(l))}</title><style>${LETTER_PRINT}</style><body>${l.plain?`<pre>${esc(l.text)}</pre>`:`<pre class="sender">${esc(l.sender)}</pre><pre class="recipient">${esc(l.recipient)}</pre><pre class="date">${showDate(l.date)}</pre><h1>${esc(l.subject)}</h1><pre>${esc(l.text)}</pre>${l.tables.map(letterTable).join('')}<pre class="closing">${esc(l.closing)}</pre>`}</body></html>`;
+const letterName=l=>[l.type,l.recipient.split('\n')[0]||(l.object?name(l.object):''),l.date].filter(Boolean).join(', ');
+// Der Druckdialog von Windows kann auch „Als PDF speichern“.
+function printLetter(letter){
+ const frame=document.createElement('iframe'),title=document.title;frame.className='print-frame';frame.setAttribute('aria-hidden','true');frame.srcdoc=letterPage(letter);
+ frame.onload=()=>{document.title=letterName(letter);frame.contentWindow.onafterprint=()=>{document.title=title;setTimeout(()=>frame.remove())};frame.contentWindow.focus();frame.contentWindow.print()};
+ document.querySelectorAll('.print-frame').forEach(old=>old.remove());document.body.append(frame);
+}
+function readLetter(){
+ for(const key of ['sender','recipient','date','subject','text','closing']){const field=$('#letter-'+key);if(field)letterDraft[key]=field.value}
+ return letterDraft;
+}
+async function storeLetter(){
+ const letter=readLetter(),{docId,dirty,...content}=letter,key=docId||id(),old=data.docs.find(d=>d.id===key),text=letter.plain?letter.text:letterText(letter);
+ const doc={...old,id:key,name:old&&letter.plain?old.name:letterName(letter),type:letter.type,object:letter.object||'',unit:letter.unit||'',date:letter.date,fields:old?.fields||[],generated:true,generatedText:text,extractedText:text,...(letter.plain?{}:{letter:structuredClone(content)})};
+ if(old)Object.assign(old,doc);else data.docs.push(doc);letter.docId=key;letter.dirty=false;await save('Schreiben gespeichert');return !vaultError;
+}
+function letterEditor(){
+ const l=letterDraft,area=(key,label,rows)=>`<div><label for="letter-${key}">${label}</label><textarea id="letter-${key}" rows="${rows}">${esc(l[key])}</textarea></div>`,rowsOf=text=>Math.min(18,Math.max(3,String(text).split('\n').reduce((n,line)=>n+1+Math.floor(line.length/95),1)));
+ pageActions(btn('letterClose','Zurück')+btn('letterSave','Speichern')+btn('letterPrint','Drucken oder als PDF speichern',true));
+ const empty=!l.plain&&(!l.sender||!l.recipient);
+ C.innerHTML=`<div class="setup"><p class="lead">Lies das Schreiben durch und ändere, was nicht passt. Die App verschickt nichts.</p>${empty?`<div class="note caution">${l.sender?'Die Anschrift des Mieters fehlt.':'Dein Name und deine Anschrift fehlen. '+btn('profileOpen','Vermieter eintragen')}</div>`:''}<div class="card letter">${l.plain?area('text','Text',18):`<div class="fields">${area('recipient','An',4)}${area('sender','Von',4)}<div><label for="letter-date">Datum</label><input type="date" id="letter-date" value="${esc(l.date)}"></div></div><div><label for="letter-subject">Betreff</label><input id="letter-subject" value="${esc(l.subject)}"></div>${area('text','Text',rowsOf(l.text))}${l.tables.map(t=>`<div class="tablewrap letter-table">${letterTable(t)}</div>`).join('')}${area('closing',l.tables.length?'Text danach':'Schluss',rowsOf(l.closing))}`}</div></div>`;
+ $('.letter').oninput=()=>{readLetter();letterDraft.dirty=true};
+}
+function lettersUI(){
+ if(letterDraft)return letterEditor();
+ const rows=data.docs.filter(isLetter);
+ C.innerHTML=`<div class="setup">${letterContracts().length?`<div class="tiles letter-tiles">${LETTER_CHOICES.map(([key,title,text])=>`<button type="button" class="tile" data-act="letterNew:${key}"><strong>${title}</strong><span>${text}</span></button>`).join('')}</div>`:`<div class="card"><h2>Noch kein Mietvertrag</h2><p>Lege zuerst einen Mieter mit Wohnung an. Dann füllt die App deine Schreiben selbst aus.</p>${btn('tenantNew','+ Mieter',true)}</div>`}<div class="card"><h2>Deine Schreiben</h2>${listMarkup('letters','Schreiben suchen')}</div></div>`;
+ mountList('letters',{rows,noun:'Schreiben',empty:'Noch keine Schreiben.',period:d=>d.date,filters:[valueFilter('type','Art',rows,d=>d.type),objectFilter(d=>d.object),unitFilter(d=>d.unit)],search:d=>d.generatedText,columns:[dateColumn('date','Datum',d=>d.date),{key:'type',label:'Art',value:d=>d.type},{key:'name',label:'Mieter',value:d=>d.letter?.recipient.split('\n')[0]||d.name},{key:'object',label:'Objekt',value:d=>d.object?name(d.object):''},{key:'unit',label:'Wohnung',value:d=>d.unit||''}],actions:d=>btn('view:'+d.id,'Öffnen')+btn('deldoc:'+d.id,'Löschen'),sort:'date',dir:-1});
+}
+function letterAction(key,value){
+ const actions={
+  letterNew:()=>{const [kind,...rest]=value.split(':');LETTER_DIALOGS[kind]?.(rest.join(':'))},
+  letterClose:()=>go('Schreiben'),
+  letterSave:async()=>{if(await storeLetter())notice('Gespeichert. Du findest es hier und unter Dokumente.')},
+  letterPrint:async()=>{if(await storeLetter())printLetter(letterDraft)}
+ };
+ if(!actions[key])return false;
+ actions[key]();return true;
+}
