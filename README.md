@@ -19,7 +19,7 @@ Optional überwacht ImmoSteuer öffentlich zugängliche amtliche Rechtsquellen w
 | Stand | Inhalt |
 |---|---|
 | `main` · 0.2.10 | Lokaler Teststand: Immobilien, Buchungen, importierte Dokumente, OCR/Vorlagen, Fahrzeuge, Szenarien, automatische Steuerprüfung, optionaler Quellenmonitor. |
-| `release/0.3.0` · Entwicklung | Globaler KI-Assistent, lokale semantische Suche und freigegebene Werkzeugaufrufe, Sprachkorrekturen, gemeinsamer Steuerkern und tarifliche Einkommensteuermodelle. |
+| `release/0.3.0` · Entwicklung | Globaler KI-Assistent, lokale semantische Suche und freigegebene Werkzeugaufrufe, Sprachkorrekturen, gemeinsamer Steuerkern, tarifliche Einkommensteuermodelle und persönliche Abzugvergleiche. |
 | `release/0.4.0` · Entwicklung | Miet-/Vermieterstammdaten, Excel-Erstimport, verschlüsselter Datentresor und Sicherung, Bankbewegungen aus CSV/camt.053 mit manueller Zuordnung. |
 | Next Steps | Vollständige Arbeitnehmer-Steuererklärung auf dem gemeinsamen Rechenkern, weitere Integrationen und fachliche Abnahmen. |
 

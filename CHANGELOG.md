@@ -2,6 +2,10 @@
 
 Alle relevanten Änderungen werden hier verständlich beschrieben. Die technische Historie und Branch-/Merge-Referenzen werden über `python scripts/git_history.py` aus Git generiert; GitHub Actions protokolliert die auslösenden Push-/PR-Ereignisse separat.
 
+## Dokumentationsaktualisierung – 2026-12-27
+
+- README neu ausgerichtet: laufende Steueroptimierung, Dokumente, Rechtsquellen, lokale KI und Entwicklungsstand; Musterbestand separat als Testhilfe beschrieben. Keine Änderung des stabilen Programmstands.
+
 ## [0.2.10] - 2026-12-27 (Automatische Steuerprüfung und Rechtsquellenmonitor)
 
 - Automatische lokale Regelprüfung beim Start und nach Speichervorgängen, zusätzlich alle 30 Minuten bei geöffneter App. Neue/geänderte/entfallene Prüfpunkte je Steuerjahr, sichtbare Cockpit-Hinweise und manuelle Kenntnisnahme; keine automatische Buchung oder endgültige Steuerentscheidung.
