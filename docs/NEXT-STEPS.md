@@ -2,9 +2,9 @@
 
 Alle bereits vereinbarten Funktionen gehören zum Umsetzungsumfang. Diese Liste kennzeichnet den Fortschritt; offene vereinbarte Funktionen werden nicht als neue Ideen verschoben.
 
-## 0.2.9 – lokaler Teststand (main)
+## 0.2.10 – lokaler Teststand (main)
 - Implementiert: Musterkosten, zwei Fahrzeuge, Fahrzeugbuchungen, Cockpit-Kennzahlen, Initial-Reset, Steuerempfehlungen, leere Excel-Vorlage.
-- Logiktests bestanden; Browser-Ende-zu-Ende-Test der neuen Funktionen und Reset noch offen.
+- Automatische Steueranalyse beim Start/nach Datenänderungen/alle 30 Minuten im geöffneten Browser; optionaler öffentlicher Rechtsquellenmonitor mit Eingangskorb und fachlicher Einordnung. Logik-, Parser- und Browser-Smoke-Test bestanden. Live-Abruf und fachliche Regelübernahme offen.
 
 ## 0.3 – KI und Bedienung (Entwicklung)
 - Globale kompakte Assistenz und Einstellungen implementiert, UI-Logiktests bestanden.

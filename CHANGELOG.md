@@ -13,6 +13,14 @@ Alle relevanten Änderungen werden hier verständlich beschrieben. Die technisch
 - Kompakter KI-Assistent mit gemeinsamer Eingabe fuer Text und Sprache, direkter Antwort und optionalen Kontextdetails.
 - Optionaler globaler Schnellzugriff, schliessbarer Dialog; Spracheingabe und automatisches Vorlesen zentral in Einstellungen konfigurierbar. Modelle und Wissensbasis nicht mehr auf der Frageseite.
 - Freigegebene Navigationsbefehle werden ueber dieselbe Senden-Schaltflaeche ausgefuehrt.
+## [0.2.10] - 2026-12-27 (Automatische Steuerprüfung und Rechtsquellenmonitor)
+
+- Automatische lokale Regelprüfung beim Start und nach Speichervorgängen, zusätzlich alle 30 Minuten bei geöffneter App. Neue/geänderte/entfallene Prüfpunkte je Steuerjahr, sichtbare Cockpit-Hinweise und manuelle Kenntnisnahme; keine automatische Buchung oder endgültige Steuerentscheidung.
+- Neuer Prüfhinweis bei archivierten Rechnungen ohne Buchungsverknüpfung und Steuerbescheiden; Veranlagungsjahr separat vom Ausstellungsdatum, unbekannte Jahreszuordnung bleibt offen.
+- Optionaler automatischer Abruf ausschließlich öffentlicher, fester offizieller Quellen (BMF, BFH, Bundesgesetzblatt und ausgewählte Gesetzestexte); Standard deaktiviert, einstellbar 1–30 Tage, manuelle Prüfung und Statusanzeige. Lokaler Server muss laufen. Keine privaten Daten im Abruf.
+- Öffentliche Quellenhinweise werden versioniert und manuell nach Rechtsstatus/Gültigkeit eingeordnet; keine stillschweigende Änderung der Steuerformeln. Live-Abruf gegen amtliche Server noch nicht verifiziert.
+- Automatik-, Parser- und Fehlerpfadtests sowie isolierter Browser-Smoke-Test bestanden. Keine Echtdaten verwendet.
+
 ## [0.2.9] - 2026-12-27 (Musterbestand, Fahrzeuge und Steuerempfehlungen)
 
 - Fiktive Objekt- und Fahrzeugkosten 2026/2027, zwei Fahrzeuge im Dezember 2025 angeschafft; 2027 ausdrücklich Planung. Keine echten Rechnungen übernommen.

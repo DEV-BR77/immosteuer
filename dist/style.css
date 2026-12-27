@@ -30,3 +30,6 @@ body{background:var(--canvas);color:var(--text)}aside{background:var(--side);col
 .assistant-dialog .assistant-workspace{max-width:none}
 .assistant-dialog .assistant-composer,.assistant-dialog .assistant-result{padding:14px}
 @media(max-width:650px){.assistant-quick{right:12px;bottom:12px}.assistant-dialog{padding:12px;max-height:90vh}.assistant-status .small-button{margin-left:0}}
+.auto-analysis-status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 14px}.auto-analysis-status .muted{font-size:.82rem}#autoAnalysisBadge{margin-left:auto}#autoAnalysisBadge[hidden]{display:none}
+
+.dashboard-section{align-items:start}.auto-analysis-status details{width:100%;font-size:.82rem}

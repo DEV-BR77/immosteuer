@@ -22,6 +22,7 @@ jobs:
           node --check dist/app.js
           node tests/model-test.cjs
           node tests/ui-test.cjs
+          node tests/auto-analysis-test.cjs
       - name: Python backend tests
         run: python -m unittest discover -s tests -p 'test_*.py'
       - name: Git history and event summary

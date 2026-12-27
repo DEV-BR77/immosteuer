@@ -16,6 +16,7 @@ from urllib.parse import urlsplit
 
 from initial_import import parse_workbook
 from vault_backup import write_backup
+from legal_monitor import LegalMonitor
 from voice import voice_status, transcribe, speak
 from model_manager import catalogue, start_download, job_status, write_config
 
@@ -206,6 +207,8 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_json(200,{'backend':True,'ollama':True,'ready':ready,'model':self.server.model,'ocrLocal':local_ocr_ready()})
             except (OSError,ValueError,urllib.error.URLError):
                 self.send_json(200,{'backend':True,'ollama':False,'ready':False,'model':self.server.model,'ocrLocal':local_ocr_ready()})
+        elif path=='/api/legal-monitor':
+            self.send_json(200,self.server.legal_monitor.status())
         elif path=='/api/knowledge':
             items=local_knowledge(self.server.db_path)
             self.send_json(200,{'items':[{k:item[k] for k in ('id','title','source','as_of')} for item in items],'seed':[{'title':i['title'],'source':i['source'],'as_of':i['as_of'],'kind':i['kind']} for i in self.server.seed]})
@@ -250,6 +253,13 @@ class Handler(SimpleHTTPRequestHandler):
             elif path=='/api/initial-import/preview':
                 result=parse_workbook(body.get('file'))
                 self.send_json(200,{'sheets':result,'counts':{k:len(v) for k,v in result.items()}})
+            elif path=='/api/legal-monitor/config':
+                self.send_json(200,self.server.legal_monitor.configure(body))
+            elif path=='/api/legal-monitor/check':
+                if body:raise ValueError('Keine Nutzdaten für den Quellenabruf zulässig.')
+                self.send_json(202,self.server.legal_monitor.request_check())
+            elif path=='/api/legal-monitor/review':
+                self.send_json(200,self.server.legal_monitor.review(body))
             elif path=='/api/knowledge':
                 item=add_knowledge(self.server.db_path,*(safe_text(body.get(k),m,k) for k,m in [('title',200),('source',500),('as_of',10),('content',100_000)]))
                 self.send_json(201,{'id':item})
@@ -290,9 +300,10 @@ def main():
     db_path=args.data_dir/'knowledge.sqlite3';init_db(db_path)
     seed=json.loads((ROOT/'server'/'knowledge_seed.json').read_text(encoding='utf-8-sig'))
     with ThreadingHTTPServer(('127.0.0.1',args.port),Handler) as server:
-        server.db_path=db_path;server.seed=seed;server.model=args.model
+        server.db_path=db_path;server.seed=seed;server.model=args.model;server.legal_monitor=LegalMonitor(db_path.parent/'legal-monitor.json');server.legal_monitor.start()
         print(f'ImmoSteuer: http://127.0.0.1:{server.server_port} | Modell: {args.model}',flush=True)
         try:server.serve_forever()
         except KeyboardInterrupt:pass
+        finally:server.legal_monitor.stop()
 
 if __name__=='__main__':main()
