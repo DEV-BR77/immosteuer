@@ -2,6 +2,10 @@
 
 Alle relevanten Änderungen werden hier verständlich beschrieben. Die technische Historie und Branch-/Merge-Referenzen werden über `python scripts/git_history.py` aus Git generiert; GitHub Actions protokolliert die auslösenden Push-/PR-Ereignisse separat.
 
+## [0.2.8] - 2026-12-27 (Lieferanten-CSV)
+
+- Lieferant bleibt optional bei manuellen und belegbasierten Buchungen; CSV-Import erhaelt Lieferantenfelder aus Exporten und anderen Dateien.
+
 ## [0.2.7] - 2026-12-27 (Rechnungserkennung und Lieferantenauswertung)
 
 - Automatische Layout-Erkennung fuer HORNBACH und GLOBUS hitseller, inkl. Lieferant, Rechnungsdatum, Dokumentreferenzen, Brutto, Netto, Umsatzsteuer und ggf. Vorauszahlung/Restbetrag. Restbetrag ist nicht Rechnungsbetrag; vorhandene Feldwerte werden nicht ueberschrieben.
