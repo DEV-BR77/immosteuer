@@ -4,6 +4,9 @@
 const assert=require('node:assert');
 const {chromium}=require(process.env.PLAYWRIGHT||'playwright-core');
 const [,,phase,url,version]=process.argv,password=process.env.CHECK_PASSWORD;
+// Jeder Schritt steht mit Uhrzeit im Protokoll, und ein hängender Schritt beendet die Prüfung mit Fehler.
+let step='Browser starten';const at=name=>{step=name;console.log(new Date().toISOString().slice(11,19),name)};
+setTimeout(()=>{console.error('Hängt bei: '+step);process.exit(1)},(phase==='update'?18:6)*60000).unref();
 const file='Beleg aus der alten Version äöü';
 (async()=>{
  const browser=await chromium.launch(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{channel:'msedge'}),errors=[],p=await browser.newPage();
@@ -17,10 +20,10 @@ const file='Beleg aus der alten Version äöü';
    await p.evaluate(async text=>{const audience=data.audience;data=makeDemo();data.audience=audience;data.demoVersion=0;await putBlob('alt',new File([text],'alt.txt',{type:'text/plain'}));data.docs.push({id:'alt',name:'alt.txt',type:'Rechnung',object:'a',date:'2026-05-04',fields:[{name:'Lieferant',value:'Alt GmbH'}],textByPage:{1:text}});await save();await vaultQueue;if(vaultError)throw vaultError},file);
   },
   async update(){
-   await login();await p.evaluate(()=>checkForUpdate());await p.click('#updateNow');await p.click('#updateStart');
+   at('Anmelden');await login();at('Nach Update suchen');await p.evaluate(()=>checkForUpdate());await p.click('#updateNow');at('Update starten');await p.click('#updateStart');at('Auf neue Version warten');
    // Das Fenster lädt neu, sobald die neue Version läuft. Ein geänderter Installer kann einige Minuten brauchen.
    const end=Date.now()+15*60000;let now='';
-   while(Date.now()<end){now=await fetch(url+'/api/config').then(r=>r.json()).then(c=>c.version).catch(()=>'');if(now===version)break;await new Promise(r=>setTimeout(r,2000))}
+   while(Date.now()<end){now=await fetch(url+'/api/config',{signal:AbortSignal.timeout(5000)}).then(r=>r.json()).then(c=>c.version).catch(()=>'');if(now===version)break;await new Promise(r=>setTimeout(r,2000))}
    assert.strictEqual(now,version);errors.length=0;
   },
   async verify(){
@@ -36,5 +39,5 @@ const file='Beleg aus der alten Version äöü';
  };
  try{await actions[phase]();assert.deepStrictEqual(errors,[]);console.log('OK  '+phase)}
  catch(e){console.error('Anzeige:',(await p.innerText('body').catch(()=>'')).slice(0,1500),errors);throw e}
- finally{await browser.close()}
-})().catch(e=>{console.error(e);process.exit(1)});
+ finally{at('Browser schließen');await Promise.race([browser.close(),new Promise(r=>setTimeout(r,15000))])}
+})().then(()=>process.exit(0)).catch(e=>{console.error(e);process.exit(1)});

@@ -44,7 +44,12 @@ try {
     node tests\upgrade-check.cjs create $url
     if($LASTEXITCODE -ne 0){throw 'Entering the data failed'}
     node tests\upgrade-check.cjs update $url $Version
-    if($LASTEXITCODE -ne 0){Get-Content "$app\data\window.log";throw 'The update failed'}
+    if($LASTEXITCODE -ne 0){
+        Get-ChildItem "$app\data" -File | Where-Object Name -match 'log$' | ForEach-Object {Write-Host "--- $($_.Name)";Get-Content $_.FullName -Tail 60}
+        Get-ChildItem "$app\data\update" -ErrorAction SilentlyContinue | Out-Host
+        Config | Out-Host
+        throw 'The update failed'
+    }
     node tests\upgrade-check.cjs verify $url
     if($LASTEXITCODE -ne 0){throw 'The data did not survive'}
 } finally {
