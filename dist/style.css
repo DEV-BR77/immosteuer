@@ -66,3 +66,4 @@ body{background:var(--canvas);color:var(--text)}aside{background:var(--side);col
 @keyframes turn{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#aiStatus.working::before{animation-duration:4s}}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%)}
+.password-box{position:relative;max-width:340px;margin-bottom:12px}.password-box input{width:100%;padding-right:50px}.password-box button{position:absolute;right:2px;top:0;bottom:0;width:44px;padding:0;border:0;background:none;display:grid;place-items:center}.password-box .eye-off{display:none}.password-box .shown .eye-off{display:block}
