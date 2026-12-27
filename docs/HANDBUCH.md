@@ -65,3 +65,9 @@ Objekte, Buchungen, Einstellungen und Dokumentmetadaten liegen im jeweiligen Bro
 | Spracherkennung nicht verfügbar | Mikrofonberechtigung, installierte Modelle und Python-Sprachpakete prüfen; bei CUDA-Problemen CPU auswählen. |
 | Vorlesen stumm | Audioplayer manuell starten, Piper-Stimme auswählen, Lautstärke selbst prüfen. |
 | Daten fehlen nach Wechsel | Identischen Browser, Browserprofil und dieselbe URL/Port nutzen; HTML-Demo und localhost speichern getrennt. |
+
+## Rechtsquellenarchiv und Bescheidvergleich (0.3)
+
+Unter **Dokumentenarchiv → Rechtsquelle erfassen** einen öffentlichen Originaltext oder Auszug mit HTTPS-Quellenlink eingeben. Alternativ einen Quellenhinweis in der Steueranalyse öffnen, den Text prüfen und archivieren. Thema, Fundstelle, Rechtsstatus, Gültigkeit und Prüfjahr kontrollieren. Die separate Regelübernahme erfordert bei dokumentiertem Status eine tatsächliche Regelversion und ein Datum; Änderungen werden protokolliert. Im Archiv nach Typ Rechtsquelle und per Textsuche nach Themen, Quelle oder Aktenzeichen suchen. Öffnen zeigt den gespeicherten Text; die HTML-Druckvorlage kann im Browser als PDF gespeichert werden. Kein automatischer Volltextabruf und kein amtlich beglaubigtes PDF.
+
+Bei Steuerbescheiden **Bescheid prüfen** wählen, das Veranlagungsjahr und Werte am Original kontrollieren, eigene Vergleichswerte eingeben und bestätigen. Abweichungen sind Prüfhinweise, keine verbindliche Rechtsprüfung; fehlende Werte bleiben offen.

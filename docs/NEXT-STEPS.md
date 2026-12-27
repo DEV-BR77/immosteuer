@@ -29,3 +29,6 @@
 
 ## Backlog – neu vereinbart, nach dem aktuellen Umfang
 - Eigenständige Arbeitnehmer-Steuererklärung: Lohnsteuerbescheinigung, Werbungskosten, Vorsorge, Sonderausgaben, familienbezogene Angaben, weitere Einkünfte, Jahresregeln, Vergleichsrechnung und Erklärungsvorbereitung. Getrennt vom Immobilien-/Betriebsbestand. Spätere ELSTER-Anbindung nur nach gesonderter Schnittstellen- und Sicherheitsprüfung.
+
+### Rechtsquellen und Bescheide (0.3)
+- Text-Themensichtung, Quellenarchiv, Übernahmehistorie und bestätigter Bescheidvergleich umgesetzt. Automatische Volltextbeschaffung, fachlich geprüfte Anwendbarkeit, Live-Abruf und Live-Modellabnahme offen. PDF über HTML-Druckvorlage.

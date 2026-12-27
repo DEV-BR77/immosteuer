@@ -65,3 +65,13 @@ evalJS(`rememberVoiceCorrection('Mieteinnahmen','Nicht erneut anwenden')`);
 assert.strictEqual(evalJS(`applyVoiceCorrections('Mietnamen')`),'Mieteinnahmen');
 assert.throws(()=>evalJS(`rememberVoiceCorrection('','x')`));
 console.log('Explicit voice dictionary: Unicode boundaries, longest phrase, no cascading replacement OK.');
+
+// Legal archive print view: retain source attribution and escape untrusted text.
+assert.strictEqual(evalJS("legalSourceUrl('javascript:alert(1)')"),'');
+assert.strictEqual(evalJS("legalSourceUrl('https://user:pass@example.org/')"),'');
+const printed=evalJS("legalPrintHTML({name:'QA <script>',legalMeta:{url:'https://example.org/source',topics:'Einkommensteuer; Pkw',ruleVersion:'QA-1',implementedAt:'2026-12-27'},generatedText:'<script>test</script>'})");
+assert(printed.includes('href="https://example.org/source"'));
+assert(printed.includes('QA-1')&&printed.includes('2026-12-27'));
+assert(printed.includes('&lt;script&gt;test&lt;/script&gt;'));
+assert(!printed.includes('<script>test</script>'));
+console.log('Legal archive printable source attribution, implementation version and escaping OK.');

@@ -27,3 +27,9 @@ assert(ev(`analysisFindings('2026').some(x=>x.title==='Persönliche Einkommenste
 ev(`data.entries.push({id:'stale-test',date:'2026-03-10',kind:'Ausgabe',amount:3,category:'Test',label:'Test'})`);
 assert(ev(`analysisFindings('2026').some(x=>x.title==='Persönliche Einkommensteuer & Abzüge'&&x.status==='Daten fehlen')`));
 console.log('Saved personal estimate invalidated when underlying evidence changes.');
+
+// Reviewed assessment year and stale comparison are tied to the exact document snapshot.
+ev(`data.docs.push({id:'reviewed-assessment',name:'Test Steuerbescheid',type:'Steuerbescheid',date:'2027-01-01',fields:[]});data.assessmentReviews={'reviewed-assessment':{year:'2025',fingerprint:assessmentFingerprint(data.docs.at(-1)),result:{differences:1,incomplete:0}}}`);
+assert.strictEqual(ev(`documentAnalysisYear(data.docs.at(-1))`),'2025');assert(ev(`analysisFindings('2025').some(x=>x.title==='Bescheid-Werteabgleich'&&x.status==='Prüfvorschlag')`));
+ev(`data.docs.at(-1).extractedText='Geänderter Testtext'`);assert.strictEqual(ev(`documentAnalysisYear(data.docs.at(-1))`),'');assert(ev(`analysisFindings('2025').some(x=>x.title==='Bescheid-Werteabgleich'&&x.status==='Daten fehlen')`));
+console.log('Assessment confirmation is bound to version and tax year.');

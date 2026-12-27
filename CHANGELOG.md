@@ -17,6 +17,9 @@ Alle relevanten Änderungen werden hier verständlich beschrieben. Die technisch
 - Zentrale deklarative Rechenformeln für AfA, Fahrzeuge, Fahrtkosten, Finanzierung, Personal, Investitionen und modellhafte Steuerwirkung; Browser- und Server-Interpreter aus gemeinsamem Regelkatalog.
 - Persönliche Abzüge und Kinderbetreuung je Kind mit Jahresgrenzen; tarifliche Einzelvergleiche priorisiert, kombinierter Effekt nur bei ausdrücklich bestätigter Nichtüberschneidung. Optional gespeicherter Vergleich wird bei geänderter Buchungs-/Dokumentgrundlage als nicht aktuell gekennzeichnet. Keine bestätigte Steuerfestsetzung.
 
+- Rechtsquellen-Textprüfung mit Themen, Fundstellen und Originalzitaten; lokale Lesehilfe optional. Rechtsquellenarchiv mit Quellenlink, Textstand, Gültigkeit, Steuerbereichen und dokumentierter Regelübernahme samt Historie; HTML-Druckvorlage zum PDF-Speichern. Keine automatische Rechtsfreigabe.
+- Steuerbescheide: bestätigte Werte je Veranlagungsjahr vergleichen, Abweichungen und Verfahrenshinweise anzeigen; keine automatisch berechneten Fristen.
+
 ## [0.2.10] - 2026-12-27 (Automatische Steuerprüfung und Rechtsquellenmonitor)
 
 - Automatische lokale Regelprüfung beim Start und nach Speichervorgängen, zusätzlich alle 30 Minuten bei geöffneter App. Neue/geänderte/entfallene Prüfpunkte je Steuerjahr, sichtbare Cockpit-Hinweise und manuelle Kenntnisnahme; keine automatische Buchung oder endgültige Steuerentscheidung.
