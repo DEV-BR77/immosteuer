@@ -1,0 +1,31 @@
+# Änderungshistorie
+
+Alle relevanten Änderungen werden hier verständlich beschrieben. Die technische Historie und Branch-/Merge-Referenzen werden über `python scripts/git_history.py` aus Git generiert; GitHub Actions protokolliert die auslösenden Push-/PR-Ereignisse separat.
+
+## [0.2.0] – 2026-12-27 (Entwicklungsstand)
+
+### Hinzugefügt
+- Lokales Python-Backend, Ollama Qwen3 4B/8B, SQLite-Wissensindex, Quellenabruf und kontextbasierte KI-Fragen.
+- Sprachassistent mit faster-whisper und Piper, CPU/CUDA-Auswahl, Whisper small/medium/large-v3, Thorsten Medium/High; lokale Transkription und Vorlesen, bestätigte Navigation und direkte Datenabfragen.
+- Modellmanager unter Einstellungen: explizite Modelldownloads, Verfügbarkeit, Auswahl, Statusanzeige. Kein Cloud-Fallback.
+- Windows-Installations-/Startskripte mit virtueller Umgebung, Modellen und lokalen PDF-/OCR-Dateien.
+- Mietdokumententwürfe für Mahnung, Mietanpassung und Zahlungsvereinbarung; bearbeitbar, downloadbar und ins zentrale Archiv speicherbar.
+- CSV-Import mit Spaltenzuordnung, Vorschau, Dublettenprüfung und optionaler Neuanlage von Objekten/Wohnungen.
+- Buchung aus Dokument nach Prüfung; Dokument-IDs in Buchungen/Export und direkte Verknüpfung zum Original.
+- Hell-/Dunkel-/Systemmodus, zentraler Modellmanager, README, Handbuch, Tests, Git-Historienwerkzeug und CI.
+
+### Geändert
+- Neutrale Grau-Blau-Farbpalette, gemeinsame Design-Tokens für Tabellen, Karten, Texte und Dialoge.
+- Kompakte, sortierbare Objektliste; Wohnungsübersicht im schließbaren Detaildialog.
+- Dokumentenarchiv statt Belegarchiv, kompakte Suche, Typ-/Objekt-/Jahr-/Monatsfilter, Spaltensortierung.
+- Direkte PDF-/Scan-Eingabe und Vorlagen-Anlernen aus dem Archiv; Rechnungsvorschläge und OCR je Seite.
+
+### Qualität / bekannte Grenzen
+- JavaScript-Modell- und DOM-Logiktests sowie Python-Backendtests mit gemocktem Ollama. Portbindung in isolierter Entwicklungsumgebung verhindert, daher vollständiger Browsertest, Installer, OCR, Audio, CUDA und Modelldownloads auf Zielrechner offen.
+- Dokumente/Buchungen noch im Browser; nur Wissensbasis in SQLite. Keine verschlüsselte, revisionssichere Produktion, kein autonomer Versand und keine automatische Rechtsaktualisierung.
+
+## [0.1.0] – 2026-12-27
+
+- Initialer Immobilien- und Steuerprototyp mit 8 Häusern / 32 Wohnungen, 201.120 € jährlicher Musterkaltmiete, 2027 als Planung und ohne erfundene Kosten.
+- Buchungen, CSV-Export, PDF/OCR, Dokumentvorlagen, automatische Prüfkataloge, Rechtsform- und Personalrechner, 2027-Rechtsänderungen und Modellannahmen.
+- Initialer Git-Commit `4306523` auf `main`.

@@ -1,0 +1,26 @@
+param([switch]$NoBrowser,[int]$Port=0)
+$ErrorActionPreference='Stop'
+$root=$PSScriptRoot
+. (Join-Path $root 'scripts\common.ps1')
+$proc=$null
+try {
+    $python=Join-Path $root '.venv\Scripts\python.exe'
+    if(!(Test-Path -LiteralPath $python)){$python=Find-Python}
+    if(!$python){throw 'Erst install.cmd ausführen.'}
+    $model='qwen3:4b';$configPath=Join-Path $root 'data\config.json'
+    if(Test-Path -LiteralPath $configPath){$cfg=Get-Content -Raw -Encoding UTF8 $configPath|ConvertFrom-Json;if($cfg.model -in @('qwen3:4b','qwen3:8b')){$model=$cfg.model};if($Port -eq 0 -and $cfg.port){$Port=[int]$cfg.port}}
+    if($Port -eq 0){$Port=8765}
+    if($Port -lt 1024 -or $Port -gt 65535){throw 'Ungültiger Port.'}
+    $ollama=Find-Ollama
+    if($ollama){try{Start-Ollama $ollama}catch{Write-Warning $_.Exception.Message}}else{Write-Warning 'Ollama fehlt - ohne KI verfügbar. install.cmd ausführen.'}
+    $url="http://127.0.0.1:$Port"
+    try{$ready=Invoke-RestMethod "$url/api/health" -TimeoutSec 3}catch{$ready=$null}
+    if($ready -and $ready.backend -eq $true){Write-Host "ImmoSteuer läuft bereits: $url";if(!$NoBrowser){Start-Process $url};return}
+    $proc=Start-Process -FilePath $python -ArgumentList @('server/app.py','--port',"$Port",'--model',$model) -WorkingDirectory $root -WindowStyle Hidden -PassThru
+    for($i=0;$i -lt 30;$i++){Start-Sleep -Milliseconds 500;try{$ready=Invoke-RestMethod "$url/api/health" -TimeoutSec 3;if($ready.backend){break}}catch{};if($proc.HasExited){throw 'Server konnte nicht starten (Port belegt oder Fehler).'}}
+    if(!$ready -or !$ready.backend){throw 'Server nicht erreichbar.'}
+    Write-Host "ImmoSteuer: $url - zum Beenden Strg+C drücken." -ForegroundColor Green
+    if(!$NoBrowser){Start-Process $url}
+    Wait-Process -Id $proc.Id
+} catch {Write-Host "Start fehlgeschlagen: $($_.Exception.Message)" -ForegroundColor Red;exit 1}
+finally {if($proc -and !$proc.HasExited){Stop-Process -Id $proc.Id -ErrorAction SilentlyContinue}}
