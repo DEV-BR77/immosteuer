@@ -21,6 +21,8 @@ SOURCES = {
     'ustg-15': ('UStG § 15', 'https://www.gesetze-im-internet.de/ustg_1980/__15.html','statute'),
     'gewstg-9': ('GewStG § 9','https://www.gesetze-im-internet.de/gewstg/__9.html','statute')
 }
+# Für Menschen lesbare Seite, wenn die Quelle selbst eine Datei für Programme ist.
+PAGES={'bmf':'https://www.bundesfinanzministerium.de/Web/DE/Themen/Steuern/_VollstaendigeListe/vollstaendige-liste.html','bfh':'https://www.bundesfinanzhof.de/'}
 HOSTS={urlsplit(x[1]).hostname for x in SOURCES.values()}
 MAX_BYTES=5_000_000
 MAX_NEW=40 # je Quelle und Abruf; Quellen nennen die neuesten zuerst
@@ -49,6 +51,7 @@ def iso_date(value):
         return parsedate_to_datetime(value).date().isoformat()
     except (TypeError,ValueError,IndexError):return ''
 def failure_reason(error):
+    if isinstance(error,HTTPError) and error.code in (403,429,503):return f'Die Seite nimmt gerade keine Abfragen an (Fehler {error.code}).'
     if isinstance(error,HTTPError):return f'Die Seite antwortet mit Fehler {error.code}.'
     if isinstance(error,(TimeoutError,URLError,OSError)):return 'Keine Verbindung zur Seite.'
     if isinstance(error,ET.ParseError):return 'Die Seite liefert kein lesbares Format.'
@@ -152,7 +155,7 @@ class LegalMonitor:
             state['running']=self.running
             # Bei jedem Abruf neu bestimmt, damit bessere Suchwörter auch für ältere Meldungen gelten.
             for item in state['items']:item['topics']=rental_topics(item['title'],item.get('preview',''))
-            state['catalogue']=[{'id':k,'name':v[0],'url':v[1],'kind':v[2]} for k,v in SOURCES.items()]
+            state['catalogue']=[{'id':k,'name':v[0],'url':PAGES.get(k,v[1]),'kind':v[2]} for k,v in SOURCES.items()]
             return state
     def configure(self,body):
         if set(body)!={'enabled','days'} or type(body['enabled']) is not bool or type(body['days']) is not int or not 1<=body['days']<=30:raise ValueError('Abstand von 1 bis 30 Tagen erforderlich.')
@@ -172,12 +175,18 @@ class LegalMonitor:
             threading.Thread(target=self.check,name='legal-monitor-fetch',daemon=True).start()
         return self.status()
     def check(self):
+        unreachable={}
         try:
             for sid,(name,url,kind) in SOURCES.items():
                 with self.lock:
                     if not self.state['enabled'] or self.stop_event.is_set():break
-                try:entries=parse_source(kind,url,self.fetcher(url))
+                host=urlsplit(url).hostname
+                try:
+                    # Antwortet eine Adresse gar nicht, nicht bei jedem Paragrafen erneut warten.
+                    if host in unreachable:raise unreachable[host]
+                    entries=parse_source(kind,url,self.fetcher(url))
                 except Exception as error:
+                    if isinstance(error,OSError) and not isinstance(error,HTTPError):unreachable[host]=error
                     with self.lock:
                         row=self.state['sources'].setdefault(sid,{})
                         row.update({'status':'Fehlgeschlagen','reason':failure_reason(error),'attempt':now()});self.persist()
