@@ -26,7 +26,7 @@ Beim ersten Start wählst du aus, was auf dich zutrifft. Die App zeigt dann nur,
 
 **Du brauchst:** Windows 10 oder 11 (64 Bit), Edge, Chrome oder Firefox, etwa 10 GB freien Speicherplatz und für die Einrichtung Internet. Empfohlen sind 16 GB Arbeitsspeicher. Programmieren musst du nicht.
 
-1. Auf dieser Seite oben auf den grünen Knopf **Code** klicken, dann auf **Download ZIP**.
+1. Bei den [Veröffentlichungen](https://github.com/DEV-BR77/immosteuer/releases) die oberste Version öffnen und unter **Assets** die Datei **ImmoSteuer.zip** herunterladen.
 2. Rechtsklick auf die heruntergeladene Datei, dann **Alle extrahieren …**. Bitte nicht direkt aus der ZIP-Datei starten.
 3. Im neuen Ordner **`install.cmd`** doppelklicken. Zeigt Windows einen blauen Schutzhinweis, auf **Weitere Informationen** und dann **Trotzdem ausführen** klicken.
 4. Warten. Die Einrichtung lädt mehrere GB, je nach Internetverbindung dauert das eine Weile. Danach öffnet sich die App im Browser.

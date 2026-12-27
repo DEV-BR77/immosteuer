@@ -2,7 +2,7 @@
 
 Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheiten zu Commits und Branches stehen in [docs/GIT-HISTORY.md](docs/GIT-HISTORY.md).
 
-**Freigegeben ist Version 0.2.10.** Version 0.4.0 ist in Entwicklung, noch nicht freigegeben und enthält alles aus 0.3.0.
+**Freigegeben ist Version 0.2.10.** Version 0.4.0 gibt es als Vorabversion zum Ausprobieren (0.4.0 Beta 1 vom 27.12.2026). Sie enthält alles aus 0.3.0.
 
 ## [0.4.0] - in Entwicklung
 

@@ -6,6 +6,7 @@ import sqlite3
 import sys
 import tempfile
 import unittest
+import urllib.error
 import zipfile
 from contextlib import closing
 from pathlib import Path
@@ -58,7 +59,10 @@ class UpdaterTests(unittest.TestCase):
         self.assertIsNotNone(self.find(self.release(b'x',tag_name='v0.4.0')),'release replaces the test build')
         for changes in ({'tag_name':'v0.3.9'},{'prerelease':True},{'draft':True},{'tag_name':'neu'},{'assets':[]},{'asset':{'digest':None}},{'asset':{'browser_download_url':'https://example.org/ImmoSteuer.zip'}}):
             self.assertIsNone(self.find(self.release(b'x',**changes)),changes)
+        tree(self.root,'0.4.0 · Beta 1');self.assertIsNotNone(self.find(self.release(b'x',tag_name='v0.4.0')),'release replaces the beta')
         tree(self.root,'0.4.1');self.assertIsNone(self.find(self.release(b'x')))
+        missing=urllib.error.HTTPError(updater.RELEASE_API,404,'Not Found',{},io.BytesIO())
+        with patch.object(updater,'fetch',side_effect=missing):self.assertIsNone(updater.find_release(self.root),'no release yet is no error')
 
     def test_update_keeps_data_and_can_be_undone(self):
         before=self.program();result=self.prepare(package(self.new));self.assertEqual(self.program(),before)
