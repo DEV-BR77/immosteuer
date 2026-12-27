@@ -72,7 +72,8 @@ class VaultStore:
                 raise RuntimeError('Der Datentresor stammt aus einer neueren ImmoSteuer-Version.')
             con.execute('CREATE TABLE IF NOT EXISTS vault (id INTEGER PRIMARY KEY CHECK (id=1), revision INTEGER NOT NULL, salt BLOB NOT NULL, iv BLOB NOT NULL, ciphertext BLOB NOT NULL, updated_at TEXT NOT NULL)')
             con.execute('CREATE TABLE IF NOT EXISTS files (key TEXT PRIMARY KEY, iv BLOB NOT NULL, ciphertext BLOB NOT NULL)')
-            con.execute(f'PRAGMA user_version={SCHEMA_VERSION}')
+            if version != SCHEMA_VERSION:  # writing it at every start would change the file for nothing
+                con.execute(f'PRAGMA user_version={SCHEMA_VERSION}')
 
     def _connect(self) -> sqlite3.Connection:
         con = sqlite3.connect(self.path, timeout=15)

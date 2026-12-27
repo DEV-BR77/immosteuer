@@ -23,6 +23,11 @@ class VaultStoreTests(unittest.TestCase):
         self.assertEqual(again.get_file({'key':'doc'}),{'file':file('beleg')})
         self.assertEqual(again.get_file({'key':'fehlt'}),{'file':None})
 
+    def test_start_without_changes_leaves_the_file_alone(self):
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'vault.sqlite3';VaultStore(path);before=path.read_bytes()
+            VaultStore(path);self.assertEqual(path.read_bytes(),before)
+
     def test_stale_window_cannot_overwrite(self):
         self.store.save({'revision':0,'metadata':metadata('eins')})
         self.store.save({'revision':1,'metadata':metadata('zwei')})
