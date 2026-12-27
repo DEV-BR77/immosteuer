@@ -2,6 +2,10 @@
 
 Alle relevanten Änderungen werden hier verständlich beschrieben. Die technische Historie und Branch-/Merge-Referenzen werden über `python scripts/git_history.py` aus Git generiert; GitHub Actions protokolliert die auslösenden Push-/PR-Ereignisse separat.
 
+## [0.2.2] - 2026-12-27 (Startdiagnose)
+
+- Serverstart protokolliert Python-Fehler lokal und bietet bei Portproblemen einen expliziten alternativen Port mit `-RememberPort` an. Portwechsel aendern den Browser-Speicherursprung.
+
 ## [0.2.1] - 2026-12-27 (Installationskorrektur)
 
 - OCR-Sprachdateien aus versionierten Tesseract-NPM-Paketen, mit alternativem CDN und gzip-Pruefung. Bereits gueltige Downloads werden wiederverwendet.

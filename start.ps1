@@ -1,4 +1,4 @@
-param([switch]$NoBrowser,[int]$Port=0)
+﻿param([switch]$NoBrowser,[int]$Port=0,[switch]$RememberPort)
 $ErrorActionPreference='Stop'
 $root=$PSScriptRoot
 . (Join-Path $root 'scripts\common.ps1')
@@ -16,9 +16,23 @@ try {
     $url="http://127.0.0.1:$Port"
     try{$ready=Invoke-RestMethod "$url/api/health" -TimeoutSec 3}catch{$ready=$null}
     if($ready -and $ready.backend -eq $true){Write-Host "ImmoSteuer läuft bereits: $url";if(!$NoBrowser){Start-Process $url};return}
-    $proc=Start-Process -FilePath $python -ArgumentList @('server/app.py','--port',"$Port",'--model',$model) -WorkingDirectory $root -WindowStyle Hidden -PassThru
-    for($i=0;$i -lt 30;$i++){Start-Sleep -Milliseconds 500;try{$ready=Invoke-RestMethod "$url/api/health" -TimeoutSec 3;if($ready.backend){break}}catch{};if($proc.HasExited){throw 'Server konnte nicht starten (Port belegt oder Fehler).'}}
+    $logDir=Join-Path $root 'data'
+    New-Item -ItemType Directory -Force $logDir | Out-Null
+    $stderr=Join-Path $logDir 'server-start.err.log'
+    $stdout=Join-Path $logDir 'server-start.out.log'
+    $proc=Start-Process -FilePath $python -ArgumentList @('server/app.py','--port',"$Port",'--model',$model) -WorkingDirectory $root -WindowStyle Hidden -RedirectStandardError $stderr -RedirectStandardOutput $stdout -PassThru
+    for($i=0;$i -lt 30;$i++){Start-Sleep -Milliseconds 500;try{$ready=Invoke-RestMethod "$url/api/health" -TimeoutSec 3;if($ready.backend){break}}catch{};if($proc.HasExited){$detail=Get-Content -LiteralPath $stderr -Tail 12 -ErrorAction SilentlyContinue; if($detail){Write-Host ($detail -join [Environment]::NewLine) -ForegroundColor Yellow};throw "Server konnte nicht starten. Details: $stderr. Bei Portproblemen: .\start.cmd -Port 18765 -RememberPort"}}
     if(!$ready -or !$ready.backend){throw 'Server nicht erreichbar.'}
+    if($RememberPort){
+        $settings=@{}
+        if(Test-Path -LiteralPath $configPath){
+            $old=Get-Content -Raw -Encoding UTF8 $configPath | ConvertFrom-Json
+            foreach($property in $old.PSObject.Properties){$settings[$property.Name]=$property.Value}
+        }
+        $settings['port']=$Port
+        if(!$settings.ContainsKey('model')){$settings['model']=$model}
+        $settings | ConvertTo-Json -Depth 10 | Set-Content -Encoding UTF8 $configPath
+    }
     Write-Host "ImmoSteuer: $url - zum Beenden Strg+C drücken." -ForegroundColor Green
     if(!$NoBrowser){Start-Process $url}
     Wait-Process -Id $proc.Id
