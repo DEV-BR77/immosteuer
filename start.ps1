@@ -10,6 +10,7 @@ function Start-Server {
         Start-Sleep -Milliseconds 500
         try{if((Invoke-RestMethod "$url/api/health" -TimeoutSec 3).backend){return $started}}catch{}
         if($started.HasExited){
+            if($started.ExitCode -eq 42){return $started} # an update was requested right after the start
             $detail=Get-Content -LiteralPath $stderr -Tail 12 -ErrorAction SilentlyContinue
             if($detail){Write-Host ($detail -join [Environment]::NewLine) -ForegroundColor Yellow}
             throw "Server konnte nicht starten. Details: $stderr. Bei Portproblemen: .\start.cmd -Port 18765 -RememberPort"
