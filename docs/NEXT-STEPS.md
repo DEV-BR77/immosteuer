@@ -10,7 +10,7 @@
 
 ## 0.3 – KI, Test und Bedienbarkeit
 - Globale kompakte Assistenz, Spracheingabe/-ausgabe und Modellverwaltung ausbauen und Ende-zu-Ende prüfen.
-- Lokale semantische Suche/Embeddings und kontrollierte Tool-Calls fertigstellen; keine Daten erfinden.
+- Lokale semantische Suche/Embeddings und kontrollierte Tool-Calls: Implementierung und simulierte Tests vorhanden; Browser-/Live-Modellabnahme noch offen. Keine Daten erfinden.
 - Gesamtübersicht der Empfehlungen priorisieren: Datenlücken, bestätigte Potentiale, Steuer-/Liquiditätswirkung und Nachweisstatus. Keine Addition überlappender Vorteile.
 
 ## 0.4 – sicherer produktiver Datenbestand (vor Echtdaten)

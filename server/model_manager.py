@@ -4,7 +4,7 @@ import json, shutil, threading, time
 from pathlib import Path
 from voice import WHISPER_MODELS, PIPER_VOICES, voice_status
 
-CATALOG=[{'kind':'llm','name':'qwen3:4b','size':'ca. 2,5 GB','description':'Kompaktes Standardmodell'},{'kind':'llm','name':'qwen3:8b','size':'ca. 5,2 GB','description':'Bessere Qualität, höherer Speicherbedarf'}, {'kind':'whisper','name':'small','size':'ca. 0,5 GB','description':'Schnelle deutsche Spracherkennung'}, {'kind':'whisper','name':'medium','size':'ca. 1,5 GB','description':'Höhere Erkennungsqualität'}, {'kind':'whisper','name':'large-v3','size':'ca. 3 GB','description':'Hohe Qualität; GPU empfohlen'}, {'kind':'piper','name':'de_DE-thorsten-medium','size':'ca. 63 MB','description':'Deutsche Stimme, schnelle CPU-Ausgabe'}, {'kind':'piper','name':'de_DE-thorsten-high','size':'ca. 110 MB','description':'Deutsche Stimme, höhere Qualität'}]
+CATALOG=[{'kind':'embedding','name':'embeddinggemma:latest','size':'mehrere hundert MB','description':'Lokale semantische Suche; optional'},{'kind':'llm','name':'qwen3:4b','size':'ca. 2,5 GB','description':'Kompaktes Standardmodell'},{'kind':'llm','name':'qwen3:8b','size':'ca. 5,2 GB','description':'Bessere Qualität, höherer Speicherbedarf'}, {'kind':'whisper','name':'small','size':'ca. 0,5 GB','description':'Schnelle deutsche Spracherkennung'}, {'kind':'whisper','name':'medium','size':'ca. 1,5 GB','description':'Höhere Erkennungsqualität'}, {'kind':'whisper','name':'large-v3','size':'ca. 3 GB','description':'Hohe Qualität; GPU empfohlen'}, {'kind':'piper','name':'de_DE-thorsten-medium','size':'ca. 63 MB','description':'Deutsche Stimme, schnelle CPU-Ausgabe'}, {'kind':'piper','name':'de_DE-thorsten-high','size':'ca. 110 MB','description':'Deutsche Stimme, höhere Qualität'}]
 LOCK=threading.Lock()
 JOB={'status':'idle','kind':'','name':'','detail':''}
 
@@ -18,7 +18,7 @@ def catalogue(root: Path, ollama, selected):
     vs=voice_status(root)
     try:local=[x.get('name') for x in ollama('/api/tags',timeout=3).get('models',[]) if not x.get('remote_model') and not x.get('remote_host')]
     except (OSError,ValueError):local=[]
-    installed={'llm':local,'whisper':vs['whisperModels'],'piper':vs['piperVoices']}
+    installed={'llm':local,'embedding':local,'whisper':vs['whisperModels'],'piper':vs['piperVoices']}
     return {'models':[{**m,'installed':m['name'] in installed[m['kind']], 'active':m['kind']=='llm' and m['name']==selected} for m in CATALOG],'job':job_status()}
 
 def download_voice(root: Path, kind: str, name: str):
@@ -45,7 +45,7 @@ def start_download(root:Path, kind:str,name:str,ollama):
         JOB.update(status='running',kind=kind,name=name,detail='Download wird vorbereitet …')
     def run():
         try:
-            if kind=='llm':
+            if kind in ('llm','embedding'):
                 set_job(detail='Ollama lädt das Modell. Je nach Verbindung kann dies länger dauern …')
                 response=ollama('/api/pull',{'model':name,'stream':False},timeout=7200)
                 if response.get('status')!='success':raise RuntimeError('Ollama meldet keinen erfolgreichen Download')

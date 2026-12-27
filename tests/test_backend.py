@@ -37,7 +37,7 @@ class BackendTests(unittest.TestCase):
   with self.assertRaises(ValueError):voice.speak(self.root,'test','badvoice')
  def test_catalogue_and_config(self):
   result=model_manager.catalogue(self.root,lambda *a,**k:{'models':[{'name':'qwen3:4b'}]},'qwen3:4b')
-  self.assertEqual(len(result['models']),7);self.assertEqual(sum(m['installed'] for m in result['models']),1)
+  self.assertEqual(len(result['models']),8);self.assertEqual(sum(m['installed'] for m in result['models']),1)
   model_manager.write_config(self.root,'qwen3:8b');self.assertEqual(json.loads((self.root/'config.json').read_text())['model'],'qwen3:8b')
  def test_spoken_currency_and_pauses(self):
   self.assertEqual(voice.speech_lines('Einnahmen: 201.120,00 \u20ac\n-12,05 Euro\n0,00 EUR'),['Einnahmen: 201120 Euro','minus 12 Euro und 5 Cent','0 Euro'])

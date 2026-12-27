@@ -77,7 +77,7 @@ Weitere Modelle können **direkt in Einstellungen → KI- und Sprachmodelle verw
 
 Im **KI-Assistent** oder über den Schnellzugriff unten rechts eine Frage eingeben oder aufnehmen, Transkript prüfen und **Senden** wählen. Die Antwort steht unmittelbar darunter. Direkte Datenabfragen benötigen kein LLM. Befehle wie "Öffne Dokumentenarchiv" navigieren nach dem Absenden zu erlaubten Menüpunkten. In **Einstellungen** werden Modelle, Sprachaktivierung, Schnellzugriff, optionales automatisches Vorlesen und Wissensbasis verwaltet. Keine dauerhafte Mikrofonüberwachung.
 
-Das Modell lernt nicht automatisch durch neue Dokumente. Die Wissensbasis erweitert den Abrufkontext; Vorlagen und Korrekturen verbessern die Extraktion. Eigene Wissensnotizen benötigen Titel, Quelle und Stand. Ein Modell-Fine-Tuning, semantische Embeddings und echte LLM-Tool-Calls sind geplant, noch nicht implementiert.
+Das Modell lernt nicht automatisch durch neue Dokumente. Die Wissensbasis erweitert den Abrufkontext; Vorlagen und Korrekturen verbessern die Extraktion. Eigene Wissensnotizen benötigen Titel, Quelle und Stand. Im Entwicklungsbranch 0.3 sind optionale lokale Embeddings (EmbeddingGemma) und echte, begrenzte Ollama-Tool-Calls implementiert. Das Modell kann freigegebene Daten abfragen, Rechenmodelle aufrufen und einen Mietdokument-Editor vorschlagen, aber keine Daten autonom schreiben. Modellinstallation und Auswahl über Einstellungen; die Werkzeuge und Embeddings lassen sich separat deaktivieren. Tests mit simuliertem Modellserver bestanden, Live-Modelltest steht noch aus. Fine-Tuning ist weiterhin nicht implementiert.
 
 ## Geplante Erweiterungen
 

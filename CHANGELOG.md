@@ -7,6 +7,9 @@ Alle relevanten Änderungen werden hier verständlich beschrieben. Die technisch
 - Kompakter KI-Assistent mit gemeinsamer Eingabe fuer Text und Sprache, direkter Antwort und optionalen Kontextdetails.
 - Optionaler globaler Schnellzugriff, schliessbarer Dialog; Spracheingabe und automatisches Vorlesen zentral in Einstellungen konfigurierbar. Modelle und Wissensbasis nicht mehr auf der Frageseite.
 - Freigegebene Navigationsbefehle werden ueber dieselbe Senden-Schaltflaeche ausgefuehrt.
+- Echte, begrenzte Ollama-Werkzeugaufrufe für freigegebene lokale Buchungen, Steuerprüfungen, Rechenmodelle und bestätigungspflichtige Mietdokument-Editor-Vorschläge; Ergebnisse einsehbar.
+- Optionales Embedding-Modell über Einstellungen installierbar, semantische Suche aus freigegebenen lokalen Texten mit Stichwort-Fallback; keine dauerhafte Embedding-Kopie.
+
 ## [0.2.10] - 2026-12-27 (Automatische Steuerprüfung und Rechtsquellenmonitor)
 
 - Automatische lokale Regelprüfung beim Start und nach Speichervorgängen, zusätzlich alle 30 Minuten bei geöffneter App. Neue/geänderte/entfallene Prüfpunkte je Steuerjahr, sichtbare Cockpit-Hinweise und manuelle Kenntnisnahme; keine automatische Buchung oder endgültige Steuerentscheidung.
