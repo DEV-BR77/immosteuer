@@ -4,14 +4,15 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 p=argparse.ArgumentParser();p.add_argument('--output',type=Path,default=ROOT/'docs'/'GIT-HISTORY.md');p.add_argument('--event-summary',action='store_true');args=p.parse_args()
 def git(*args):return subprocess.check_output(['git','-C',str(ROOT),*args],encoding='utf-8',errors='replace')
-records=git('log','--all','--date=short','--format=%h%x1f%ad%x1f%D%x1f%s%x1f%b%x1e').split('\x1e')
-lines=['# Git-Änderungshistorie','', 'Generiert aus den vorhandenen Git-Referenzen. Ein Push-Zeitpunkt ist nicht in einem normalen Commit gespeichert; Push-/PR-Ereignisse stehen in GitHub Actions.','', '## Branches / Referenzen','', '```text',git('branch','-avv').strip(),'```','', '## Commits und Merges','']
+records=git('log','--all','--topo-order','--date=short','--format=%h%x1f%ad%x1f%D%x1f%s%x1f%p%x1f%b%x1e').split('\x1e')
+lines=['# Git-Änderungshistorie','', 'Generiert aus den vorhandenen Git-Referenzen. Ein Push-Zeitpunkt ist nicht in einem normalen Commit gespeichert; Push-/PR-Ereignisse stehen in GitHub Actions.','', '## Branches / Release-Tags / Referenzen','', '```text',git('for-each-ref','--format=%(refname:short) %(objectname:short) %(subject)','refs/heads','refs/remotes','refs/tags').strip(),'```','', '## Commits und Merges','']
 for record in records:
     record=record.strip('\n\r')
     if not record:continue
-    fields=record.split('\x1f',4)
-    if len(fields)!=5:continue
-    sha,date,refs,subject,body=fields; lines+= [f'### `{sha}` · {date} — {subject}', '']
+    fields=record.split('\x1f',5)
+    if len(fields)!=6:continue
+    sha,date,refs,subject,parents,body=fields; lines+= [f'### `{sha}` · {date} — {subject}', '']
+    if len(parents.split())>1:lines+=[f'Merge-Parents: `{parents}`','']
     if refs:lines+=[f'Referenzen: `{refs}`','']
     if body.strip():lines +=[body.strip(),'']
 if args.event_summary:
