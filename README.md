@@ -4,13 +4,13 @@
 
 [Installation](#-installation-unter-windows) · [Funktionsübersicht](#-funktionsübersicht) · [KI & Sprache](#-lokale-ki-und-sprachsteuerung) · [Handbuch](docs/HANDBUCH.md) · [Änderungshistorie](CHANGELOG.md)
 
-> **Entwicklungsstand: 0.2.0 – Testprototyp.** Nur fiktive Daten verwenden. Das Projekt ersetzt keine Steuer- oder Rechtsberatung, bietet noch keine verschlüsselte, revisionssichere Buchhaltung und versendet keine rechtswirksamen Schreiben. Rechtsnotizen zuletzt geprüft am 27.12.2026.
+> **Entwicklungsstand: 0.2.10 – Testprototyp.** Nur fiktive Daten verwenden. Das Projekt ersetzt keine Steuer- oder Rechtsberatung, bietet noch keine verschlüsselte, revisionssichere Buchhaltung und versendet keine rechtswirksamen Schreiben. Rechtsnotizen zuletzt geprüft am 27.12.2026.
 
 ## ✨ Was ist ImmoSteuer?
 
 ImmoSteuer verknüpft Immobilien, Wohnungsdaten, Einnahmen und Ausgaben mit vorhandenen Dokumenten. Ein regelbasierter Rechenkern identifiziert fehlende Daten, berechnet Szenarien und schlägt überprüfbare steuerliche Maßnahmen vor. Die lokale KI erklärt Ergebnisse unter Einbezug ausgewählter Dokumente und versionierter Rechtsnotizen. Sprachsteuerung, Dokumententwürfe und OCR können im gleichen lokalen Arbeitsbereich genutzt werden.
 
-Der Musterbestand enthält **8 Häuser × 4 Wohnungen**, fiktive Kaltmieten zwischen 450 und 600 € und 201.120 € Jahreskaltmiete. 2027 ist als identische Musterplanung hinterlegt; keine Kosten werden erfunden.
+Der Musterbestand enthält **8 Häuser × 4 Wohnungen**, fiktive Kaltmieten zwischen 450 und 600 € und 201.120 € Jahreskaltmiete. 2026 enthält fiktive Ausgaben von 44.392 €; 2027 ist ausdrücklich als Musterplanung gekennzeichnet.
 
 ## 🚀 Installation unter Windows
 
@@ -77,7 +77,7 @@ Weitere Modelle können **direkt in Einstellungen → KI- und Sprachmodelle verw
 
 Im **KI-Assistent** oder über den Schnellzugriff unten rechts eine Frage eingeben oder aufnehmen, Transkript prüfen und **Senden** wählen. Die Antwort steht unmittelbar darunter. Direkte Datenabfragen benötigen kein LLM. Befehle wie "Öffne Dokumentenarchiv" navigieren nach dem Absenden zu erlaubten Menüpunkten. In **Einstellungen** werden Modelle, Sprachaktivierung, Schnellzugriff, optionales automatisches Vorlesen und Wissensbasis verwaltet. Keine dauerhafte Mikrofonüberwachung.
 
-Das Modell lernt nicht automatisch durch neue Dokumente. Die Wissensbasis erweitert den Abrufkontext; Vorlagen und Korrekturen verbessern die Extraktion. Eigene Wissensnotizen benötigen Titel, Quelle und Stand. Ein Modell-Fine-Tuning, semantische Embeddings und echte LLM-Tool-Calls sind geplant, noch nicht implementiert.
+Das Modell lernt nicht automatisch durch neue Dokumente. Die Wissensbasis erweitert den Abrufkontext; Vorlagen und Korrekturen verbessern die Extraktion. Eigene Wissensnotizen benötigen Titel, Quelle und Stand. Im Entwicklungsbranch 0.3 sind optionale lokale Embeddings (EmbeddingGemma) und echte, begrenzte Ollama-Tool-Calls implementiert. Das Modell kann freigegebene Daten abfragen, Rechenmodelle aufrufen und einen Mietdokument-Editor vorschlagen, aber keine Daten autonom schreiben. Modellinstallation und Auswahl über Einstellungen; die Werkzeuge und Embeddings lassen sich separat deaktivieren. Tests mit simuliertem Modellserver bestanden, Live-Modelltest steht noch aus. Fine-Tuning ist weiterhin nicht implementiert.
 
 ## Geplante Erweiterungen
 
@@ -153,3 +153,11 @@ Bei Installationen mit faster-whisper 1.2.1 und PyAV 19 kann die Audio-Dekodieru
 - **Dokumente:** Neue archivierte Rechnungen und Steuerbescheide lösen Hinweise aus. Beim Steuerbescheid das Feld Steuerjahr (oder Veranlagungszeitraum) pflegen. Ohne bestätigte Zuordnung erfolgt keine Zuordnung anhand des Ausstellungsdatums.
 - **Rechtsquellen:** Einstellungen → Automatische Rechtsquellenprüfung. Optional aktivieren, Intervall 1–30 Tage (Standard 7). Nur die festgelegten öffentlichen amtlichen URLs werden abgerufen. Der lokale Server muss laufen; im Offlinebetrieb bleibt der letzte Status erhalten. Abruf-/Formatfehler werden pro Quelle angezeigt. Live-Quelle noch separat auf dem Zielrechner testen.
 - **Eingangskorb:** Steueranalyse → Rechtsquellen. Neue Veröffentlichungen und Änderungen ausgewählter Gesetzestexte werden zur manuellen Einordnung mit Gültigkeit vorgelegt. Es gibt keine automatische Übernahme neuer Steuerwerte. Die Quellenliste ist keine vollständige Rechtsdatenbank.
+
+### Amtliche Einstiegsseiten zur manuellen Prüfung
+
+- [BMF – BMF-Schreiben](https://www.bundesfinanzministerium.de/Web/DE/Service/Publikationen/BMF_Schreiben/bmf_schreiben.html) (Verwaltungsinformationen)
+- [BFH – Entscheidungen online](https://www.bundesfinanzhof.de/de/entscheidungen/entscheidungen-online/) (Rechtsprechung)
+- [EStG – vollständige Gesetzesübersicht](https://www.gesetze-im-internet.de/estg/) (geltender Gesetzestext; Änderungen und Anwendungszeitraum separat prüfen)
+
+Der automatische Monitor nutzt die fest konfigurierte Teilmenge in `server/legal_monitor.py`, nicht sämtliche Inhalte dieser Übersichten.

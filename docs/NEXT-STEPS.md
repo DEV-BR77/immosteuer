@@ -6,9 +6,10 @@ Alle bereits vereinbarten Funktionen gehören zum Umsetzungsumfang. Diese Liste 
 - Implementiert: Musterkosten, zwei Fahrzeuge, Fahrzeugbuchungen, Cockpit-Kennzahlen, Initial-Reset, Steuerempfehlungen, leere Excel-Vorlage.
 - Automatische Steueranalyse beim Start/nach Datenänderungen/alle 30 Minuten im geöffneten Browser; optionaler öffentlicher Rechtsquellenmonitor mit Eingangskorb und fachlicher Einordnung. Logik-, Parser- und Browser-Smoke-Test bestanden. Live-Abruf und fachliche Regelübernahme offen.
 
-## 0.3 – KI und Bedienung (Entwicklung)
+## 0.3 – KI, Test und Bedienbarkeit (Entwicklung)
 - Globale kompakte Assistenz und Einstellungen implementiert, UI-Logiktests bestanden.
-- Offen: lokale semantische Embeddings, echte kontrollierte LLM-Tool-Calls, Lern-/Korrekturfunktion für Sprachabfragen und Aufgaben, vollständiger Live-Test und Integration mit dem Datentresor.
+- Lokale semantische Embeddings und echte kontrollierte LLM-Tool-Calls implementiert, simulierte Tests bestanden. Browser-/Live-Modellabnahme und Integration mit dem Datentresor noch offen.
+- Offen: Lern-/Korrekturfunktion für Sprachabfragen und Aufgaben; vollständige Live-Abnahme; priorisierte Gesamtübersicht ohne Addition überlappender Vorteile.
 
 ## 0.4 – Stammdaten, Datentresor und Zahlungen (Entwicklung)
 - Entwickelt und Parser-/Krypto-Logiktests bestanden: XLSX-Import mit Vorschau und Referenz-/Dublettenprüfung; Vermieter, Mieter, Verträge/Vertragspartner; Zuordnung zu Wohnungen; Vorbefüllung von Mietdokumententwürfen.
