@@ -7,8 +7,7 @@ vm.createContext(context);require('./load-app.cjs').loadApp(context);
 const run=s=>vm.runInContext(s,context),show=page=>{run(`go(${JSON.stringify(page)})`);return get('#content').innerHTML};
 run('data=emptyPortfolio();demoMode=false');
 
-assert(show('Mein Profil').includes('id="profile"'));
-get('#profile').onchange({target:{value:'Private Vermietung (§ 21 EStG)'}});assert.strictEqual(run('data.profile'),'Private Vermietung (§ 21 EStG)');
+assert(show('Mein Profil').includes('data-act="ownerNew"'));
 let html=show('Sicherung');assert(html.includes('Es gibt noch keine Sicherung.')&&html.includes('Ordner wählen')&&!html.includes('backupHours'));
 run(`data.backupConfig={directory:'D:\\\\Sicherung',hours:5,keep:4};data.lastBackup={at:'2026-12-27T18:00:00Z'}`);
 html=show('Sicherung');assert(html.includes('Alle 5 Stunden')&&html.includes('Die letzten 4')&&html.includes('Letzte Sicherung: 27.12.2026'));
@@ -23,10 +22,12 @@ const state=more=>({enabled:true,days:7,running:false,last_attempt:'2026-12-27T1
 const legal=more=>{context.fresh=state(more);run('legalState=fresh');show('Gesetze & Urteile');return get('#legalPage').innerHTML};
 html=legal({enabled:false,last_attempt:null,sources:{}});assert(html.includes('weil die Suche ausgeschaltet ist')&&html.includes('Jetzt einschalten und prüfen'));
 assert(legal({running:true}).includes('Die ersten Meldungen erscheinen gleich hier.'));
-html=legal({sources:{bmf:{status:'Fehlgeschlagen',reason:'Die Seite antwortet mit Fehler 404.'}}});assert(html.includes('BMF – Steuern</a>: Die App konnte die Seite nicht lesen')&&html.includes('Fehler 404'));
+html=legal({sources:{bmf:{status:'Fehlgeschlagen',reason:'Die Seite antwortet mit Fehler 404.'}}});assert(html.includes('BMF – Steuern</a>: Diese Seite konnte die App nicht selbst lesen')&&!html.includes('morgen'));
 html=legal({items:[news('alt',{topics:['Grundsteuer'],published:'2026-01-02'}),news('neu',{topics:['Vermietung']}),news('fremd'),news('gelesen',{topics:['Vermietung'],seen:'x'})]});
-assert(html.indexOf('Titel neu')<html.indexOf('Titel alt')&&html.indexOf('Titel fremd')>html.indexOf('Weitere Meldungen (1)'));
-assert.strictEqual(run('legalPending().length'),2);assert(run('nextTasks().some(t=>t.text.startsWith("2 neue Meldungen"))'));
+assert(html.indexOf('Titel neu')<html.indexOf('Titel alt')&&!html.includes('Titel fremd'));
+run(`act('legalScope:all')`);assert(get('#legalPage').innerHTML.includes('Titel fremd'));run(`act('legalScope:mine')`);
+assert(!legal({items:[news('t',{title:'Terminvorschau Januar',topics:['Vermietung']})]}).includes('Terminvorschau'));legal({items:[news('alt',{topics:['Grundsteuer']}),news('neu',{topics:['Vermietung']}),news('gelesen',{topics:['Vermietung'],seen:'x'})]});
+assert.strictEqual(run('legalPending().length'),2);run(`page='Rechtsquellen';renderLegalSettings()`);assert(get('#legalSettings').innerHTML.includes('2 neue Meldungen für Vermieter'));
 assert(legal({items:[news('b',{title:'<img src=x>',topics:['Vermietung']})]}).includes('&lt;img'));
 assert.strictEqual(run(`legalKind({source:'bgbl',title:'Verordnung über Heizkosten'})[0]`),'Neue Verordnung');
 assert.strictEqual(run(`legalSafeLink('https://example.org/')`),'#');

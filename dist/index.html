@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ImmoSteuer Cockpit</title><link rel="stylesheet" href="style.css"></head><body><aside><div class="brand"><div class="logo">IS</div><div>ImmoSteuer<small>IMMOBILIEN · STEUERN</small><small id="appVersion" class="app-version"></small></div></div><div id="modeSwitch" class="store-switch" hidden></div><div class="navlabel">ARBEITSBEREICH</div><nav id="nav"></nav><div class="sidebottom"><span class="dot"></span> <span id="storeInfo"></span><button type="button" id="theme" class="theme-button"></button></div></aside><main><div id="updateNotice" class="update-notice" role="status" hidden></div><p id="versionWarning" class="note caution" role="alert" hidden></p><header><div><h1 id="title"></h1></div></header><div class="pagebar"><div id="subnav" class="subnav" role="navigation" aria-label="Unterseiten"></div><div class="actions" id="pageActions"></div><div id="yearBox"></div></div><div id="content"></div></main><dialog id="modal"><form id="modalform"><div id="modalcontent"></div></form></dialog><dialog id="assistantDialog" class="assistant-dialog" aria-labelledby="assistantDialogTitle"><div class="toolbar"><h2 id="assistantDialogTitle">Assistent</h2><button id="assistantClose" type="button" aria-label="Assistent schließen">Schließen</button></div><div id="assistantDialogBody"></div></dialog><button id="assistantQuick" class="assistant-quick" type="button" aria-label="Assistent öffnen">Assistent</button><div id="toast" role="status"></div>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ImmoSteuer Cockpit</title><link rel="stylesheet" href="style.css"></head><body><aside><div class="brand"><div class="logo">IS</div><div>ImmoSteuer<small>IMMOBILIEN · STEUERN</small><small id="appVersion" class="app-version"></small></div></div><div id="modeSwitch" class="store-switch" hidden></div><nav id="nav"></nav><div class="sidebottom"><small id="storeInfo"></small><button id="assistantQuick" class="assistant-quick" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Assistent</button><button type="button" id="theme" class="theme-button"></button></div></aside><main><div id="updateNotice" class="update-notice" role="status" hidden></div><p id="versionWarning" class="note caution" role="alert" hidden></p><header><div><h1 id="title"></h1></div></header><div class="pagebar"><div id="subnav" class="subnav" role="navigation" aria-label="Unterseiten"></div><div class="actions" id="pageActions"></div><div id="yearBox"></div></div><div id="content"></div></main><dialog id="modal"><form id="modalform"><div id="modalcontent"></div></form></dialog><dialog id="assistantDialog" class="assistant-dialog" aria-labelledby="assistantDialogTitle"><div class="toolbar"><h2 id="assistantDialogTitle">Assistent</h2><button id="assistantClose" type="button" aria-label="Assistent schließen">Schließen</button></div><div id="assistantDialogBody"></div></dialog><div id="toast" role="status"></div>
 <script src="tax-year-rules.js"></script>
 <script src="js/core.js" defer></script>
 <script src="js/version.js" defer></script>
@@ -7,8 +7,12 @@
 <script src="js/state.js" defer></script>
 <script src="js/lists.js" defer></script>
 <script src="js/menu.js" defer></script>
+<script src="js/owners.js" defer></script>
 <script src="js/setup.js" defer></script>
 <script src="js/taxes.js" defer></script>
+<script src="js/hints.js" defer></script>
+<script src="js/margin.js" defer></script>
+<script src="js/reports.js" defer></script>
 <script src="js/pages.js" defer></script>
 <script src="js/master-data.js" defer></script>
 <script src="js/data-import.js" defer></script>
@@ -19,7 +23,7 @@
 <script src="js/onboarding.js" defer></script>
 <script src="js/receipts.js" defer></script>
 <script src="js/documents.js" defer></script>
-<script src="js/analysis.js" defer></script>
+<script src="js/years.js" defer></script>
 <script src="js/legal.js" defer></script>
 <script src="js/assistant.js" defer></script>
 <script src="js/voice.js" defer></script>

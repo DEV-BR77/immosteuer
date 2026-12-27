@@ -7,7 +7,7 @@ const streetNames=['Lindenstraße 8','Parkweg 12','Gartenstraße 3','Birkenweg 4
 function makeDemo(audience){
  const d=fullDemo();if(!audience||audience.business||!Object.values(audience).some(Boolean))return d;
  d.vehicles=[];d.entries=d.entries.filter(e=>!e.vehicleId);if(audience.landlord)return d;
- d.objects=[];d.entries=[];d.master={};d.houseYears={};
+ d.objects=[];d.entries=[];d.master={};d.houseYears={};d.ownerTax={};
  const add=(date,kind,category,label,amount,supplier='')=>d.entries.push({id:id(),date,object:'',unit:'',kind,category,label,amount,supplier,demo:true,planned:false});
  for(let m=1;m<=12;m++)add(`2026-${String(m).padStart(2,'0')}-28`,'Einnahme','Sonstige Einnahme','Nettogehalt · Muster',2850);
  add('2026-02-10','Ausgabe','Arbeitsmittel und Ausstattung','Bürostuhl · Muster',249,'Muster-Möbelhaus');add('2026-05-19','Ausgabe','Arbeitsmittel und Ausstattung','Fachbuch · Muster',59.9,'Muster-Buchhandlung');add('2026-09-03','Ausgabe','Beratung und Büro','Fortbildung · Muster',420,'Muster-Akademie');
@@ -18,7 +18,7 @@ function addDemoTenants(d){
  const first=['Anna','Ben','Clara','David','Eva','Felix','Greta','Hannes'],last=['Musterfrau','Beispiel','Probst','Testmann'];
  const table=d.master={'Vermieter':[{'Vermieter-ID':'V-001',Typ:'Privatperson','Name / Firma':'Erika Muster','Straße und Hausnummer':'Musterweg 1',PLZ:'12345',Ort:'Musterstadt'}],'Häuser':[],'Wohnungen':[],'Mieter':[],'Mietverträge':[],'Vertragspartner':[]};
  for(const [i,o] of d.objects.entries()){
-  o.ownerId='V-001';table['Häuser'].push({'Haus-ID':o.id,'Vermieter-ID':'V-001',Bezeichnung:o.name,Baujahr:1958+i*7,Erwerbsdatum:`${i===7?2025:2012+i}-0${1+i}-01`,'Kaufpreis EUR':310000+i*18000,'Nebenkosten Kauf EUR':27000+i*1500,'Grundstücksanteil %':20,'Entfernung km':6+i*3});
+  o.ownerId='V-001';table['Häuser'].push({'Haus-ID':o.id,'Vermieter-ID':'V-001',Bezeichnung:o.name,Baujahr:1958+i*7,Bundesland:i<5?'Hessen':'Bayern',Erwerbsdatum:`${i===7?2025:2012+i}-0${1+i}-01`,'Kaufpreis EUR':310000+i*18000,'Nebenkosten Kauf EUR':27000+i*1500,'Grundstücksanteil %':20,'Entfernung km':6+i*3});
   for(const y of [2026,2027])((d.houseYears||={})[y]||={})[o.id]={interest:3900+i*260,trips:12};
   for(const [j,unit] of o.units.entries()){
    const no=String(i*4+j+1).padStart(3,'0'),rent=rentMatrix[i][j];
@@ -28,13 +28,17 @@ function addDemoTenants(d){
    table['Vertragspartner'].push({'Vertrag-ID':'MV-'+no,'Mieter-ID':'M-'+no,Rolle:'Hauptmieter'});
   }
  }
+ // Eine Wohnung ist günstig an die Familie vermietet, damit die Demo auch dazu einen Hinweis zeigt.
+ Object.assign(table['Mietverträge'][3],{Angehörige:true,'Übliche Miete EUR':840});
 }
-function fullDemo(){const d={master:{},vehicles:[],objects:streetNames.map((name,i)=>({id:String.fromCharCode(97+i),name,units:['WE 01','WE 02','WE 03','WE 04']})),entries:[],docs:[],templates:[],reviews:{},profile:'offen',analysisFacts:{},demoVersion:2};for(let y of [2026,2027])for(let m=1;m<=12;m++)for(let [i,o] of d.objects.entries())for(let [j,u] of o.units.entries())d.entries.push({id:id(),date:`${y}-${String(m).padStart(2,'0')}-01`,object:o.id,unit:u,kind:'Einnahme',category:'Kaltmiete',label:y===2027?'Miete · Planung':'Miete · Muster',amount:rentMatrix[i][j],demo:true,planned:y===2027});addDemoTenants(d);addDemoCosts(d);return d}
+function fullDemo(){const d={ownerTax:{'V-001':{income:140000,filing:'single'}},master:{},vehicles:[],objects:streetNames.map((name,i)=>({id:String.fromCharCode(97+i),name,units:['WE 01','WE 02','WE 03','WE 04']})),entries:[],docs:[],templates:[],reviews:{},profile:'offen',analysisFacts:{},demoVersion:2};for(let y of [2026,2027])for(let m=1;m<=12;m++)for(let [i,o] of d.objects.entries())for(let [j,u] of o.units.entries())d.entries.push({id:id(),date:`${y}-${String(m).padStart(2,'0')}-01`,object:o.id,unit:u,kind:'Einnahme',category:'Kaltmiete',label:y===2027?'Miete · Planung':'Miete · Muster',amount:rentMatrix[i][j],demo:true,planned:y===2027});addDemoTenants(d);addDemoCosts(d);return d}
 function addDemoCosts(d){
  if(d.demoCostVersion===1)return;
  d.vehicles=[{id:'demo-pkw',name:'Muster-Pkw',type:'Pkw',purchaseDate:'2025-12-01',price:40000,listPrice:40000,life:6,share:70,demo:true},{id:'demo-werkstatt',name:'Muster-Werkstattwagen',type:'Werkstattwagen (2 Sitze)',purchaseDate:'2025-12-01',price:25000,listPrice:25000,life:9,share:100,demo:true}];
  function expense(y,m,object,category,label,amount,supplier,vehicleId=''){d.entries.push({id:id(),date:`${y}-${String(m).padStart(2,'0')}-15`,object,unit:'',kind:'Ausgabe',category,label,amount,supplier,vehicleId,demo:true,planned:y===2027})}
  for(const v of d.vehicles)expense(2025,12,'','Fahrzeuganschaffung',v.name,v.price,'Muster-Autohaus',v.id);
+ // Nur im Vorjahr gebucht: Die Demo zeigt daran, wie die App fehlende Kosten findet.
+ expense(2025,10,'b','Heizung','Heizungswartung · Muster',240,'Muster-Heizungsbau');
  for(const y of [2026,2027])for(let m=1;m<=12;m++){
   for(const [i,o] of d.objects.entries()){
    expense(y,m,o.id,'Gebäudebetrieb','Allgemeinstrom / Wasser',95+i*7,'Muster-Versorgung');

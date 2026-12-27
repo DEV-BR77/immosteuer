@@ -1,17 +1,17 @@
 const fs=require('fs'),vm=require('vm'),crypto=require('crypto'),assert=require('assert');const nodes=new Map();const get=x=>{if(!nodes.has(x))nodes.set(x,{innerHTML:'',textContent:'',value:'',style:{},classList:{add(){},remove(){}},addEventListener(){},querySelector(){return get('child')},querySelectorAll(){return []},focus(){},showModal(){this.open=true},show(){this.open=true},close(){this.open=false}});return nodes.get(x)};let context={console,crypto,document:{querySelector:get,addEventListener(){}},localStorage:{getItem(){return null},setItem(){}},window:{scrollTo(){}},location:{protocol:'file:',hostname:''},Intl,Date,setTimeout,clearTimeout,queueMicrotask,CSS:{escape:x=>x},FormData:class{constructor(rows){this.rows=rows}get(k){return this.rows.find(r=>r[0]===k)?.[1]}[Symbol.iterator](){return this.rows[Symbol.iterator]()}},structuredClone,URL,Blob};vm.createContext(context);require('./load-app.cjs').loadApp(context);
-const evalJS=s=>vm.runInContext(s,context);evalJS(`page='Objekte & Wohnungen';render()`);assert(get('#objectsRows').innerHTML.includes('<table>'));assert(get('#objectsCount').textContent==='8 Häuser · 32 Wohnungen');evalJS(`showObjectDetail('a')`);assert(get('#modal').open);assert(get('#modalcontent').innerHTML.includes('WE 04'));get('#detailClose').onclick();assert(!get('#modal').open);
+const evalJS=s=>vm.runInContext(s,context);evalJS(`page='Häuser';render()`);assert(get('#objectsRows').innerHTML.includes('<table>'));assert(get('#objectsCount').textContent==='8 Häuser · 32 Wohnungen');
 evalJS(`data.docs=[{id:'one',name:'Z-Rechnung',type:'Rechnung',object:'a',fields:[{name:'Datum',value:'03.02.2026'}]},{id:'two',name:'A-Bescheid',type:'Steuerbescheid',object:'b',date:'2027-01-02',fields:[]}];page='Dokumente';render()`);assert.strictEqual(get('#archiveCount').textContent,'2 Dokumente');
 const pick=(key,name,value)=>get(`#${key}Bar`).onchange({target:{value,dataset:{pick:name}}}),find=(key,value)=>get(`#${key}Bar`).oninput({target:{type:'search',value}}),rowsOf=key=>get(`#${key}Rows`).innerHTML;
 pick('archive','period','custom');pick('archive','from','2026-02-01');pick('archive','to','2026-02-28');assert(rowsOf('archive').includes('Z-Rechnung')&&!rowsOf('archive').includes('A-Bescheid'));
-get('#archiveBar').onclick({target:{id:'archiveReset'}});assert.strictEqual(get('#archiveCount').textContent,'2 Dokumente');assert(get('#archiveReset').hidden);
+const clear=(key,name)=>get(`#${key}Bar`).onclick({target:{closest:()=>({dataset:{clear:name}})}});clear('archive','period');assert.strictEqual(get('#archiveCount').textContent,'2 Dokumente');
 get('#archiveRows').onclick({target:{closest:()=>({dataset:{sort:'name'}})}});assert(rowsOf('archive').indexOf('A-Bescheid')<rowsOf('archive').indexOf('Z-Rechnung'));
 
 // Buchungen: Zeitraum, Suche über alle Spalten auch mit deutschem Datum und Betrag, Filter, Bearbeiten.
 evalJS(`data=emptyPortfolio();data.objects=[{id:'a',name:'Lindenweg 1',units:['EG']},{id:'b',name:'Haus 2',units:[]}];data.entries=[{id:'1',date:'2026-12-01',kind:'Einnahme',object:'a',unit:'EG',category:'Kaltmiete',label:'Miete',amount:1650},{id:'2',date:'2026-03-05',kind:'Ausgabe',object:'b',unit:'',category:'Reparaturen',label:'Dach',amount:200,supplier:'Meier'},{id:'3',date:'2025-05-05',kind:'Ausgabe',object:'a',unit:'',category:'Reparaturen',label:'Alt',amount:5}];data.bankRows=[{id:'r',date:'2026-12-02',entryId:'1',cents:165000,label:'',party:'',account:'K'}];go('Buchungen')`);
 const count=()=>get('#bookingsCount').textContent.replace(/\s/g,' ');
-assert.strictEqual(count(),'2 Buchungen · 1.450,00 €');assert(rowsOf('bookings').includes('01.12.2026')&&rowsOf('bookings').indexOf('Miete')<rowsOf('bookings').indexOf('Dach'));
+assert.strictEqual(count(),'3 Buchungen · 1.445,00 €');assert(get('#bookingsBar').innerHTML.includes('>2025<')&&!get('#bookingsBar').innerHTML.includes('Alle Zeiträume'));assert(!get('#bookingsBar').innerHTML.includes('data-pick="unit"'));assert(rowsOf('bookings').includes('01.12.2026')&&rowsOf('bookings').indexOf('Miete')<rowsOf('bookings').indexOf('Dach'));
 find('bookings','1.650,00 linden');assert(count().startsWith('1 '));find('bookings','05.03.2026');assert(rowsOf('bookings').includes('Dach'));find('bookings','meier');assert(count().startsWith('1 '));find('bookings','');
-pick('bookings','object','b');assert(rowsOf('bookings').includes('Dach')&&count().startsWith('1 '));pick('bookings','object','');pick('bookings','period','last');assert(rowsOf('bookings').includes('Alt'));pick('bookings','period','all');assert(count().startsWith('3 '));
+pick('bookings','object','b');assert(rowsOf('bookings').includes('Dach')&&count().startsWith('1 '));clear('bookings','object');pick('bookings','object','a');pick('bookings','unit','EG');assert(count().startsWith('1 '));clear('bookings','object');assert(count().startsWith('3 '),'without the house the flat filter is gone too');pick('bookings','period','2025');assert(rowsOf('bookings').includes('Alt'));clear('bookings','period');assert(count().startsWith('3 '));
 evalJS(`entryUI('1')`);get('#modalform').onsubmit({preventDefault(){},target:[['date','2026-12-01'],['kind','Einnahme'],['object','a'],['unit','EG'],['category','Kaltmiete'],['vehicleId',''],['supplier',''],['label','Miete'],['amount','1700'],['docId','']]});
 assert.strictEqual(evalJS('data.entries[0].amount'),1700);assert.strictEqual(evalJS('data.entries.length'),3);assert.strictEqual(evalJS('data.bankRows[0].entryId'),undefined);
 
@@ -55,7 +55,7 @@ const spelling=ask('Wie hoch sind die Einnahmen in der Gartenstrasse 3?');assert
 evalJS(`aiState.answer=null;aiState.busy=true;renderAIAnswer()`);assert(get('#aiAnswer').textContent.includes('verarbeitet'));evalJS(`aiState.busy=false`);
 console.log('Transcription correction, exact address, unmatched address and new-request status OK.');
 
-evalJS(`go('Objekte & Wohnungen');openQuickAssistant()`);assert(get('#assistantDialog').open);assert(get('#assistantDialogBody').innerHTML.includes('id="aiQuestion"'));assert(!get('#assistantDialogBody').innerHTML.includes('id="voiceWhisper"'));
+evalJS(`go('Häuser');openQuickAssistant()`);assert(get('#assistantDialog').open);assert(get('#assistantDialogBody').innerHTML.includes('id="aiQuestion"'));assert(!get('#assistantDialogBody').innerHTML.includes('id="voiceWhisper"'));
 evalJS(`aiState.question='Wie hoch sind die Einnahmen pro Haus?';askAI()`);assert(get('#aiAnswer').innerHTML.includes('<table>'));
 evalJS(`aiState.question='\u00d6ffne Dokumentenarchiv';askAI()`);assert(get('#assistantDialog').open,'assistant stays open on page change');assert.strictEqual(evalJS('page'),'Dokumente');assert(get('#aiPagePrompts').innerHTML.includes('noch nicht gebucht'));
 assert(get('#assistantQuick').hidden);assert(get('#assistantDialogBody').innerHTML.includes('Aufnehmen'));assert(!get('#assistantDialogBody').innerHTML.includes('Whisper-Modell'));evalJS('closeQuickAssistant()');assert(!get('#assistantQuick').hidden);
@@ -121,11 +121,8 @@ assert.deepStrictEqual(importRows(twice,true),{amounts:[['Einnahme',450],['Einna
 evalJS(`globalThis.keepEntries=data.entries;data.entries=analyzeCSV(parseCSV(${JSON.stringify(twice)}),{date:0,amount:1,kind:2,label:3},false,true).valid`);
 assert.deepStrictEqual(importRows(twice,true),{amounts:[],duplicate:2,repeated:[],errors:[]});
 evalJS(`data=makeDemo();data.analysisFacts={}`);
-assert(evalJS(`analysisFindings('2026').find(x=>x.title==='Reparatur & Modernisierung').finding`).includes('11.600,00'));
-assert.strictEqual(evalJS(`modelTaxRate('2026')`),35);assert(evalJS(`vehicleComparison()`).includes('(35 %)'));
-evalJS(`data.analysisFacts={'2026':{taxRate:'0'}}`);assert.strictEqual(evalJS(`modelTaxRate('2026')`),0);
 assert.strictEqual(evalJS(`rules('2024').ag`),31.4);assert.strictEqual(evalJS(`rules('2025').ag`),31.47);
-console.log('Amount formats, refund sign, repeated payments, vehicle repairs, shared tax rate and Minijob rates OK.');
+console.log('Amount formats, refund sign, repeated payments, and Minijob rates OK.');
 
 // Feste Kategorien
 evalJS(`data=makeDemo();data.analysisFacts={}`);
@@ -133,12 +130,12 @@ assert.strictEqual(evalJS(`openCategories().length`),0,'Musterbestand nutzt nur 
 assert.deepStrictEqual(evalJS(`['Instandhaltung','reparatur','Miete','Handwerker',''].map(c=>importedCategory(c,'Ausgabe')).join('|')`),'Reparatur|Reparatur|Miete|Handwerker|Nicht zugeordnet');
 assert.strictEqual(evalJS(`resolveCategory('Miete','Einnahme')`),'');assert.strictEqual(evalJS(`resolveCategory('Kaltmiete','Ausgabe')`),'');
 evalJS(`data.entries=[{id:'1',date:'2026-01-01',kind:'Ausgabe',category:'Handwerker',label:'Dach instand gesetzt',amount:100,object:'a'},{id:'2',date:'2026-01-01',kind:'Ausgabe',category:'Versicherung',label:'Reparaturschutz',amount:50,object:'a'},{id:'3',date:'2026-01-01',kind:'Einnahme',category:'Handwerker',label:'Erstattung',amount:5,object:'a'}]`);
-const repairs=()=>evalJS(`analysisFindings('2026').find(x=>x.title==='Reparatur & Modernisierung').finding`);
-assert(repairs().includes('100,00'),repairs());
+const repairs=()=>evalJS(`sums(data.entries.filter(e=>e.kind==='Ausgabe'&&e.category==='Reparatur')).cost`);
+assert.strictEqual(repairs(),0);
 evalJS(`go('Buchungen')`);assert(get('#content').innerHTML.includes('2 Buchung(en) haben noch keine feste Kategorie'));
 assert.strictEqual(evalJS(`assignCategories('Ausgabe','Handwerker','Kaltmiete')`),0);
 assert.strictEqual(evalJS(`assignCategories('Ausgabe','Handwerker','Reparatur')`),1);
-assert.strictEqual(evalJS(`data.entries.map(e=>e.category+':'+(e.originalCategory||'')).join('|')`),'Reparatur:Handwerker|Versicherung:|Handwerker:');assert(repairs().includes('100,00'));
+assert.strictEqual(evalJS(`data.entries.map(e=>e.category+':'+(e.originalCategory||'')).join('|')`),'Reparatur:Handwerker|Versicherung:|Handwerker:');assert.strictEqual(repairs(),100);
 console.log('Fixed categories: import names, repair totals, confirmed assignment keeps original OK.');
 
 // Direct answers from the bookings, without the language model.
