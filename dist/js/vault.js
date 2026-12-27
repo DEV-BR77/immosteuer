@@ -66,8 +66,11 @@ async function deleteBrowserVault(){
 async function lockVault(){await vaultQueue;if(vaultError)return notice('Speicherfehler: Tresor bleibt geöffnet.');vaultSession++;vaultKey=null;vaultSalt=null;vaultSaved='';vaultRevision=0;assistantEpoch++;stopAssistantMedia();if(quickOpen)closeQuickAssistant();aiState={answer:null,question:'',busy:false,health:null,knowledge:null,selected:new Set(),useContext:true,fromVoice:false};loadToken++;if(pdf?.destroy)Promise.resolve(pdf.destroy()).catch(()=>{});pdf=null;sourceImage=null;textItems=[];docText='';selected=null;drawing=null;current=null;letterDraft='';data=emptyPortfolio();page='Übersicht';filter='';archiveFilters.q='';archiveFilters.object='';$('#modal').close();$('#modalcontent').innerHTML='';$('#toast').textContent='';vaultScreen()}
 async function makeVaultBackup(){
  if(!vaultKey)throw Error('Tresor zuerst entsperren.');await vaultQueue;if(vaultError)throw Error('Daten nicht vollständig gespeichert.');
- const files={};for(const d of data.docs){if(d.generated||d.demo)continue;const stored=await fileOp('get',d.id);if(!stored)throw Error('Archivdatei fehlt: '+d.name);files[d.id]=stored}
- return {format:'immosteuer-vault-backup-v1',created:new Date().toISOString(),metadata:(await localApi('/api/vault',undefined,FILE_TIMEOUT)).metadata,files}
+ // Metadaten und Belegliste müssen aus demselben Tresorstand kommen, sonst lässt sich die Sicherung nicht wiederherstellen.
+ const revision=vaultRevision,docs=JSON.parse(vaultSaved).docs,stored=await localApi('/api/vault',undefined,FILE_TIMEOUT);
+ if(stored.revision!==revision)throw Error('Der Datentresor wurde inzwischen geändert. Bitte die Seite neu laden und die Sicherung wiederholen.');
+ const files={};for(const d of docs){if(d.generated||d.demo)continue;const file=await fileOp('get',d.id);if(!file)throw Error('Archivdatei fehlt: '+d.name);files[d.id]=file}
+ return {format:'immosteuer-vault-backup-v1',created:new Date().toISOString(),metadata:stored.metadata,files}
 }
 async function exportVaultBackup(){try{const text=JSON.stringify(await makeVaultBackup());download('immosteuer-sicherung-'+new Date().toISOString().replaceAll(':','-')+'.json',text,'application/json');notice(text.length>MAX_BACKUP?'Sicherung erstellt, aber größer als 250 MB. Sie lässt sich in dieser Version nicht wiederherstellen.':'Verschlüsselte Sicherung erstellt. Passwort separat sicher aufbewahren.')}catch(e){notice('Sicherung fehlgeschlagen: '+e.message)}}
 const MAX_BACKUP=250_000_000; // muss zu MAX_BACKUP_BODY in server/app.py passen
