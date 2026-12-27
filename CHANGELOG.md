@@ -8,6 +8,14 @@ Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheite
 
 **Kurz gesagt:** Beim ersten Start wählst du Demo oder eigene Daten, und die App führt dich durch die Einrichtung. Das Menü ist aufgeräumt, der Assistent ist auf jeder Seite da, und deine Daten liegen verschlüsselt auf deinem Rechner.
 
+### Belege lesen sich selbst aus (2026-12-27)
+
+- Keine Vorlage mehr auswählen: Die App erkennt den Lieferanten am Beleg und füllt die Felder aus. Das gilt für PDF-Dateien, Scans und Fotos, auch über mehrere Seiten.
+- Korrekturen merkt sich die App je Lieferant und wendet sie beim nächsten Beleg an. Früher gespeicherte Vorlagen gelten weiter.
+- Feld anklicken und im Beleg einen Rahmen ziehen genügt. Die Beschriftung vor dem Wert wird nicht mehr mit übernommen.
+- **Speichern und buchen** öffnet gleich die Buchung mit Vorschlägen für Kategorie, Haus, Wohnung und Fahrzeug aus früheren Buchungen dieses Lieferanten.
+- Hinweis bei einer Rechnung, die schon gespeichert ist.
+
 ### Dokumentation (2026-12-27)
 
 - README neu geschrieben: Herunterladen, Starten, Aktualisieren und Hilfe ohne Fachbegriffe, mit Bildern. Technisches steht jetzt in [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md).

@@ -50,11 +50,9 @@ Alle bereits vereinbarten Funktionen gehören zum Umsetzungsumfang. Diese Liste 
 - Offen davor: `update.cmd`, das die neue Version lädt, vorher sichert und den Ordner `data` unverändert lässt (bis dahin Anleitung in der README); Test auf einem fremden Windows-Rechner; Verschlüsselung der Wissensnotizen; Lizenz für den Quellcode; Freigabe für echte Daten.
 - Danach `release/0.3.0` und `feature/local-ollama` löschen, beide sind vollständig in 0.4.0 enthalten.
 
-## Belege automatisch auslesen (Anforderung vom 27.12.2026)
-- Ziel: Belege werden beim Import ohne Auswahl einer Vorlage ausgelesen. Ein einmal angelernter Lieferant wird beim nächsten Beleg selbst erkannt; Korrekturen werden für diesen Lieferanten gemerkt, ebenso Kategorie, Haus und Fahrzeug als Vorschlag. Übernahme weiterhin erst nach Bestätigung.
-- Stand heute: Texterkennung läuft beim Import automatisch. HORNBACH und GLOBUS sind fest eingebaut, bei anderen Belegen werden nur übliche Bezeichnungen wie „Rechnungsbetrag“ gesucht. Angelernte Vorlagen müssen von Hand gewählt werden und merken sich keinen Lieferanten. Die Kategorie wird nicht vorgeschlagen.
-- Befunde aus dem Windows-Test: Bei HORNBACH bleibt die Rechnungsnummer leer. Beim Anlernen eines Bereichs wird die Beschriftung mit übernommen („Auftragsnummer: …“ statt nur der Nummer). Beschriftungen vor dem Wert abtrennen; jede Korrektur von Hand als solche erkennen und für den Lieferanten speichern.
-- Vorgeschlagene Einordnung: eigenes Paket nach Einstieg und Menü, vor Mieterverwaltung und Bankimport.
+## Belege automatisch auslesen
+- Umgesetzt: Lieferant selbst erkennen, Fundstellen und Korrekturen je Lieferant merken, Buchungsvorschlag, Warnung vor doppelten Rechnungen.
+- Offen: Test mit echten Belegen von HORNBACH und anderen (Rechnungsnummer), elektronische Rechnungen (XRechnung, ZUGFeRD), einzelne Rechnungspositionen (gehört zum Paket Lieferanten und Preise).
 
 ## Gesamtabnahme – Design und Seitenkonzept
 - Buchung erfassen (Hinweis vom 27.12.2026): Beim manuellen Erfassen gehört der Beleg dazu. Beleg direkt im Dialog hinzufügen oder auswählen, statt ihn vorher getrennt zu archivieren. Einnahme/Ausgabe und Kategorien übersichtlicher führen.
