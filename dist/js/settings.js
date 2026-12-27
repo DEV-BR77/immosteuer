@@ -65,13 +65,15 @@ function voiceSettings(){
   checkSetting('quick','Assistent zeigen','Links unten im Menü, auf jeder Seite.'),
   checkSetting('voice','Sprechen und vorlesen','Das Mikrofon hört nur zu, wenn du es anklickst.'),
   checkSetting('autoSpeak','Antworten von selbst vorlesen','Gilt, wenn Sprechen und Vorlesen an ist.')])}
+ <div id="modelCard">${settingsList('KI-Modelle',[settingsRow('Wird geladen …','','')])}</div>
  <div class="card"><h2>Falsch verstandene Wörter</h2><p class="muted">Versteht die App einen Namen beim Sprechen falsch, trägst du hier ein, was gemeint ist.</p><div id="voiceCorrectionRows">${voiceCorrectionRows()}</div>${voiceCorrectionFields('voiceSettings')}</div>
  <details class="advanced"><summary>Erweitert</summary>${settingsList('Verhalten',[
   checkSetting('tools','Mit deinen Zahlen rechnen','Der Assistent darf Buchungen nachschlagen und geprüfte Rechenwege nutzen.'),
-  checkSetting('semantic','Ähnliche Begriffe finden','Sucht in Dokumenten auch nach verwandten Wörtern. Braucht das Modell „Semantische Suche“.')])}
- <div class="card"><h2>KI- und Sprachmodelle</h2><div id="modelManager">Modellliste wird geladen …</div></div></details></div>`;
+  checkSetting('semantic','Ähnliche Begriffe finden','Sucht in Dokumenten auch nach verwandten Wörtern. Braucht das Modell „Dokumente durchsuchen“.'),
+  settingsRow('Spracherkennung läuft auf','Die Grafikkarte ist schneller, braucht aber eine NVIDIA-Karte mit eingerichtetem CUDA und cuDNN.',`<select id="voiceDevice" aria-label="Spracherkennung läuft auf">${opts([{value:'cpu',label:'Prozessor'},{value:'cuda',label:'Grafikkarte'}],data.voicePrefs?.device||'cpu')}</select>`)])}</details></div>`;
  C.querySelectorAll('[data-pref]').forEach(box=>box.onchange=()=>{data.assistantPrefs={...assistantPrefs(),[box.dataset.pref]:box.checked};saveSetting();updateQuickButton()});
- bindVoiceCorrections();modelManager();
+ $('#voiceDevice').onchange=e=>{data.voicePrefs={...data.voicePrefs,device:e.target.value};saveSetting()};
+ bindVoiceCorrections();refreshModels();
 }
 
 const LEGAL_DAYS=[{value:1,label:'Täglich'},{value:7,label:'Einmal pro Woche'},{value:14,label:'Alle zwei Wochen'},{value:30,label:'Einmal im Monat'}];

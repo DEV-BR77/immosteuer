@@ -14,7 +14,7 @@ html=show('Sicherung');assert(html.includes('Alle 5 Stunden')&&html.includes('Di
 get('#backupHours').onchange({target:{value:'0'}});assert.strictEqual(run('backupActive()'),false);assert.strictEqual(run('data.backupConfig.keep'),4);
 run(`data.objects=[{id:'h',name:'Haus',units:[]}]`);assert(/data-act="vaultRestore" disabled/.test(show('Sicherung')));
 html=show('Daten');assert(html.indexOf('Löschen')>html.indexOf('Excel')&&html.includes('data-act="reset"'));
-html=show('Assistent & Sprache');assert(html.indexOf('KI- und Sprachmodelle')>html.indexOf('Erweitert'));
+html=show('Assistent & Sprache');assert(html.indexOf('KI-Modelle')>0&&html.indexOf('KI-Modelle')<html.indexOf('Erweitert'));
 for(const page of run('Object.keys(SETTINGS_PAGES)')){html=show(page);assert(!/SQLite|Embedding|Repository|Entwicklungsstand|>Speichern</.test(html),page)}
 
 const news=(id,more)=>({id,source:'bfh-urteile',kind:'decisions',title:'Titel '+id,published:'2026-12-17',found:'2026-12-27T10:00:00Z',review:'Offen',url:'https://www.bundesfinanzhof.de/de/x/',topics:[],...more});

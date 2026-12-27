@@ -57,13 +57,13 @@ const ACTIONS={
 };
 async function act(action){
  const [key,...rest]=action.split(':'),value=rest.join(':');
- if([onboardingAction,setupAction,taxAction,hintsAction,marginAction,legalAction,rentAction].some(handle=>handle(key,value)))return;
+ if([onboardingAction,setupAction,taxAction,hintsAction,marginAction,legalAction,rentAction,modelAction].some(handle=>handle(key,value)))return;
  if(PAGE_ACTIONS[key])return go(PAGE_ACTIONS[key]);
  await ACTIONS[key]?.(value);
 }
 // Eine Jahresauswahl gilt nur im selben Menüpunkt. keepYear: Angaben für das gewählte Jahr ergänzen und zurückkehren.
 function go(p,keepYear=false){
- clearTimeout(modelPoll);const section=sectionOf(p)?.name;if(!keepYear&&(section==='Start'||section!==sectionOf(page)?.name))year=defaultYear();
+ const section=sectionOf(p)?.name;if(!keepYear&&(section==='Start'||section!==sectionOf(page)?.name))year=defaultYear();
  // Eine Auswahl wie „Diese Buchungen“ gilt nur für den einen Besuch.
  for(const state of Object.values(listStates))state.only=null;
  page=p;setupOpen=null;setupReturn='';setupSaid='';render();refreshAssistantPage();window.scrollTo(0,0);

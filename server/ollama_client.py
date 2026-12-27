@@ -34,6 +34,24 @@ def request(path: str, payload: dict | None = None, timeout: float = 5) -> dict:
         return json.load(response)
 
 
+def pull(name: str, progress) -> None:
+    """Download a model. progress(percent) is called while the largest file is loading."""
+    if not ensure_running():
+        raise RuntimeError('Ollama antwortet nicht')
+    body = json.dumps({'model': name, 'stream': True}).encode()
+    req = urllib.request.Request(OLLAMA_URL + '/api/pull', data=body, headers={'Content-Type': 'application/json'})
+    last = {}
+    with OPENER.open(req, timeout=600) as response:  # the timeout applies to each read, not to the whole download
+        for line in response:
+            last = json.loads(line)
+            if last.get('error'):
+                raise RuntimeError('Ollama meldet einen Fehler')
+            if last.get('total', 0) > 50_000_000:
+                progress(int(100 * last.get('completed', 0) / last['total']))
+    if last.get('status') != 'success':
+        raise RuntimeError('Ollama meldet keinen erfolgreichen Download')
+
+
 def is_running() -> bool:
     try:
         request('/api/tags', timeout=3)

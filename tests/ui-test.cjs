@@ -19,7 +19,7 @@ assert.strictEqual(evalJS('data.entries[0].amount'),1700);assert.strictEqual(eva
 assert.strictEqual(get('#yearBox').innerHTML,'');evalJS(`go('Steuern sparen')`);assert(get('#yearBox').innerHTML.includes('2025'));evalJS(`year='2025';go('Fahrzeuge')`);assert.strictEqual(evalJS('year'),'2025');evalJS(`go('Übersicht')`);assert.strictEqual(evalJS('year'),'2026');
 evalJS(`data.entries=data.entries.filter(e=>e.date<'2026');data.bankRows=[];go('Übersicht')`);assert.strictEqual(evalJS('year'),'2025');assert(get('#content').innerHTML.includes('Für 2026 ist noch nichts eingetragen'));evalJS(`listStates={};`.replace('listStates={}','for(const k in listStates)delete listStates[k]')+`go('Buchungen')`);assert(rowsOf('bookings').includes('Alt'));
 evalJS(`data=makeDemo();go('Übersicht')`);
-evalJS(`page='Assistent & Sprache';render()`);assert(get('#content').innerHTML.includes('KI- und Sprachmodelle'));
+evalJS(`page='Assistent & Sprache';render()`);assert(get('#content').innerHTML.includes('KI-Modelle'));
 assert(evalJS(`docDate({fields:[{name:'Datum',value:'1.2.2026'}]})`)==='2026-02-01');console.log('UI logic: compact object list, detail dialog, archive filters and sort, date parsing, settings markup OK. DOM mock, not browser rendering.');
 
 const csvCheck=evalJS(`JSON.stringify((()=>{let p=parseCSV('Datum;Objekt;Einheit;Art;Betrag;Beschreibung\\n01.01.2026;CSV-Haus;WE 01;Einnahme;500,00;"Text; mit Semikolon"\\n01.01.2026;CSV-Haus;WE 01;Einnahme;500,00;"Text; mit Semikolon"');let r=analyzeCSV(p,{date:0,object:1,unit:2,kind:3,amount:4,label:5},true);return {valid:r.valid.length,dup:r.duplicate,errors:r.errors.length,newObjects:r.newObjects}})())`);assert.deepStrictEqual(JSON.parse(csvCheck),{valid:1,dup:1,errors:0,newObjects:1});
@@ -101,15 +101,12 @@ assert(printed.includes('&lt;script&gt;test&lt;/script&gt;'));
 assert(!printed.includes('<script>test</script>'));
 console.log('Legal archive printable source attribution, implementation version and escaping OK.');
 
-// Compact model settings: closed by default, persisted model and missing-model state.
-const modelHtml=evalJS("modelManagerMarkup({job:{status:'idle'},models:[{kind:'llm',name:'qwen3:4b',active:true,installed:true},{kind:'whisper',name:'small',installed:true},{kind:'whisper',name:'medium',installed:false},{kind:'piper',name:'test-voice',installed:true}]},{whisper:'medium',device:'cuda'},false,new Set(['whisper']))");
-assert(modelHtml.includes('data-model-group="whisper" open'));
-assert(modelHtml.includes('data-model-group="llm" >'));
-assert(modelHtml.includes('Nicht installiert'));
-assert(modelHtml.includes('NVIDIA CUDA'));
-assert(modelHtml.indexOf('managerDevice')<modelHtml.indexOf('data-model-group="piper"'));
-assert(modelHtml.includes('data-model-install="whisper|medium"'));
-console.log('Compact model groups, selection, missing installed model and hardware placement OK.');
+// KI-Modelle: eine Zeile je Aufgabe, fehlendes Modell, Auswahl mit Empfehlung und Fortschritt.
+evalJS(`modelState={hardware:{memory:32,graphics:12},job:{status:'running',kind:'llm',name:'qwen3:8b',percent:40},models:[{kind:'llm',name:'qwen3:4b',title:'Schnell',text:'',gb:2.5,active:true,installed:true},{kind:'llm',name:'qwen3:8b',title:'Gründlich',text:'',gb:5.2,recommended:true},{kind:'whisper',name:'small',title:'Klein',text:'',gb:.5,installed:true},{kind:'whisper',name:'medium',title:'Genauer',text:'',gb:1.5}]};data.voicePrefs={whisper:'medium'}`);
+const rowsHtml=evalJS('modelRows()'),choice=evalJS(`modelChoices('llm')`);
+assert(rowsHtml.includes('Fragen beantworten')&&rowsHtml.includes('40 %')&&rowsHtml.includes('noch nicht geladen'));
+assert(choice.includes('Empfohlen')&&choice.includes('5,2 GB')&&choice.includes('Ausgewählt')&&choice.includes('disabled'));
+console.log('Model rows, recommendation and download progress OK.');
 
 // Regressionen aus der Codeprüfung vom 27.12.2026
 for(const [text,value] of [['1.234',1234],['1.234,50',1234.5],['1234.5',1234.5],['1,234.50',1234.5],['-12.345.678',-12345678],['450',450]])assert.strictEqual(evalJS(`csvAmount(${JSON.stringify(text)})`),value,text);

@@ -3,7 +3,7 @@ from pathlib import Path
 from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'server'))
-import app,model_manager,voice
+import app,model_manager,ollama_client,voice
 
 class BackendTests(unittest.TestCase):
  def setUp(self):
@@ -32,13 +32,24 @@ class BackendTests(unittest.TestCase):
    with self.assertRaises(RuntimeError):app.process_chat(self.db,self.seed,'qwen3:4b',{'question':'AfA','year':'2026'})
  def test_untrusted_model_not_allowed(self):
   self.assertFalse(app.installed_model('arbitrary:cloud'))
-  with self.assertRaises(ValueError):model_manager.start_download(self.root,'llm','arbitrary:cloud',app.ollama)
+  with self.assertRaises(ValueError):model_manager.start_download(self.root,'llm','arbitrary:cloud')
   with self.assertRaises(ValueError):voice.transcribe(self.root,'data','audio/webm','other','cpu')
   with self.assertRaises(ValueError):voice.speak(self.root,'test','badvoice')
  def test_catalogue_and_config(self):
   result=model_manager.catalogue(self.root,lambda *a,**k:{'models':[{'name':'qwen3:4b'}]},'qwen3:4b')
-  self.assertEqual(len(result['models']),8);self.assertEqual(sum(m['installed'] for m in result['models']),1)
+  self.assertEqual(len(result['models']),9);self.assertEqual(sum(m['installed'] for m in result['models']),1)
   model_manager.write_config(self.root,model='qwen3:8b');self.assertEqual(json.loads((self.root/'config.json').read_text())['model'],'qwen3:8b')
+ def test_recommendation_and_download_progress(self):
+  self.assertEqual([model_manager.recommended('llm',gb) for gb in (0,8,12,24)],['qwen3:4b','qwen3:8b','qwen3:14b','qwen3:14b'])
+  self.assertEqual(model_manager.recommended('whisper',24),'small')
+  lines=[b'{"status":"pulling manifest"}',b'{"status":"x","total":100000000,"completed":25000000}',b'{"status":"success"}'];seen=[]
+  with patch.object(ollama_client,'ensure_running',return_value=True),patch.object(ollama_client.OPENER,'open',return_value=io.BytesIO(b'\n'.join(lines))):ollama_client.pull('qwen3:4b',seen.append)
+  self.assertEqual(seen,[25])
+  with patch.object(ollama_client,'ensure_running',return_value=True),patch.object(ollama_client.OPENER,'open',return_value=io.BytesIO(lines[0])):
+   with self.assertRaises(RuntimeError):ollama_client.pull('qwen3:4b',seen.append)
+  with patch.object(model_manager.shutil,'disk_usage',return_value=type('D',(),{'free':10**9})):
+   with self.assertRaisesRegex(ValueError,'Speicherplatz'):model_manager.start_download(self.root,'llm','qwen3:8b')
+  self.assertGreater(model_manager.hardware()['memory'],0)
  def test_spoken_currency_and_pauses(self):
   self.assertEqual(voice.speech_lines('Einnahmen: 201.120,00 \u20ac\n-12,05 Euro\n0,00 EUR'),['Einnahmen: 201120 Euro','minus 12 Euro und 5 Cent','0 Euro'])
   class FakePiper:
