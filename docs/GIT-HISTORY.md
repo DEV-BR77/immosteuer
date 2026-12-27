@@ -2,35 +2,41 @@
 
 Generiert aus den vorhandenen Git-Referenzen. Ein Push-Zeitpunkt ist nicht in einem normalen Commit gespeichert; Push-/PR-Ereignisse stehen in GitHub Actions.
 
+Snapshot auf Basis von HEAD `50a78d5` (vor dem Speichern dieser Datei).
+
 ## Branches / Release-Tags / Referenzen
 
 ```text
 feature/local-ollama 1df27f3 Add local AI, voice model manager and document workflows
-main af93247 Handle misheard query prefix, unknown addresses and pending responses (0.2.6)
-release/0.3.0 2c368c8 Plan secure tenant and landlord master data, batch documents and bank reconciliation
+main 50a78d5 Document branch strategy and refresh release-tagged Git history
+release/0.3.0 ecb51fd Plan secure tenant and landlord master data, batch documents and bank reconciliation
 origin/feature/local-ollama 1df27f3 Add local AI, voice model manager and document workflows
 origin/main a25f1b3 Refresh generated Git branch and merge history
-v0.1.0 20551b3 ImmoSteuer 0.1.0 - initial prototype
-v0.2.0 d913c9b ImmoSteuer 0.2.0 - local Ollama, voice and documents
-v0.2.1 96306ff ImmoSteuer 0.2.1 - OCR download fix
-v0.2.2 aa9bfd0 ImmoSteuer 0.2.2 - startup diagnostics
-v0.2.3 3a49875 ImmoSteuer 0.2.3 - Whisper compatibility
-v0.2.4 d2744cf ImmoSteuer 0.2.4 - natural speech and targeted answers
-v0.2.5 7d988f5 ImmoSteuer 0.2.5 - grouped data queries
-v0.2.6 c4465a6 ImmoSteuer 0.2.6 - address recognition and response status
+v0.1.0 4306523 ImmoSteuer 0.1.0 - initial prototype
+v0.2.0 caee171 ImmoSteuer 0.2.0 - local Ollama, voice and documents
+v0.2.1 12818db ImmoSteuer 0.2.1 - OCR download fix
+v0.2.2 f6e40bc ImmoSteuer 0.2.2 - startup diagnostics
+v0.2.3 bfe2c63 ImmoSteuer 0.2.3 - Whisper compatibility
+v0.2.4 430e845 ImmoSteuer 0.2.4 - natural speech and targeted answers
+v0.2.5 cfb9c71 ImmoSteuer 0.2.5 - grouped data queries
+v0.2.6 af93247 ImmoSteuer 0.2.6 - address recognition and response status
 ```
 
 ## Commits und Merges
 
-### `2c368c8` · 2026-12-27 — Plan secure tenant and landlord master data, batch documents and bank reconciliation
+### `ecb51fd` · 2026-12-27 — Plan secure tenant and landlord master data, batch documents and bank reconciliation
 
 Referenzen: `release/0.3.0`
 
-### `95e4c6b` · 2026-12-27 — Unify assistant composer and add optional global quick dialog
+### `94d52e5` · 2026-12-27 — Unify assistant composer and add optional global quick dialog
+
+### `50a78d5` · 2026-12-27 — Document branch strategy and refresh release-tagged Git history
+
+Referenzen: `HEAD -> main`
 
 ### `af93247` · 2026-12-27 — Handle misheard query prefix, unknown addresses and pending responses (0.2.6)
 
-Referenzen: `HEAD -> main, tag: v0.2.6`
+Referenzen: `tag: v0.2.6`
 
 ### `cfb9c71` · 2026-12-27 — Group local income questions by property and unit (0.2.5)
 
