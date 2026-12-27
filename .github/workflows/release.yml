@@ -1,0 +1,87 @@
+name: Release
+# A tag like v0.4.0 or v0.4.0-beta.1 builds ImmoSteuer.zip, installs and starts exactly this file on a fresh Windows
+# and publishes it only if that worked. A tag with a suffix becomes a pre-release, which the update button ignores.
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: All tests
+        run: |
+          for file in tests/*-test.cjs; do node "$file"; done
+          python -m unittest discover -s tests -p 'test_*.py'
+      - name: Version and notes fit the tag
+        run: |
+          test -s ".github/release-notes/$GITHUB_REF_NAME.md"
+          expected=$(echo "${GITHUB_REF_NAME#v}" | sed 's/-beta\./ · Beta /')
+          grep -qF "APP_VERSION='$expected'" dist/js/version.js
+      - name: Build the package without any data
+        run: |
+          git archive --format=zip --prefix=ImmoSteuer/ -o ImmoSteuer.zip HEAD
+          unzip -Z1 ImmoSteuer.zip > files.txt
+          if grep -Ei '^ImmoSteuer/(data|\.venv)/|\.(sqlite3?|db|log|pdf|csv|env)$' files.txt; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: ImmoSteuer.zip
+  windows:
+    needs: package
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+      - name: Unpack, install and start like a new user
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $target=Join-Path $env:USERPROFILE 'Downloads\Immo Steuer'
+          Expand-Archive ImmoSteuer.zip $target
+          $app=Join-Path $target 'ImmoSteuer'
+          $watch=[Diagnostics.Stopwatch]::StartNew()
+          cmd /c "`"$app\install.cmd`" -NoLaunch < nul"
+          if($LASTEXITCODE -ne 0){throw 'install.cmd failed'}
+          "Installation: $([int]$watch.Elapsed.TotalSeconds) s"
+          foreach($folder in "$app\.venv","$app\dist\vendor","$app\data","$env:LOCALAPPDATA\Programs\Ollama","$env:USERPROFILE\.ollama"){
+            if(Test-Path $folder){'{0}: {1:N0} MB' -f $folder,((Get-ChildItem $folder -Recurse -File -Force | Measure-Object Length -Sum).Sum/1MB)}
+          }
+          try{'Ollama setup: {0:N0} MB' -f ([long](curl.exe -sIL https://ollama.com/download/OllamaSetup.exe | Select-String '^content-length: (\d+)' | Select-Object -Last 1).Matches[0].Groups[1].Value/1MB)}catch{'Ollama setup: size unknown'}
+          Start-Process -FilePath cmd.exe -ArgumentList "/c `"`"$app\start.cmd`" -NoBrowser`""
+          $url='http://127.0.0.1:8765';$config=$null
+          for($i=0;$i -lt 90 -and !$config;$i++){Start-Sleep 1;try{$config=Invoke-RestMethod "$url/api/config" -TimeoutSec 3}catch{}}
+          if(!$config){Get-Content "$app\data\server-start.err.log";throw 'The app does not answer'}
+          "Version: $($config.version)"
+          if((Invoke-WebRequest $url -UseBasicParsing).Content -notmatch 'ImmoSteuer'){throw 'Start page is missing'}
+          if((Invoke-RestMethod "$url/api/vault").metadata){throw 'The package contains a vault'}
+          Invoke-RestMethod "$url/api/update" | ConvertTo-Json
+          cmd /c "`"$app\stop.cmd`" < nul"
+          if($LASTEXITCODE -ne 0){throw 'stop.cmd failed'}
+  publish:
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$GITHUB_REF_NAME" in *-*) kind=--prerelease;; *) kind=--latest;; esac
+          title=$(sed -n "s/^const APP_VERSION='\(.*\)';/ImmoSteuer \1/p" dist/js/version.js)
+          gh release create "$GITHUB_REF_NAME" ImmoSteuer.zip --verify-tag $kind --title "$title" --notes-file ".github/release-notes/$GITHUB_REF_NAME.md"
