@@ -145,3 +145,11 @@ Bei Installationen mit faster-whisper 1.2.1 und PyAV 19 kann die Audio-Dekodieru
 - **Erstbefüllung:** [Excel-Stammdatenvorlage](docs/ImmoSteuer-Stammdatenimport.xlsx) lokal ausfüllen. Noch kein vollständiger XLSX-Import; vor produktiven personenbezogenen Daten sichere Speicherung fertigstellen.
 
 [Release-Abgrenzung und Next Steps](docs/NEXT-STEPS.md).
+
+
+## Automatische Steueranalyse und Rechtsquellen (0.2.10)
+
+- **Automatische Steuerprüfung:** Beim Start, nach relevanten Speicherungsvorgängen und alle 30 Minuten im geöffneten Browser. Der lokale Regelkern aktualisiert die verfügbaren Steuerjahre, auch wenn gerade ein anderes Jahr angezeigt wird. Neue oder geänderte Prüfpunkte sind im Cockpit und in der Navigation markiert. „Als gesehen markieren“ bestätigt nur die Kenntnisnahme, keine steuerliche Freigabe.
+- **Dokumente:** Neue archivierte Rechnungen und Steuerbescheide lösen Hinweise aus. Beim Steuerbescheid das Feld Steuerjahr (oder Veranlagungszeitraum) pflegen. Ohne bestätigte Zuordnung erfolgt keine Zuordnung anhand des Ausstellungsdatums.
+- **Rechtsquellen:** Einstellungen → Automatische Rechtsquellenprüfung. Optional aktivieren, Intervall 1–30 Tage (Standard 7). Nur die festgelegten öffentlichen amtlichen URLs werden abgerufen. Der lokale Server muss laufen; im Offlinebetrieb bleibt der letzte Status erhalten. Abruf-/Formatfehler werden pro Quelle angezeigt. Live-Quelle noch separat auf dem Zielrechner testen.
+- **Eingangskorb:** Steueranalyse → Rechtsquellen. Neue Veröffentlichungen und Änderungen ausgewählter Gesetzestexte werden zur manuellen Einordnung mit Gültigkeit vorgelegt. Es gibt keine automatische Übernahme neuer Steuerwerte. Die Quellenliste ist keine vollständige Rechtsdatenbank.
