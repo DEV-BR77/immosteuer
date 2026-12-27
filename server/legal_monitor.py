@@ -26,6 +26,7 @@ PAGES={'bmf':'https://www.bundesfinanzministerium.de/Web/DE/Themen/Steuern/_Voll
 HOSTS={urlsplit(x[1]).hostname for x in SOURCES.values()}
 MAX_BYTES=5_000_000
 MAX_NEW=40 # je Quelle und Abruf; Quellen nennen die neuesten zuerst
+BROWSER_ONLY='Die Seite lässt nur Besuche mit dem Browser zu. Bitte über den Link öffnen.'
 KINDS={'Ungeklärt','Entwurf','Verkündet','Gerichtsentscheidung','Verwaltungsinformation','Nicht relevant'}
 
 class OfficialRedirect(HTTPRedirectHandler):
@@ -59,7 +60,12 @@ def failure_reason(error):
 def fetch(url):
     if url not in {x[1] for x in SOURCES.values()}:raise ValueError('Quelle nicht freigegeben.')
     req=Request(url,headers={'User-Agent':'ImmoSteuer-Rechtsmonitor/1.0','Accept':'application/rss+xml, application/xml, text/html'})
-    with OPENER.open(req,timeout=20) as res:
+    try:res=OPENER.open(req,timeout=20)
+    except HTTPError as error:
+        # Eine Sicherheitsabfrage für Menschen wird nicht umgangen. Die Oberfläche verweist auf die Seite selbst.
+        if b'Security Check' in error.read(2000):raise ValueError(BROWSER_ONLY) from None
+        raise
+    with res:
         raw=res.read(MAX_BYTES+1)
         if len(raw)>MAX_BYTES:raise ValueError('Quelle zu groß.')
         return raw
