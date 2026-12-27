@@ -23,6 +23,10 @@ Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheite
 - Stammdaten zeigen Namen statt technischer IDs. Beim Mietvertrag wird der Mieter gleich mit ausgewählt.
 - Installation: `install.cmd` weist auf eine nicht entpackte ZIP-Datei hin. Der Python-Platzhalter von Windows bricht die Installation nicht mehr ab. Windows-Skripte haben im Download die passenden Zeilenenden.
 
+### Behoben: Scans (2026-12-27)
+
+- Die Texterkennung für Scans und Fotos startete bisher nicht und meldete „OCR nicht verfügbar“. Jetzt werden sie gelesen.
+
 ### Assistent (2026-12-27)
 
 - Ollama läuft ohne Fenster im Hintergrund. Ist es beendet, startet die App es beim Öffnen des Assistenten oder bei der nächsten Frage selbst neu und wiederholt die Frage.
