@@ -34,3 +34,9 @@
 Quellen zur technischen/regulatorischen Einordnung:
 - BaFin: [Hinweise zum Zahlungsdiensteaufsichtsgesetz, Kontoinformationsdienste](https://bafin.de/SharedDocs/Veroeffentlichungen/DE/Merkblatt/mb_111222_zag.html)
 - Deutsche Bundesbank: [Testleitfaden für sonstige Kontoinhaber (camt-Nachrichten)](https://www.bundesbank.de/resource/blob/603164/d814d3c6245d2cd6d4ec019e854eaebf/mL/testleitfaden-fuer-kontoinhaber-ohne-bankleitzahl-data.pdf)
+## Folgeschritt – Lieferanten- und Preisanalysen
+
+- Lieferantenstammdaten mit Aliasen, Einkaufshistorie, Ausgaben nach Lieferant/Kategorie/Jahr/Objekt.
+- Belegpositionen separat erfassen: Artikelnummer/EAN, Hersteller, Bezeichnung, Verpackungseinheit, Menge, Einzelpreis, Rabatt, Netto/Brutto und Datum.
+- Vergleich der historischen Beschaffungspreise nur fuer identische oder nachvollziehbar vergleichbare Produkte und Mengen; Versand, Rabatte, Verfuegbarkeit und Steuerausweis beruecksichtigen.
+- Optionaler, explizit freigegebener Online-Preisvergleich erst in einer getrennten Erweiterung, mit Quellen und Stand. Keine Belegdaten oder Kundendaten fuer eine Websuche versenden. Empfehlungen zur naechsten Beschaffung, keine automatische Bestellung.
