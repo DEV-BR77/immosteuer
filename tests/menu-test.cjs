@@ -1,4 +1,4 @@
-// Menü, Zielgruppen und Prüfpunkte je Zielgruppe.
+// Menü und Seiten je Zielgruppe.
 const {loadApp}=require('./load-app.cjs');
 const assert=require('assert'),vm=require('vm'),crypto=require('crypto');
 const nodes=new Map();
@@ -9,56 +9,41 @@ context.window=context;context.scrollTo=()=>{};vm.createContext(context);loadApp
 const run=code=>vm.runInContext(code,context),same=(a,b)=>assert.deepStrictEqual(JSON.parse(JSON.stringify(a)),b);
 const pages=()=>run('MENU.flatMap(s=>visiblePages(s).map(p=>p.page))');
 
-same(run('MENU.map(s=>s.name)'),['Start','Immobilien','Finanzen','Dokumente','Steuern','Einstellungen']);
+same(run('MENU.map(s=>s.name)'),['Start','Hinweise','Immobilien','Finanzen','Dokumente','Steuern','Einstellungen']);
 const settings=['Mein Profil','Sicherung','Daten','Assistent & Sprache','Rechtsquellen','Aktualisierung'];
-const all=['Übersicht','Objekte & Wohnungen','Stammdaten','Mietdokumente','Buchungen','Kontoauszüge','Dokumente','Steuern sparen','Gesetze & Urteile','Fahrzeuge',...settings];
+const all=['Übersicht','Hinweise','Häuser','Mieter','Schreiben','Buchungen','Kontoauszüge','Auswertung','Dokumente','Steuern sparen','Spielraum','Vergleiche','Bescheide','Gesetze & Urteile','Fahrzeuge',...settings];
 
 // Ohne Auswahl und mit „Alles anzeigen“ bleibt jede Seite erreichbar.
-const guided=[all[0],'Einrichtung',...all.slice(1)];
-run('data=emptyPortfolio()');assert.strictEqual(run('startPage()'),'Einstieg');same(pages(),guided);
+run('data=emptyPortfolio()');assert.strictEqual(run('startPage()'),'Einstieg');same(pages(),all);
 run('data.audience={};data.setupHidden=true');assert.strictEqual(run('startPage()'),'Übersicht');same(pages(),all);
-same(run('analysisFindings().map(x=>x.title)'),JSON.parse(JSON.stringify(run('analysisFindings(year,true).map(x=>x.title)'))));
 
 // Angestellte sehen keine leeren Vermieterseiten, vorhandene Daten bleiben immer sichtbar.
 run('data.audience={employed:true}');
-same(pages(),['Übersicht','Buchungen','Kontoauszüge','Dokumente','Steuern sparen',...settings]);
+same(pages(),['Übersicht','Hinweise','Buchungen','Kontoauszüge','Auswertung','Dokumente','Steuern sparen','Vergleiche','Bescheide',...settings]);
 assert(!run('navMarkup()').includes('Immobilien'));
-assert(!run('analysisFindings().map(x=>x.title)').includes('Gewerbesteuer & Strukturwechsel'));
-assert(run('analysisFindings().map(x=>x.title)').includes('Ausgaben & Belegabdeckung'));
-run(`data.master={Lieferanten:[{Name:'X'}]}`);assert(pages().includes('Stammdaten'),'master data without houses stays reachable');
-run(`data.objects=makeDemo().objects;data.vehicles=[{id:'V1'}]`);same(pages(),all);
+run(`data.objects=makeDemo().objects;data.vehicles=[{id:'V1',name:'Auto',type:'Pkw'}]`);same(pages(),all);
 
-// Private Vermietung: Häuser ja, gewerbliche Prüfpunkte nein; mehrere Antworten ergänzen sich.
-run('data=emptyPortfolio();data.audience={landlord:true}');
-assert(pages().includes('Stammdaten')&&!pages().includes('Fahrzeuge'));
-assert(run('analysisFindings().map(x=>x.title)').includes('Gebäudeabschreibung (AfA)'));
-assert(!run('analysisFindings().map(x=>x.title)').includes('Investitionen & § 7g'));
-run('data.setupHidden=true;data.audience={landlord:true,business:true}');same(pages(),all);
-// Ein errechneter Vorteil wird nie ausgeblendet.
-run('data.audience={employed:true}');assert(run(`relevantFinding({title:'Investitionen & § 7g',status:'Optimierungspotenzial'})`));
-
-// Eine Profiländerung meldet keine Prüfpunkte als neu oder entfallen.
-run('data=makeDemo();data.audience={};runAutomaticAnalysis();data.audience={landlord:true};runAutomaticAnalysis()');
-assert.strictEqual(run('unreadAnalysis()'),0);same(run('resolvedAnalysis()'),[]);
+// Private Vermietung ohne Fahrzeuge; mehrere Antworten ergänzen sich.
+run('data=emptyPortfolio();data.audience={landlord:true}');same(pages(),all.filter(p=>p!=='Fahrzeuge'));
+run('data.audience={landlord:true,business:true}');same(pages(),all);
 
 // Unterseiten, Bereichsname und aktiver Menüpunkt.
 run(`data=makeDemo();data.audience={};go('Kontoauszüge')`);
 assert.strictEqual(get('#title').textContent,'Finanzen');assert(get('#subnav').innerHTML.includes('Buchungen'));
-run(`page='Dokument anlernen';renderNavigation()`);assert.strictEqual(get('#title').textContent,'Dokumente');assert.strictEqual(get('#subnav').innerHTML,'');
-same(run(`['Öffne Finanzen','Öffne Belege','Zeige Stammdaten','Öffne Unbekanntes'].map(assistantNavigation)`),['Buchungen','Dokumente','Stammdaten',null]);
+run(`page='Dokument anlernen';renderNavigation()`);assert.strictEqual(get('#title').textContent,'Dokument hinzufügen');assert.strictEqual(get('#subnav').innerHTML,'');
+same(run(`['Öffne Finanzen','Öffne Belege','Zeige Mieter','Öffne Unbekanntes'].map(assistantNavigation)`),['Buchungen','Dokumente','Mieter',null]);
 
-// Rechenmodelle erscheinen erst, wenn sie geöffnet sind; das Menü führt zurück.
-run(`go('Steueranalyse')`);same(run('visiblePages(sectionOf(page)).map(p=>p.page)'),['Steuern sparen','Gesetze & Urteile','Steueranalyse','Szenariorechner','Fahrzeuge']);
-
-// Beispieldaten laden behält die Auswahl; Aufgaben auf der Startseite führen auf vorhandene Seiten.
-run(`data.audience={landlord:true};data.objects[0].units.push('Neu');go('Übersicht')`);
-assert(get('#content').innerHTML.includes('Als Nächstes'));
-assert(run('nextTasks()').some(t=>t.action==='contracts'));
-run('data=emptyPortfolio();data.audience={landlord:true};data.setupHidden=true');assert.strictEqual(run('nextTasks()[0].action'),'objects');
-for(const p of [...all,'Einrichtung','Steueranalyse','Szenariorechner']){run(`go(${JSON.stringify(p)})`);assert.doesNotThrow(()=>JSON.parse(run('aiContext()')),p)}
+// Fehlt etwas, nennt die Startseite genau einen nächsten Schritt. Ist alles eingetragen, verschwindet die Zeile.
+run(`demoMode=true;data.audience={landlord:true};go('Übersicht')`);assert(!get('#content').innerHTML.includes('Als Nächstes'));
+run(`demoMode=false;data=emptyPortfolio();data.audience={landlord:true};go('Übersicht')`);assert.strictEqual(get('#content').innerHTML.split('Als Nächstes').length,2);
+for(const p of [...all,'Einrichtung','Haus','Stammdaten','Persönliche Abzüge']){run(`go(${JSON.stringify(p)})`);assert.doesNotThrow(()=>JSON.parse(run('aiContext()')),p)}
+// Jede Schaltfläche führt zu einer Aktion, die es gibt.
+const fs=require('fs'),path=require('path'),sources=fs.readdirSync(path.join(__dirname,'../dist/js')).map(f=>fs.readFileSync(path.join(__dirname,'../dist/js',f),'utf8')).join('\n');
+const used=new Set([...sources.matchAll(/(?:btn|plainButton)\('([a-zA-Z]+)[:']/g),...sources.matchAll(/data-act="([a-zA-Z]+)[:"]/g),...sources.matchAll(/action:'([a-zA-Z]+)[:']/g)].map(m=>m[1]));
+assert(used.size>60);for(const key of used)assert(run('PAGE_ACTIONS')[key]||run('ACTIONS')[key]||new RegExp(`(?:^|[\\s{,(])${key}:|key==='${key}'|k==='${key}'|key!=='${key}'`,'m').test(sources),`Aktion ${key} fehlt`);
 // „Aufnehmen“ reagiert auch ohne eingerichtete Spracheingabe und nennt den Grund.
 context.navigator={mediaDevices:{}};
 run(`openQuickAssistant();aiState.voice={}`);run('toggleRecording()');assert(get('#voiceHint').textContent.includes('install.cmd'));
 run('aiState.voice=null');assert(run('recordProblem()').includes('start.cmd'));
 run(`aiState.voice={whisper:'small'}`);assert.strictEqual(run('recordProblem()'),'');
-console.log('menu, audience and task checks passed');
+console.log('menu, audience and action checks passed');

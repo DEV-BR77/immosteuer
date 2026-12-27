@@ -17,8 +17,6 @@ const isFixedCategory=(category,kind)=>!!CATEGORIES[kind]?.includes(category);
 function resolveCategory(text,kind){const key=String(text??'').trim().toLocaleLowerCase('de');return CATEGORIES[kind]?.find(c=>c.toLocaleLowerCase('de')===key)||CATEGORY_ALIASES[kind]?.[key]||''}
 // Beim Import: bekannte Bezeichnung vereinheitlichen, unbekannte unverändert übernehmen.
 const importedCategory=(text,kind)=>resolveCategory(text,kind)||String(text??'').trim()||NO_CATEGORY;
-// Feste Kategorien entscheiden selbst; nur bei freien Kategorien wird weiter im Text gesucht.
-function expenseMatches(entry,categories,pattern){return isFixedCategory(entry.category,entry.kind)?categories.includes(entry.category):pattern.test(`${entry.category} ${entry.label}`)}
 
 const categoryOptions=(kind,value='')=>opts([{value:'',label:'Bitte auswählen'},...CATEGORIES[kind]],value);
 const categorySelect=(kind,value='')=>`<div><label>Kategorie</label><select name="category" required>${categoryOptions(kind,value)}</select></div>`;

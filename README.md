@@ -44,20 +44,21 @@ Python, [Ollama](https://ollama.com/download/windows) mit dem Sprachmodell Qwen3
 
 ## 🧭 Was die App kann
 
-![Übersicht mit den nächsten Aufgaben in der Demo](docs/bilder/uebersicht.png)
+![Startseite mit Zahlen, Hinweisen und Steuerersparnis in der Demo](docs/bilder/uebersicht.png)
 
 | Menü | Dort findest du |
 |---|---|
-| **Start** | Die Zahlen des Jahres, deine nächsten Schritte und die wichtigsten Empfehlungen |
-| **Immobilien** | Häuser mit Kaufdaten und Darlehen, Wohnungen, Vermieter, Mieter und Mietverträge, dazu Entwürfe für Mahnung, Mietanpassung und Zahlungsvereinbarung |
-| **Finanzen** | Einnahmen und Ausgaben suchen, filtern und sortieren, Import aus CSV, Kontoauszüge zum Abgleichen |
+| **Start** | Die Zahlen des Jahres, der nächste Schritt und die wichtigsten Hinweise |
+| **Hinweise** | Was du beachten solltest, wo du sparen kannst und welche neuen Urteile zu deinen Häusern passen |
+| **Immobilien** | Häuser mit Kaufdaten und Darlehen, Wohnungen, Mieter und Mietverträge, dazu Entwürfe für Mahnung, Mietanpassung und Zahlungsvereinbarung |
+| **Finanzen** | Einnahmen und Ausgaben suchen, filtern und sortieren, Import aus CSV, Kontoauszüge zum Abgleichen, Auswertung je Haus und Kostenart |
 | **Dokumente** | Rechnungen, Bescheide und Verträge als PDF oder Scan einlesen. Die App erkennt Lieferanten wieder und schlägt die Buchung vor. |
-| **Steuern** | Was du dieses Jahr abziehen kannst, in einfacher Sprache. Neue Gesetze und Urteile, die Vermieter betreffen. Für Fortgeschrittene Prüfpunkte mit Quellen und Vergleichsrechnungen |
-| **Einstellungen** | Profil, Sicherung, Daten, Assistent und Sprache, Rechtsquellen |
+| **Steuern** | Was du dieses Jahr abziehst und dadurch sparst, mit Rechenweg. Was noch möglich ist, Vergleichsrechnungen, Steuerbescheide, neue Gesetze und Urteile |
+| **Einstellungen** | Vermieter und Profil, Sicherung, Daten, Assistent und Sprache, Rechtsquellen |
 
 - **Demo und eigene Daten** sind getrennt. Links über dem Menü schaltest du um.
 - **Excel-Import:** Stammdaten in eine [Vorlage](docs/ImmoSteuer-Stammdatenimport.xlsx) eintragen und auf einmal übernehmen. Ein [ausgefülltes Beispiel](docs/ImmoSteuer-Stammdatenimport-Beispiel.xlsx) liegt bei.
-- **Assistent** unten rechts: Fragen eintippen oder sprechen, zum Beispiel „Wie hoch waren meine Ausgaben dieses Jahr?“. Zahlen kommen direkt aus deinen Buchungen. Andere Fragen beantwortet ein Sprachmodell auf deinem Rechner, das dauert je nach Rechner einige Sekunden bis Minuten.
+- **Assistent** links unten im Menü: Fragen eintippen oder sprechen, zum Beispiel „Wie hoch waren meine Ausgaben dieses Jahr?“. Zahlen kommen direkt aus deinen Buchungen. Andere Fragen beantwortet ein Sprachmodell auf deinem Rechner, das dauert je nach Rechner einige Sekunden bis Minuten.
 
 Alle Seiten erklärt das [Handbuch](docs/HANDBUCH.md).
 
@@ -111,7 +112,7 @@ Mehr dazu im [Handbuch](docs/HANDBUCH.md#fehlerbehebung).
 
 - **Mieterverwaltung:** Erwartete und bezahlte Miete je Vertrag. Fehlt etwas, liegt die Zahlungserinnerung fertig ausgefüllt bereit.
 - **Bank:** Weitere Kontoauszug-Formate, Sammelbuchungen und auf Wunsch eine direkte Anbindung, die nur lesen darf
-- **Steuern:** Geerbte und verbilligt vermietete Häuser, Neubau und Denkmal, Prüfung von Steuerbescheiden
+- **Steuern:** Geerbte Häuser, Häuser mit mehreren Eigentümern, Neubau und Denkmal, Prüfung von Steuerbescheiden
 - **Fahrzeuge:** Fahrtenbuch und Vergleich der Abrechnungsarten
 - **Lieferanten und Preise:** Einzelne Rechnungspositionen, elektronische Rechnungen, Preisverlauf
 - **Zugang:** Schlüssel für ein vergessenes Passwort

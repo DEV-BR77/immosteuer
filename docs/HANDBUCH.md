@@ -5,29 +5,29 @@
 2. Den Modell- und Bibliotheksdownload abwarten. Bei Fehlermeldung nicht ignorieren: nach Behebung `install.cmd` erneut starten.
 3. Die Web-App öffnet auf `http://127.0.0.1:8765`. Danach genügt `start.cmd`. Startfenster offen lassen; beim Schließen endet die App. `stop.cmd` beendet sie ebenfalls. Ollama läuft ohne Fenster im Hintergrund weiter; das Sprachmodell gibt den Speicher nach 15 Minuten ohne Frage frei.
 4. **Hell oder dunkel:** Mit dem Knopf Sonne/Mond unten links umschalten. Beim ersten Start richtet sich die App nach Windows.
-5. In Einstellungen das Steuerprofil erst nach Sichtung der Unterlagen festlegen. Zum Üben gibt es die Demo mit acht Musterhäusern.
+5. Zum Üben gibt es die Demo mit acht Musterhäusern.
 6. **Demo oder eigene Daten:** Beim ersten Start wählst du eine Kachel. Die Demo enthält Beispieldaten und braucht kein Passwort. Für eigene Daten legst du ein Passwort fest; ohne dieses Passwort sind die Daten nicht wiederherstellbar. Mit dem Schalter links über dem Menü wechselst du später zwischen **Demo** und **Meine Daten**. Beide Bestände sind getrennt. Nach dem Wechsel in die Demo und zurück brauchst du kein Passwort.
 7. **Nutzungsart:** Private Vermietung, gewerbliche Vermietung oder Gewerbe. **Angestellt** ist eine Beta zum Ausprobieren. Mehrere Kacheln sind möglich, ändern unter **Einstellungen → Mein Profil**. Seiten mit vorhandenen Daten bleiben immer sichtbar. Die Auswahl ist keine steuerliche Einordnung.
-8. **Einrichtung:** Eine Liste zeigt, was die App wissen möchte: Vermieter, Haus, Kauf, Darlehen, Wohnung und Mieter, Fahrten, Sicherung. Bei Gewerbe kommen Fahrzeug und geplante Anschaffungen dazu. Fehlt dir etwas, trag ein, was du hast, und klicke auf **Speichern** oder **Später**. Trifft ein Schritt nicht zu, gibt es dafür einen eigenen Knopf, zum Beispiel **Kein Darlehen**. Erledigte Schritte änderst du mit **Bearbeiten**. Bei vielen Wohnungen hilft **Aus Excel übernehmen** unter der Liste.
+8. **Einrichtung:** Eine Liste zeigt, was die App wissen möchte: Vermieter, Haus, Kauf, Darlehen, Wohnung und Mieter, Fahrten, Einkommen, Sicherung. Das Einkommen ist freiwillig: Damit rechnet die App deine Ersparnis in Euro aus. Bei Gewerbe kommen Fahrzeug und geplante Anschaffungen dazu. Fehlt dir etwas, trag ein, was du hast, und klicke auf **Speichern** oder **Später**. Trifft ein Schritt nicht zu, gibt es dafür einen eigenen Knopf, zum Beispiel **Kein Darlehen**. Erledigte Schritte änderst du mit **Bearbeiten**. Bei vielen Wohnungen hilft **Aus Excel übernehmen** unter der Liste.
 9. **Demo löschen:** **Einstellungen → Daten → Demo löschen**. Deine eigenen Daten bleiben unverändert.
 
 ### Excel-Import
 Vorlage im Fenster **Aus Excel übernehmen** herunterladen, ausfüllen und dort wieder auswählen. Jeder Vermieter, jedes Haus und jede Wohnung bekommt eine eigene ID, etwa V-001, H-001, W-001; über diese IDs verweisen die Reiter aufeinander. Das ausgefüllte Beispiel zeigt es. Die App prüft die Datei und zeigt, was neu ist und was es schon gibt. Du kannst später weitere Dateien einlesen; vorhandene Einträge werden nicht geändert.
 
 ### Menü
-**Start**, **Immobilien**, **Finanzen**, **Dokumente**, **Steuern** und **Einstellungen**. Die Unterseiten stehen als Reiter unter der Überschrift, z. B. Buchungen und Kontoauszüge unter **Finanzen**. Auf **Start** stehen die Zahlen des Jahres, unter **Als Nächstes** offene Punkte und unter **Steuern sparen** deine wichtigsten Empfehlungen. Diagramm und Zahlen je Haus öffnest du mit **Zahlen im Detail**.
+**Start**, **Hinweise**, **Immobilien**, **Finanzen**, **Dokumente**, **Steuern** und **Einstellungen**. Die Unterseiten stehen als Reiter unter der Überschrift, z. B. Buchungen und Kontoauszüge unter **Finanzen**. Auf **Start** stehen die Zahlen des Jahres, ein Diagramm je Monat, die wichtigsten Hinweise und deine Steuerersparnis. Solange in der Einrichtung etwas offen ist, nennt eine Zeile oben den nächsten Schritt.
 
-Die App arbeitet immer mit dem laufenden Jahr. Ein anderes Jahr wählst du nur unter **Steuern**.
+Die App arbeitet immer mit dem laufenden Jahr. Ein anderes Jahr wählst du unter **Finanzen → Auswertung** und **Steuern**, sobald es dafür Daten gibt.
 
 ### Suchen, filtern und sortieren
-Alle längeren Listen funktionieren gleich. Über der Liste steht eine Zeile mit Suchfeld und Filtern, bei Buchungen zum Beispiel Zeitraum, Objekt und Kategorie. Die Suche findet Text aus allen Spalten. Ein Klick auf eine Spaltenüberschrift sortiert, ein zweiter dreht die Reihenfolge um. Rechts steht, wie viele Einträge passen, bei Buchungen auch der Überschuss. **Zurücksetzen** erscheint, sobald ein Filter aktiv ist.
+Alle längeren Listen funktionieren gleich. Über der Liste steht eine Zeile mit Suchfeld und Filtern, bei Buchungen Zeitraum, Art, Objekt und Kategorie. Ohne Filter siehst du alles. Der Filter Wohnung erscheint, sobald ein Objekt gewählt ist. Die Suche findet Text aus allen Spalten. Ein Klick auf eine Spaltenüberschrift sortiert, ein zweiter dreht die Reihenfolge um. Rechts steht, wie viele Einträge passen, bei Buchungen auch der Überschuss. Mit dem × neben einem Filter nimmst du ihn wieder weg.
 
 ## 2. Immobilien verwalten
-Unter **Immobilien → Objekte & Wohnungen** zeigt die Liste je Haus die Zahl der Wohnungen, Einnahmen, Ausgaben und den Überschuss. Häuser und Wohnungen über die jeweiligen Plus-Schaltflächen ergänzen. Hausübergreifende Kosten werden nicht automatisch auf Wohnungen verteilt.
+Unter **Immobilien → Häuser** zeigt die Liste je Haus die Zahl der Wohnungen, Einnahmen, Ausgaben und den Überschuss. Häuser und Wohnungen über die jeweiligen Plus-Schaltflächen ergänzen. Hausübergreifende Kosten werden nicht automatisch auf Wohnungen verteilt.
 
 **Haus, Wohnung oder Mieter ändern:** In der Liste beim Haus auf **Bearbeiten** klicken. Auf der Seite des Hauses stehen Baujahr, Kauf, Darlehen und Fahrten, darunter jede Wohnung mit Mieter und Miete. Jede Zeile hat einen Knopf **Bearbeiten**. Benennst du eine Wohnung um, bleiben Buchungen und Vertrag erhalten. Löschen geht nur, solange keine Buchungen, Belege oder Verträge dazugehören.
 
-**Mieter** kannst du auch unter **Immobilien → Stammdaten** anlegen: Haus und Wohnung auswählen, Mietbeginn und Miete eintragen. Der Mietvertrag entsteht dabei von selbst. Gibt es für die Wohnung schon einen laufenden Vertrag, fragt die App, ob der neue Mieter dort mit aufgenommen werden soll. Bei einem Mieterwechsel zuerst im alten Vertrag das Mietende eintragen.
+**Mieter** stehen unter **Immobilien → Mieter**. Mit **+ Mieter** legst du einen neuen an: Haus und Wohnung auswählen, Mietbeginn und Miete eintragen. Der Mietvertrag entsteht dabei von selbst. Gibt es für die Wohnung schon einen laufenden Vertrag, fragt die App, ob der neue Mieter dort mit aufgenommen werden soll. Bei einem Mieterwechsel zuerst im alten Vertrag das Mietende eintragen.
 
 ## 3. Dokumente
 ### Beleg einlesen
@@ -45,10 +45,13 @@ Erkannte Werte sind Vorschläge und müssen geprüft werden. Früher gespeichert
 
 ## 4. Finanzen
 - **+ Buchung**: Für Zahlungen ohne Dokument oder manuelle Korrekturen; Objekt/Wohnung, Art, Datum, Betrag und optional vorhandenes Dokument angeben.
-- **Ändern und löschen**: **Bearbeiten** oder **Löschen** in der Zeile der Buchung. Vor dem Löschen fragt die App nach. Änderst du Datum, Art oder Betrag, löst die App die Zuordnung zur Kontobewegung.
+- **Ändern und löschen**: **Bearbeiten** in der Zeile der Buchung, dort auch **Löschen** und **Beleg lösen**. Vor dem Löschen fragt die App nach. Änderst du Datum, Art oder Betrag, löst die App die Zuordnung zur Kontobewegung.
 - **Kategorien**: Feste Auswahl für Einnahmen und Ausgaben. Beim Import werden eindeutige Bezeichnungen vereinheitlicht (z. B. „Instandhaltung“ zu „Reparatur“), andere bleiben stehen. Über **Kategorien zuordnen** lassen sich freie Kategorien gesammelt einer festen zuweisen. „Miete“ muss selbst als Kalt- oder Warmmiete zugeordnet werden.
 - **Als CSV speichern**: Export der gefilterten Zahlungen mit Dokument-ID und Dateiname. Enthält keine Originaldateien.
-- **Aus CSV übernehmen**: UTF-8-Kopfzeile, semikolon-, komma- oder tabgetrennt, Anführungszeichen werden unterstützt. Spalten zuordnen, Vorschau prüfen. Datum und Betrag erforderlich; vorhandene Beträge ohne Art werden anhand des Vorzeichens eingestuft, positive als Einnahmen. Zum Anlegen unbekannter Häuser/Wohnungen das Kontrollkästchen bestätigen. Fehlerzeilen blockieren Import. Bereits vorhandene Buchungen werden als Dubletten übersprungen. Wiederholt sich eine Zahlung innerhalb der Datei, nennt die Vorschau die Zeilen; mit **Gleiche Zeilen innerhalb der Datei als eigene Zahlungen übernehmen** werden echte Doppelzahlungen gebucht. „1.234“ gilt als 1.234 €, nicht eindeutige Beträge wie „1,234“ und Einnahmen mit negativem Betrag werden als Fehler gemeldet. Abweichend gebuchte tatsächliche Duplikate müssen weiterhin geprüft werden. Keine automatische Bankabstimmung.
+- **Aufteilen**: War Material für mehrere Häuser, in der Buchung **Auf Häuser aufteilen** wählen. Jedes Haus bekommt seinen Teil, der Beleg gehört zu allen.
+- **Auswertung**: Überschuss je Haus, Kostenarten und Lieferanten eines Jahres.
+- **Geplante Buchungen** sind keine Zahlungen. Du siehst sie mit dem Filter **Art → Geplante**.
+- **CSV einlesen**: UTF-8-Kopfzeile, semikolon-, komma- oder tabgetrennt, Anführungszeichen werden unterstützt. Spalten zuordnen, Vorschau prüfen. Datum und Betrag erforderlich; vorhandene Beträge ohne Art werden anhand des Vorzeichens eingestuft, positive als Einnahmen. Zum Anlegen unbekannter Häuser/Wohnungen das Kontrollkästchen bestätigen. Fehlerzeilen blockieren Import. Bereits vorhandene Buchungen werden als Dubletten übersprungen. Wiederholt sich eine Zahlung innerhalb der Datei, nennt die Vorschau die Zeilen; mit **Gleiche Zeilen innerhalb der Datei als eigene Zahlungen übernehmen** werden echte Doppelzahlungen gebucht. „1.234“ gilt als 1.234 €, nicht eindeutige Beträge wie „1,234“ und Einnahmen mit negativem Betrag werden als Fehler gemeldet. Abweichend gebuchte tatsächliche Duplikate müssen weiterhin geprüft werden. Keine automatische Bankabstimmung.
 
 Beispiel für CSV:
 
@@ -58,30 +61,48 @@ Datum;Objekt;Einheit;Art;Kategorie;Beschreibung;Betrag
 05.01.2026;Musterhaus;;Ausgabe;Instandhaltung;Material;49,95
 ```
 
-## 5. Mietdokumente
-Zahlungserinnerung/Mahnung, Mietanpassung nach § 558 BGB oder freiwillige Zahlungsvereinbarung auswählen. Objekt, Wohnung, Empfänger, Absender, Zeitraum, geprüften Betrag, Frist und Begründung eingeben. Die App zeigt erfasste Mietzahlungen als Anhaltspunkt; geplante Zahlungen sind keine echten Einnahmen und begründen keinen Rückstand. Bestätige erst nach Abgleich des tatsächlichen Sollbetrages, Vertrages und Zahlungseingangs. Die App erstellt nur einen editierbaren Entwurf; sie versendet nichts. Als TXT oder druckbare HTML-Datei herunterladen (Browserdruck → PDF), oder unter Dokumente speichern. Eine juristische Prüfung von Vergleichsmiete, Kappungsgrenze und Fristen ist weiterhin erforderlich.
 
-## 6. Steuern sparen
-Die Seite rechnet aus deinen Angaben und Buchungen, was du im gewählten Jahr abziehen kannst. Jede Empfehlung hat einen Betrag, eine kurze Erklärung und einen Knopf. Unter **Dafür fehlt noch etwas** steht, welche Angabe die nächste Empfehlung bringt.
+## 5. Schreiben
+Unter **Immobilien → Schreiben**: Zahlungserinnerung/Mahnung, Mietanpassung nach § 558 BGB oder freiwillige Zahlungsvereinbarung auswählen. Objekt, Wohnung, Empfänger, Absender, Zeitraum, geprüften Betrag, Frist und Begründung eingeben. Die App zeigt erfasste Mietzahlungen als Anhaltspunkt; geplante Zahlungen sind keine echten Einnahmen und begründen keinen Rückstand. Bestätige erst nach Abgleich des tatsächlichen Sollbetrages, Vertrages und Zahlungseingangs. Die App erstellt nur einen editierbaren Entwurf; sie versendet nichts. Als TXT oder druckbare HTML-Datei herunterladen (Browserdruck → PDF), oder unter Dokumente speichern. Eine juristische Prüfung von Vergleichsmiete, Kappungsgrenze und Fristen ist weiterhin erforderlich.
 
-| Empfehlung | So rechnet die App |
+## 6. Hinweise
+Unter **Hinweise** (Glocke) vergleicht die App deine Daten mit Steuerregeln und neuen Meldungen. Die Zahl im Menü zeigt, wie viele Hinweise offen sind.
+
+| Gruppe | Bedeutung |
+|---|---|
+| Bitte beachten | Hier drohen Kosten, zum Beispiel an der Reparaturgrenze der ersten drei Jahre |
+| Du kannst sparen | Aus geprüften Steuerregeln, zum Beispiel Zinsen auf dem Konto, die noch nicht gebucht sind |
+| Könnte dich betreffen | Eine neue Meldung passt zu deinen Daten. Du prüfst, ob sie für dich gilt. Deshalb steht dort kein Betrag. |
+| Noch zu erledigen | Offene Kontobewegungen, Rechnungen ohne Buchung, fehlende Angaben |
+
+Unter jedem Hinweis steht, worüber die App ihn gefunden hat. **Später** blendet ihn für eine Woche aus. Meldungen kannst du dir für die Steuerberatung merken. Der Vergleich läuft nur auf deinem Rechner und nutzt feste Merkmale wie Bundesland, Kaufdatum und Kostenart. Neue Steuerregeln kommen mit einer neuen Version der App.
+
+## 7. Steuern
+### Steuern sparen
+Oben steht, was du im gewählten Jahr abziehst und wie viel Steuer du dadurch etwa sparst. Darunter steht, woraus sich das zusammensetzt. **Rechenweg** zeigt die einzelnen Beträge, **Diese Buchungen ansehen** öffnet genau die Buchungen dahinter.
+
+| Abzug | So rechnet die App |
 |---|---|
 | Gebäude abschreiben | Kaufpreis und Nebenkosten ohne Grundstück, davon jedes Jahr 2,5 % (Baujahr bis 1924), 2 % (1925 bis 2022) oder 3 % (ab 2023). Im Kaufjahr zählt der Betrag ab dem Kaufmonat. Gilt für Wohngebäude. |
-| Zinsen abziehen | Eingetragene Zinsen des Jahres, sonst Buchungen der Kategorie Schuldzinsen |
-| Laufende Kosten abziehen | Buchungen wie Grundsteuer, Versicherung, Reparatur, Betriebskosten und Verwaltung |
-| Fahrten zum Haus abziehen | Fahrten × einfache Entfernung × 2 × 0,30 €. Wer fast täglich dort ist, darf nur weniger ansetzen. |
-| Vorsicht bei großen Reparaturen | In den ersten drei Jahren nach dem Kauf warnt die App ab 15 % des Gebäudewerts, ohne Umsatzsteuer gerechnet |
-| Fahrzeug, geplante Anschaffung | Nur bei Gewerbe. Steht als „bis“ und zählt nicht zur Summe, weil die Voraussetzungen geprüft werden müssen. |
+| Zinsen für das Darlehen | Eingetragene Zinsen des Jahres, sonst Buchungen der Kategorie Schuldzinsen |
+| Laufende Kosten | Buchungen wie Grundsteuer, Versicherung, Reparatur, Betriebskosten und Verwaltung |
+| Fahrten zum Haus | Fahrten × einfache Entfernung × 2 × 0,30 €. Wer fast täglich dort ist, darf nur weniger ansetzen. |
 
-Wählst du deinen Steuersatz, zeigt die App auch die ungefähre Ersparnis. Alle Beträge sind Schätzungen und ersetzen keine Steuerberatung. Hast du ein Haus geerbt oder geschenkt bekommen, gelten andere Regeln, die App berechnet dafür keine Abschreibung.
+Die Ersparnis in Euro erscheint, wenn du dein zu versteuerndes Einkommen eingetragen hast. Die App rechnet mit dem Steuertarif des Jahres, ohne Kirchensteuer und Solidaritätszuschlag. Alle Beträge sind Schätzungen und ersetzen keine Steuerberatung. Hast du ein Haus geerbt oder geschenkt bekommen, gelten andere Regeln, die App berechnet dafür keine Abschreibung.
 
-### Für Fortgeschrittene: Steueranalyse und Szenariorechner
-Unter Steueranalyse werden Befund, Status, möglicher Prüfweg, erforderliche Daten und Rechtsquelle angezeigt. „Daten ergänzen“ öffnen und nur nachgewiesene Werte eingeben. Leer bedeutet unbekannt, nicht Null. Die Szenariorechnung trennt Liquidität und angenommene Steuerwirkung. Ein Personalmodell muss den tatsächlichen Lohn, Arbeitszeit, Arbeitgeberabgaben und eingesparte Fremdleistungen berücksichtigen. Die drei wichtigsten Prüfpunkte stehen oben, die übrigen unter **weitere Prüfpunkte**. Für dein Profil ausgeblendete Themen werden darunter genannt. Keine Empfehlung zum Wechsel der Rechtsform ohne geprüfte individuelle Ausgangslage. Rechtsnotizen wurden zuletzt am 27.12.2026 geprüft.
+### Mehrere Vermieter
+Vermieter stehen unter **Einstellungen → Mein Profil**. Jeder hat eigene Häuser, ein eigenes Einkommen und eine eigene Steuerrechnung. Gibt es mehr als einen, wählst du auf den Steuerseiten oben, wessen Zahlen du sehen willst. Ein Haus gehört immer genau einem Vermieter.
+
+### Spielraum
+Die Seite zeigt, was in diesem Jahr noch möglich ist: Kosten, die im letzten Jahr gebucht waren und jetzt fehlen, vergessene Fahrten, die Reparaturgrenze je Haus (15 % des Gebäudewerts in den ersten drei Jahren nach dem Kauf, ohne Umsatzsteuer), günstige Miete an Angehörige und Minijobs. Fahrzeuge und geplante Anschaffungen erscheinen nur bei Gewerbe. Ein Beleg zählt immer für das Haus, in dem du das Material verbraucht hast.
+
+### Vergleiche
+Hier rechnest du Fragen durch: Reparatur sofort oder verteilt abziehen, Hilfe einstellen oder beauftragen, geplante Anschaffung, privat oder gewerblich vermieten und persönliche Abzüge. Das Ergebnis ändert sich beim Tippen. Ein Wechsel der Rechtsform gehört vorher zur Steuerberatung.
 
 ### Gesetze & Urteile
-Unter **Steuern → Gesetze & Urteile** zeigt die App neue Meldungen von Bundesfinanzministerium, Bundesfinanzhof und Bundesgesetzblatt, dazu Änderungen an wichtigen Gesetzestexten. Mit **Jetzt einschalten und prüfen** geht es los. Oben steht, was Vermieter betrifft, darunter die weiteren Meldungen. **Mehr** öffnet eine Meldung mit Link zum Original; **In einfachen Worten erklären** fasst sie auf deinem Rechner zusammen. **Wo die App nachsieht** zeigt je Quelle, wann sie zuletzt gelesen wurde oder warum es nicht ging. Eine Meldung ändert nie von selbst, wie die App rechnet.
+Unter **Steuern → Gesetze & Urteile** zeigt die App neue Meldungen von Bundesfinanzministerium, Bundesfinanzhof und Bundesgesetzblatt, dazu Änderungen an wichtigen Gesetzestexten. Mit **Jetzt einschalten und prüfen** geht es los. **Für Vermieter** zeigt nur, was Vermieter betrifft, **Alle Meldungen** den Rest. Passt eine Meldung zu deinen Daten, steht dort **Könnte dich betreffen**. **Lesen** öffnet eine Meldung mit Link zum Original; **In einfachen Worten erklären** fasst sie auf deinem Rechner zusammen. **Beobachtete Gesetzestexte → Ansehen** zeigt je Quelle, wann sie zuletzt gelesen wurde oder warum es nicht ging. Eine Meldung ändert nie von selbst, wie die App rechnet.
 
-## 7. KI, Stimmen und Modelldownloads
+## 8. KI, Stimmen und Modelldownloads
 ### Modellmanager
 In **Einstellungen → Assistent & Sprache**:
 - Modellname, ungefähre Downloadgröße und Status sehen.
@@ -90,14 +111,14 @@ In **Einstellungen → Assistent & Sprache**:
 - Whisper CPU/int8 ist voreingestellt. Für CUDA/float16 sind eine kompatible NVIDIA-GPU mit genügend VRAM, aktuelle Treiber und die zu CTranslate2 passenden CUDA/cuDNN-Bibliotheken erforderlich. Piper verwendet CPU. Bei GPU-Speicherfehlern kleinere Modelle oder CPU nutzen. Installierte Modelle verbleiben auf dem Datenträger.
 
 ### Fragen, Diktat und Vorlesen
-Auf jeder Seite unten rechts **Assistent** öffnen und eine Frage bzw. Aufgabe eingeben. Das Seitenfenster bleibt beim Seitenwechsel offen, schlägt passende Fragen vor und kennt die geöffnete Seite, z. B. den Beleg beim Anlernen oder offene Kontobewegungen. Auf schmalen Bildschirmen schließt es beim Seitenwechsel. Der Assistent schlägt nur vor und ändert keine Daten. Die Antwort erscheint direkt unter der Eingabe. Über **Kontext und Dokumente** können Rechnerdaten und ausgewählte Dokumenttexte einbezogen werden. Keine ganzen PDF-Binärdateien; keine Internet-Recherche. Lokale Wissensnotizen, Modellwahl und Hardwareeinstellungen befinden sich unter **Einstellungen**.
+Links unten im Menü **Assistent** öffnen und eine Frage bzw. Aufgabe eingeben. Das Seitenfenster bleibt beim Seitenwechsel offen, schlägt passende Fragen vor und kennt die geöffnete Seite, z. B. den Beleg beim Anlernen oder offene Kontobewegungen. Auf schmalen Bildschirmen schließt es beim Seitenwechsel. Der Assistent schlägt nur vor und ändert keine Daten. Die Antwort erscheint direkt unter der Eingabe. Über **Kontext und Dokumente** können Rechnerdaten und ausgewählte Dokumenttexte einbezogen werden. Keine ganzen PDF-Binärdateien; keine Internet-Recherche. Lokale Wissensnotizen, Modellwahl und Hardwareeinstellungen befinden sich unter **Einstellungen**.
 
 - **Aufnehmen**: Browser-Mikrofonberechtigung einmalig bestätigen. Aufnahme manuell beenden oder automatisch maximal 60 Sekunden. Whisper transkribiert lokal. Transkript kontrollieren, anschließend absenden.
-- **Antwort vorlesen**: Piper wandelt den Antworttext lokal in WAV um (max. 3.500 Zeichen). Bei blockiertem Autoplay den Audio-Player starten. **Tagesüberblick vorlesen** spricht die deterministische Jahresauswertung.
+- **Antwort vorlesen**: Piper wandelt den Antworttext lokal in WAV um (max. 3.500 Zeichen). Bei blockiertem Autoplay den Audio-Player starten. **Überblick** liest die Zahlen des Jahres und den wichtigsten Hinweis vor.
 - **Senden**: Nach Diktat oder Texteingabe z. B. "Öffne Buchungen" oder "Öffne Dokumente". Nur bestätigte Navigation zu vorgesehenen Menüpunkten, keine Änderung/Versand/Löschung. Schnellzugriff, Spracheingabe und automatisches Vorlesen werden separat in den Einstellungen aktiviert.
 - Direkte Datenabfragen ohne Modell: „Wie hoch waren meine Ausgaben dieses Jahr?“, „Zeige Einnahmen für Lindenstraße 8“, „Wie hoch waren die Ausgaben für Reparaturen?“ oder „Finde Rechnungen für Heizung“. Die Antwort kommt sofort aus deinen Daten. LLM-Fragen wie „Welche Angaben fehlen für die Fahrzeugoptimierung?“ nutzen Rechenkern und Quellen.
 
-## 8. Datenspeicherung und Datenschutz
+## 9. Datenspeicherung und Datenschutz
 Objekte, Buchungen, Einstellungen und Originaldateien liegen verschlüsselt in `data/vault.sqlite3` im Projektordner. Das Passwort bleibt im Browser; ohne Passwort sind die Daten nicht wiederherstellbar.
 
 - **Übernahme aus dem Browser:** Lag der Tresor bisher im Browser, einfach mit dem bisherigen Passwort entsperren. Die App übernimmt Daten und Belege. Danach alles prüfen, eine Sicherung erstellen und erst dann unter **Einstellungen → Daten** die alte Kopie löschen.
@@ -129,9 +150,9 @@ Vorschau prüfen; Bankreferenz-Dubletten sind gesperrt, mögliche Dubletten einz
 
 ## Rechtsquellen und Bescheide speichern
 
-Unter **Dokumente → Gesetz oder Urteil ablegen** einen öffentlichen Originaltext oder Auszug mit HTTPS-Quellenlink eingeben. Alternativ einen Quellenhinweis in der Steueranalyse öffnen, den Text prüfen und speichern. Thema, Fundstelle, Rechtsstatus, Gültigkeit und Prüfjahr kontrollieren. Die separate Regelübernahme erfordert bei dokumentiertem Status eine tatsächliche Regelversion und ein Datum; Änderungen werden protokolliert. Unter Dokumente nach Typ Rechtsquelle und per Textsuche nach Themen, Quelle oder Aktenzeichen suchen. Öffnen zeigt den gespeicherten Text; die HTML-Druckvorlage kann im Browser als PDF gespeichert werden. Kein automatischer Volltextabruf und kein amtlich beglaubigtes PDF.
+Unter **Dokumente → Gesetz oder Urteil ablegen** einen öffentlichen Originaltext oder Auszug mit HTTPS-Quellenlink eingeben. Thema, Fundstelle, Rechtsstatus, Gültigkeit und Prüfjahr kontrollieren. Die separate Regelübernahme erfordert bei dokumentiertem Status eine tatsächliche Regelversion und ein Datum; Änderungen werden protokolliert. Unter Dokumente nach Typ Rechtsquelle und per Textsuche nach Themen, Quelle oder Aktenzeichen suchen. Öffnen zeigt den gespeicherten Text; die HTML-Druckvorlage kann im Browser als PDF gespeichert werden. Kein automatischer Volltextabruf und kein amtlich beglaubigtes PDF.
 
-Bei Steuerbescheiden **Bescheid prüfen** wählen, das Veranlagungsjahr und Werte am Original kontrollieren, eigene Vergleichswerte eingeben und bestätigen. Abweichungen sind Prüfhinweise, keine verbindliche Rechtsprüfung; fehlende Werte bleiben offen.
+Unter **Steuern → Bescheide** stehen deine Steuerbescheide. **Vergleichen** wählen, das Veranlagungsjahr und Werte am Original kontrollieren, eigene Vergleichswerte eingeben und bestätigen. Abweichungen sind Prüfhinweise, keine verbindliche Rechtsprüfung; fehlende Werte bleiben offen.
 
 ### Kompakte Modellverwaltung
 

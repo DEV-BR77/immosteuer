@@ -8,11 +8,6 @@ const settingsRow=(title,text,control)=>`<li class="step setting"><div><strong>$
 const settingsList=(title,rows)=>`<div class="card"><h2>${esc(title)}</h2><ol>${rows.filter(Boolean).join('')}</ol></div>`;
 async function saveSetting(text='Einstellung geändert'){await save(text);notice('Gespeichert.')}
 
-function profileSettings(){
- C.innerHTML=`<div class="setup">${audienceSettings()}<div class="card"><h2>Steuerliche Einordnung</h2><label class="step-choice">So werden deine Einnahmen versteuert<small>Steht im letzten Steuerbescheid. Im Zweifel „offen“ lassen.</small><select id="profile">${opts([{value:'offen',label:'Offen'},'Private Vermietung (§ 21 EStG)','Gewerbliches Einzelunternehmen (§ 15 EStG)','GmbH / andere Struktur'],data.profile)}</select></label></div></div>`;
- bindAudienceSettings();$('#profile').onchange=e=>{data.profile=e.target.value;saveSetting()};
-}
-
 const BACKUP_HOURS=[[1,'Jede Stunde'],[6,'Alle 6 Stunden'],[24,'Einmal am Tag'],[168,'Einmal pro Woche']],BACKUP_KEEP=[3,7,14,30];
 // Ein früher frei eingetragener Wert bleibt auswählbar.
 const withCurrent=(choices,value,label)=>choices.some(c=>c.value===value)?choices:[...choices,{value,label}];
@@ -54,6 +49,7 @@ function dataSettings(){
  if(demoMode){C.innerHTML=`<div class="setup">${demoSettings()}</div>`;return}
  C.innerHTML=`<div class="setup">${settingsList('Übernehmen und schützen',[
   settingsRow('Aus Excel übernehmen','Häuser, Wohnungen, Mieter und Verträge auf einmal eintragen.',btn('initialImport','Excel-Import öffnen')),
+  settingsRow('Alle Tabellen','Häuser, Mieter und Verträge so, wie sie im Excel-Import stehen.',btn('masterOpen','Ansehen')),
   settingsRow('App sperren','Danach ist wieder dein Passwort nötig. Alles bleibt gespeichert.',btn('vaultLock','Jetzt sperren')),
   data.setupHidden?settingsRow('Einrichtung','Die Liste der ersten Schritte wieder auf der Startseite zeigen.',btn('setupShow','Wieder anzeigen')):'',
   canEnrichDemo(data)?settingsRow('Beispieldaten ergänzen','Kosten und Fahrzeuge zum Musterbestand hinzufügen.',btn('enrichDemo','Ergänzen')):''])}
@@ -66,7 +62,7 @@ function dataSettings(){
 const checkSetting=(key,title,text)=>settingsRow(title,text,`<input type="checkbox" role="switch" class="switch" data-pref="${key}" aria-label="${esc(title)}" ${assistantPrefs()[key]?'checked':''}>`);
 function voiceSettings(){
  C.innerHTML=`<div class="setup">${settingsList('Assistent',[
-  checkSetting('quick','Knopf „Assistent“ zeigen','Unten rechts auf jeder Seite.'),
+  checkSetting('quick','Assistent zeigen','Links unten im Menü, auf jeder Seite.'),
   checkSetting('voice','Sprechen und vorlesen','Das Mikrofon hört nur zu, wenn du es anklickst.'),
   checkSetting('autoSpeak','Antworten von selbst vorlesen','Gilt, wenn Sprechen und Vorlesen an ist.')])}
  <div class="card"><h2>Falsch verstandene Wörter</h2><p class="muted">Versteht die App einen Namen beim Sprechen falsch, trägst du hier ein, was gemeint ist.</p><div id="voiceCorrectionRows">${voiceCorrectionRows()}</div>${voiceCorrectionFields('voiceSettings')}</div>
@@ -89,7 +85,7 @@ function renderLegalSettings(){
  box.innerHTML=settingsList('Neue Gesetze und Urteile',[
   settingsRow('Regelmäßig nachsehen','Die App liest dafür nur amtliche Seiten. Deine Daten werden nicht übertragen.',`<input type="checkbox" role="switch" class="switch" id="legalEnabled" aria-label="Regelmäßig nach neuen Gesetzen und Urteilen sehen" ${enabled?'checked':''}>`),
   enabled?settingsRow('Wie oft','Solange die App läuft.',`<select id="legalDays" aria-label="Wie oft nachsehen">${opts(withCurrent(LEGAL_DAYS,days,`Alle ${days} Tage`),days)}</select>`):'',
-  settingsRow('Meldungen',legalStatusText(),btn('legalOpen','Ansehen'))]);
+  settingsRow('Meldungen',[legalPending().length?countOf(legalPending().length,'neue Meldung','neue Meldungen')+' für Vermieter':'',legalStatusText()].filter(Boolean).join('. '),btn('legalOpen','Ansehen'))]);
  const change=async body=>{await setLegalMonitor(body);renderLegalSettings()};
  $('#legalEnabled').onchange=e=>change({enabled:e.target.checked,days});if(enabled)$('#legalDays').onchange=e=>change({enabled,days:Number(e.target.value)});
 }

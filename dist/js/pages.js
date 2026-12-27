@@ -1,16 +1,72 @@
 'use strict';
 // Seitenaufbau, Menüwechsel und Aktionen der Schaltflächen.
 
-function renderNavigation(){updateQuickButton();$('#title').textContent=sectionOf(page)?.name||page;$('#nav').innerHTML=navMarkup();$('#subnav').innerHTML=subnavMarkup()}
-function render(){renderNavigation();renderStoreSwitch();renderYear();pageActions('');if(page==='Einstieg')return welcomeUI();if(page==='Einrichtung')return setupUI();if(page==='Haus')return houseUI();if(page==='Steuern sparen')return taxUI();if(page==='Gesetze & Urteile')return legalUI();if(SETTINGS_PAGES[page])return SETTINGS_PAGES[page]();if(page==='Übersicht')return homeUI();const es=list(),{inc,cost}=sums(es);
-if(page==='Objekte & Wohnungen'){objectsUI()}
-else if(page==='Buchungen'){bookingsUI()}
-else if(page==='Kontoauszüge'){bankUI()}else if(page==='Fahrzeuge'){vehiclesUI()}else if(page==='Stammdaten'){masterDataUI()}
-else if(page==='Dokumente'){archiveUI()}
-else if(page==='Mietdokumente'){lettersUI()}else if(page==='Dokument anlernen'){learnUI()}
-else if(page==='Steueranalyse'){analysisUI()}
-else if(page==='Szenariorechner'){scenario(inc,sums(es.filter(e=>e.category!=='Fahrzeuganschaffung')).cost)}}
+const PAGES={
+ 'Einstieg':()=>welcomeUI(),'Einrichtung':()=>setupUI(),'Haus':()=>houseUI(),'Übersicht':()=>homeUI(),'Hinweise':()=>hintsUI(),
+ 'Häuser':()=>objectsUI(),'Mieter':()=>tenantsUI(),'Schreiben':()=>lettersUI(),
+ 'Buchungen':()=>bookingsUI(),'Kontoauszüge':()=>bankUI(),'Auswertung':()=>reportsUI(),
+ 'Dokumente':()=>archiveUI(),'Dokument anlernen':()=>learnUI(),
+ 'Steuern sparen':()=>taxUI(),'Spielraum':()=>marginUI(),'Vergleiche':()=>comparisonsUI(),'Persönliche Abzüge':()=>personalUI(),'Bescheide':()=>assessmentsUI(),'Gesetze & Urteile':()=>legalUI(),'Fahrzeuge':()=>vehiclesUI(),
+ 'Stammdaten':()=>masterDataUI()
+};
+// Unterseiten ohne eigenen Reiter nennen ihren Namen selbst, sonst steht oben der Menüpunkt.
+const PAGE_TITLES={'Einrichtung':'Einrichtung','Dokument anlernen':'Dokument hinzufügen','Persönliche Abzüge':'Persönliche Abzüge','Stammdaten':'Alle Tabellen'};
+function renderNavigation(){updateQuickButton();$('#title').textContent=PAGE_TITLES[page]||sectionOf(page)?.name||page;$('#nav').innerHTML=navMarkup();$('#subnav').innerHTML=subnavMarkup()}
+function render(){renderNavigation();renderStoreSwitch();renderYear();pageActions('');(SETTINGS_PAGES[page]||PAGES[page])()}
 
-async function act(a){let [k,...rest]=a.split(':'),v=rest.join(':');if(onboardingAction(k)||setupAction(k,v))return;if(k==='legalManual'){legalManualUI();return}if(k==='legalInspect'){$('#modal').close();legalInspectUI(v);return}if(k==='assessmentReview'){assessmentReviewUI(v);return}if(k==='legalReview'){$('#modal').close();await legalReviewUI(v);return}if(k==='ackAnalysis'){const a=data.autoAnalysis?.years?.[year];if(a){Object.values(a.items).forEach(x=>x.unread=false);a.resolved={}}save('Prüfpunkte angesehen');render();return}if(k==='bankImport'){openBankImport();return}if(k==='bankMatch'){bankMatch(v);return}if(k==='bankUnlink'){const row=(data.bankRows||[]).find(x=>x.id===v);if(row&&confirm('Nur die Zuordnung lösen?')){delete row.entryId;await save();render()}return}if(k==='csvImport'){openCSV();return}if(k==='importDoc'){current=null;go('Dokument anlernen');$('#upload').click();return}if(k==='trainDoc'){current=null;go('Dokument anlernen');return}if(k==='bookdoc'){bookingFromDoc(v);return}if(k==='objectDetail'){showObjectDetail(v);return}if(k==='tax'){go('Steuern sparen');return}if(k==='analysisOpen'){go('Steueranalyse');return}if(k==='bookingsOpen'){if(v)Object.assign(listState('bookings','date',-1),{q:'',period:'custom',from:v+'-01-01',to:v+'-12-31',picks:{}});go('Buchungen');return}if(k==='vehiclesOpen'){go('Fahrzeuge');return}if(k==='scenario')go('Szenariorechner');if(k==='initialImport'){initialImportUI();return}if(k==='masterNew'||k==='masterEdit'){editMaster(masterTab,k==='masterEdit'?Number(v):-1);return}if(k==='ownerAssign'){assignOwner();return}if(k==='legacyImport'){await importLegacy();return}if(k==='browserVaultDelete'){await deleteBrowserVault();return}if(k==='legacyDelete'){await deleteLegacy();return}if(k==='vaultLock'){await lockVault();return}if(k==='vaultBackup'){await exportVaultBackup();return}if(k==='vaultRestore'){restoreVaultUI();return}if(k==='vaultBackupConfig'){await chooseBackupFolder();return}if(k==='backupNow'){await runAutoBackup(true);return}if(k==='legalOpen'){go('Gesetze & Urteile');return}if(legalAction(k,v))return;if(k==='enrichDemo'){if(!canEnrichDemo(data))return notice('Nur unveränderter Musterbestand ohne eigene Dokumente kann ergänzt werden.');addDemoCosts(data);save();go('Übersicht');return}if(k==='reset'){if(prompt('ACHTUNG: Alle eigenen Objekte, Buchungen, Fahrzeuge, Dokumente, Vorlagen und Analyseangaben löschen. Keine Wiederherstellung ohne Sicherung. Die Demo bleibt erhalten. Zum Bestätigen LÖSCHEN eingeben.')!=='LÖSCHEN')return;try{await replaceVault(emptyPortfolio());current=null;letterDraft='';go(startPage());notice('Leerer Bestand bereit.')}catch(e){notice('Löschen fehlgeschlagen: '+e.message)}return}if(k==='addvehicle'||k==='editvehicle'){editVehicle(k==='editvehicle'?v:'');return}if(k==='delvehicle'){if(data.entries.some(e=>e.vehicleId===v))return notice('Zuerst verknüpfte Buchungen entfernen.');if(confirm('Fahrzeug löschen?')){data.vehicles=data.vehicles.filter(x=>x.id!==v);save();render()}return}if(k==='contracts'){masterTab='Mietverträge';go('Stammdaten');return}if(k==='bankOpen'){go('Kontoauszüge');return}if(k==='archiveOpen'){go('Dokumente');return}if(k==='objects')go('Objekte & Wohnungen');if(k==='learn')go('Dokument anlernen');if(k==='addobj'){addHouse();return}if(k==='unit'){addUnit(v);return}if(k==='categoryReview'){categoryReviewUI();return}if(k==='addentry'||k==='editentry'){entryUI(k==='editentry'?v:'');return}if(k==='unlinkdoc'&&confirm('Dokumentverknüpfung aufheben? Die Buchung und Datei bleiben erhalten.')){let e=data.entries.find(x=>x.id===v);if(e)delete e.docId;save();render()}if(k==='delentry'&&confirm('Diese Buchung löschen? '+(x=>x?`${showDate(x.date)}, ${x.label}, ${euro(x.amount)}`:'')(data.entries.find(x=>x.id===v)))){data.entries=data.entries.filter(x=>x.id!==v);save();render()}if(k==='check'){data.reviews[v]=!data.reviews[v];save();render()}if(k==='review'){data.lastReview=new Date().toLocaleDateString('de-DE');save();render();notice('Prüfdatum aktualisiert. Keine automatische Gesetzesrecherche.')}if(k==='csv'){let rows=[['Datum','Objekt','Einheit','Art','Kategorie','Beschreibung','Betrag','Dokument-ID','Dokument','Lieferant'],...listStates.bookings.shown.map(x=>[x.date,name(x.object),x.unit,x.kind,x.category,x.label,x.amount,x.docId||'',data.docs.find(d=>d.id===x.docId)?.name||'',entrySupplier(x)])];download('buchungen-'+today()+'.csv','\uFEFF'+rows.map(r=>r.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(';')).join('\n'),'text/csv')}if(k==='export')download('immosteuer-metadaten.json',JSON.stringify(data,null,2),'application/json');if(k==='view'){let d=data.docs.find(x=>x.id===v);if(!d)return;if(d.generated&&d.legalMeta){openLegalArchive(d);return}if(d.generated){letterDraft=d.generatedText||'';go('Mietdokumente');return}let file=await getBlob(v);if(!file){notice('Datei fehlt im Tresor.');return}current={...d,fields:structuredClone(d.fields),file};go('Dokument anlernen')}if(k==='deldoc'&&data.entries.some(e=>e.docId===v)){notice('Dokument ist mit einer Buchung verknüpft. Erst Buchungsverknüpfung aufheben bzw. Buchung entfernen.');return}if(k==='deldoc'&&confirm('Dokument löschen?')){data.docs=data.docs.filter(x=>x.id!==v);if(data.assessmentReviews)delete data.assessmentReviews[v];data.letters=(data.letters||[]).filter(x=>x.id!==v);await save();if(!vaultError)await delBlob(v).catch(e=>notice('Datei nicht gelöscht: '+e.message));render()}}
+const closeModal=()=>{if($('#modal').open)$('#modal').close()};
+// Öffnen einer Seite aus einer Schaltfläche heraus
+const PAGE_ACTIONS={tax:'Steuern sparen',vehiclesOpen:'Fahrzeuge',legalOpen:'Gesetze & Urteile',bankOpen:'Kontoauszüge',archiveOpen:'Dokumente',masterOpen:'Stammdaten',profileOpen:'Mein Profil',objects:'Häuser'};
+const ACTIONS={
+ legalManual:()=>legalManualUI(),legalInspect:v=>{closeModal();legalInspectUI(v)},legalReview:async v=>{closeModal();await legalReviewUI(v)},assessmentReview:v=>assessmentReviewUI(v),
+ ownerNew:()=>ownerUI(''),ownerEdit:v=>ownerUI(v),ownerDelete:v=>deleteOwner(v),
+ bankImport:()=>openBankImport(),bankMatch:v=>bankMatch(v),csvImport:()=>openCSV(),
+ bankUnlink:async v=>{const row=(data.bankRows||[]).find(x=>x.id===v);if(row&&confirm('Nur die Zuordnung lösen?')){delete row.entryId;await save();render()}},
+ importDoc:()=>{closeModal();current=null;go('Dokument anlernen');$('#upload').click()},bookdoc:v=>bookingFromDoc(v),
+ initialImport:()=>initialImportUI(),masterNew:()=>editMaster(masterTab,-1),masterEdit:v=>editMaster(masterTab,Number(v)),
+ tenantNew:()=>editMaster('Mieter',-1),tenantEdit:v=>editMaster('Mieter',masterRows('Mieter').findIndex(r=>r['Mieter-ID']===v)),contractEdit:v=>editMaster('Mietverträge',masterRows('Mietverträge').findIndex(r=>r['Vertrag-ID']===v)),
+ legacyImport:()=>importLegacy(),legacyDelete:()=>deleteLegacy(),browserVaultDelete:()=>deleteBrowserVault(),vaultLock:()=>lockVault(),
+ vaultBackup:()=>exportVaultBackup(),vaultRestore:()=>restoreVaultUI(),vaultBackupConfig:()=>chooseBackupFolder(),backupNow:()=>runAutoBackup(true),
+ enrichDemo:()=>{if(!canEnrichDemo(data))return notice('Das geht nur, solange die Demo unverändert ist.');addDemoCosts(data);save();go('Übersicht')},
+ reset:async()=>{
+  if(prompt('Alle deine Häuser, Buchungen, Fahrzeuge und Dokumente werden gelöscht. Ohne Sicherung lassen sie sich nicht wiederherstellen. Die Demo bleibt erhalten. Tippe LÖSCHEN ein, um fortzufahren.')!=='LÖSCHEN')return;
+  try{await replaceVault(emptyPortfolio());current=null;letterDraft='';go(startPage());notice('Alles gelöscht. Du kannst neu beginnen.')}catch(e){notice('Löschen fehlgeschlagen: '+e.message)}
+ },
+ addvehicle:()=>editVehicle(''),editvehicle:v=>editVehicle(v),
+ delvehicle:v=>{if(data.entries.some(e=>e.vehicleId===v))return notice('Zu diesem Fahrzeug gibt es noch Buchungen. Entferne dort zuerst das Fahrzeug.');if(confirm('Fahrzeug löschen?')){data.vehicles=data.vehicles.filter(x=>x.id!==v);save();render()}},
+ addobj:()=>addHouse(),unitNumbers:v=>unitNumbers(v),unit:v=>addUnit(v),categoryReview:()=>categoryReviewUI(),addentry:()=>entryUI(''),editentry:v=>entryUI(v),
+ unlinkdoc:v=>{if(!confirm('Den Beleg von dieser Buchung lösen? Beide bleiben erhalten.'))return;const e=data.entries.find(x=>x.id===v);if(e)delete e.docId;closeModal();save();render()},
+ delentry:v=>{const x=data.entries.find(e=>e.id===v);if(!x||!confirm(`Diese Buchung löschen? ${showDate(x.date)}, ${x.label}, ${euro(x.amount)}`))return;releaseBankRow(x);data.entries=data.entries.filter(e=>e!==x);closeModal();save();render()},
+ csv:()=>{
+  const rows=[['Datum','Objekt','Wohnung','Art','Kategorie','Beschreibung','Betrag','Dokument-ID','Dokument','Lieferant'],...listStates.bookings.shown.map(x=>[x.date,name(x.object),x.unit,x.kind,x.category,x.label,x.amount,x.docId||'',data.docs.find(d=>d.id===x.docId)?.name||'',entrySupplier(x)])];
+  download('buchungen-'+today()+'.csv','\uFEFF'+rows.map(r=>r.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(';')).join('\n'),'text/csv');
+ },
+ view:async v=>{
+  const d=data.docs.find(x=>x.id===v);if(!d)return;
+  if(d.generated&&d.legalMeta)return openLegalArchive(d);
+  if(d.generated){letterDraft=d.generatedText||'';go('Schreiben');return}
+  const file=await getBlob(v);if(!file)return notice('Die Datei fehlt.');
+  closeModal();current={...d,fields:structuredClone(d.fields),file};go('Dokument anlernen');
+ },
+ deldoc:async v=>{
+  if(data.entries.some(e=>e.docId===v))return notice('Dieser Beleg gehört zu einer Buchung. Löse ihn dort zuerst.');
+  if(!confirm('Dokument löschen?'))return;
+  data.docs=data.docs.filter(x=>x.id!==v);if(data.assessmentReviews)delete data.assessmentReviews[v];data.letters=(data.letters||[]).filter(x=>x.id!==v);
+  await save();if(!vaultError)await delBlob(v).catch(e=>notice('Datei nicht gelöscht: '+e.message));render();
+ }
+};
+async function act(action){
+ const [key,...rest]=action.split(':'),value=rest.join(':');
+ if([onboardingAction,setupAction,taxAction,hintsAction,marginAction,legalAction].some(handle=>handle(key,value)))return;
+ if(PAGE_ACTIONS[key])return go(PAGE_ACTIONS[key]);
+ await ACTIONS[key]?.(value);
+}
 // Eine Jahresauswahl gilt nur im selben Menüpunkt. keepYear: Angaben für das gewählte Jahr ergänzen und zurückkehren.
-function go(p,keepYear=false){clearTimeout(modelPoll);const section=sectionOf(p)?.name;if(!keepYear&&(section==='Start'||section!==sectionOf(page)?.name))year=defaultYear();page=p;filter='';setupOpen=null;setupReturn='';setupSaid='';render();refreshAssistantPage();window.scrollTo(0,0)}document.addEventListener('click',e=>{if(document.documentElement&&!vaultKey)return;let p=e.target.closest('[data-page]'),b=e.target.closest('[data-act]');if(p)go(p.dataset.page);if(b)act(b.dataset.act);});document.addEventListener('change',e=>{if(document.documentElement&&!vaultKey)return;if(e.target.id==='filter'){filter=e.target.value;render()}if(e.target.id==='year'){year=e.target.value;render()}});
+function go(p,keepYear=false){
+ clearTimeout(modelPoll);const section=sectionOf(p)?.name;if(!keepYear&&(section==='Start'||section!==sectionOf(page)?.name))year=defaultYear();
+ // Eine Auswahl wie „Diese Buchungen“ gilt nur für den einen Besuch.
+ for(const state of Object.values(listStates))state.only=null;
+ page=p;setupOpen=null;setupReturn='';setupSaid='';render();refreshAssistantPage();window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{if(document.documentElement&&!vaultKey)return;const p=e.target.closest('[data-page]'),b=e.target.closest('[data-act]');if(p)go(p.dataset.page);if(b)act(b.dataset.act)});
+document.addEventListener('change',e=>{if(document.documentElement&&!vaultKey)return;if(e.target.id==='year'){year=e.target.value;render()}});

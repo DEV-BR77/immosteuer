@@ -15,8 +15,8 @@ const near=(a,b)=>assert(Math.abs(a-b)<0.01,`${a} statt ${b}`);
 // Welche Schritte gibt es je Nutzungsart?
 run(`demoMode=false;year='2026';data=emptyPortfolio();data.audience={landlord:true}`);
 const titles=()=>plain(run('setupSteps().map(s=>s.id)'));
-same(titles(),['owner','house','buy','loan','flat','trips','backup']);
-run('data.audience={business:true}');same(titles(),['owner','house','buy','loan','flat','trips','vehicle','invest','backup']);
+same(titles(),['owner','house','buy','loan','flat','trips','income','backup']);
+run('data.audience={business:true}');same(titles(),['owner','house','buy','loan','flat','trips','income','vehicle','invest','backup']);
 run('data.audience={employed:true}');same(titles(),['receipt','backup']);
 run('data.audience={landlord:true}');assert(run('setupVisible()'));
 
@@ -40,7 +40,7 @@ run(`openStep('buy')`);fill({date:'2024-05-01',price:'320000',side:'30000',land:
 // Empfehlungen aus diesen Angaben.
 const tip=key=>plain(run('taxTips()')).find(t=>t.key===key);
 near(tip('afa').amount,350000*.8*.02);near(tip('trips').amount,20*15*2*.3);assert.strictEqual(tip('interest'),undefined);
-assert(tip('repair').text.includes('01.05.2027')&&tip('repair').text.includes('42.000'));
+const watch=()=>plain(run('repairWatch(data.objects[0])'));assert.strictEqual(watch().until,'2027-05-01');near(watch().limit,42000);
 near(run('deductible(taxTips())'),5600+180);
 near(run(`depreciation(data.objects[0],'2024').amount`),5600*8/12);assert.strictEqual(run(`depreciation(data.objects[0],'2023').amount`),0);
 for(const [built,rate] of [[1924,2.5],[1925,2],[2022,2],[2023,3]]){run(`houseRow(data.objects[0]).Baujahr=${built}`);assert.strictEqual(run(`depreciation(data.objects[0],'2026').rate`),rate)}
@@ -50,11 +50,14 @@ run(`houseRow(data.objects[0]).Erwerbsdatum='2024-05-01'`);
 run(`const h=data.objects[0].id,cost=(category,amount,planned=false)=>data.entries.push({id:id(),date:'2026-03-01',object:h,unit:'',kind:'Ausgabe',category,label:'x',amount,planned})`);
 run(`cost('Grundsteuer',400);cost('Reparatur',1000);cost('Tilgung',9000);cost('Versicherung',777,true);cost('Schuldzinsen',2500)`);
 near(tip('costs').amount,1400);near(tip('interest').amount,2500);assert.strictEqual(state('loan'),'done');
-run(`cost('Reparatur',50000)`);near(tip('costs').amount,400);assert(tip('repair').text.includes('nicht eingerechnet'));
+run(`cost('Reparatur',50000)`);near(tip('costs').amount,400);assert(watch().over&&tip('costs').note.includes('nicht dabei'));
+// Der Rechenweg nennt genau die Buchungen hinter dem Betrag, keine Mieten.
+assert.strictEqual(tip('costs').entries.length,1);run(`go('Steuern sparen');act('tipEntries:costs')`);assert.strictEqual(run('listStates.bookings.shown.length'),1);assert.strictEqual(run('listStates.bookings.shown[0].category'),'Grundsteuer');run(`go('Buchungen')`);assert(run('listStates.bookings.shown.length')>1);
 run('data.entries=[]');
-// Der eigene Steuersatz zeigt die Ersparnis erst, wenn er gewählt ist.
-run(`go('Steuern sparen')`);assert(get('#content').innerHTML.includes('kannst du 2026 abziehen')&&!get('#content').innerHTML.includes('weniger Steuern'));
-run(`data.analysisFacts['2026']={taxRate:'30'};render()`);assert(get('#content').innerHTML.includes('weniger Steuern'));
+// Die Ersparnis in Euro erscheint erst mit dem Einkommen, gerechnet mit dem Tarif.
+run(`go('Steuern sparen')`);assert(get('#content').innerHTML.includes('Du ziehst ab')&&!get('#content').innerHTML.includes('Dadurch sparst du'));
+run(`openStep('income')`);fill({income:'60000',filing:'single'});assert.strictEqual(state('income'),'done');run(`go('Steuern sparen')`);assert(get('#content').innerHTML.includes('Dadurch sparst du'));
+near(run('taxSaving(currentOwner(),5780)'),run('incomeTax(60000,false)-incomeTax(54220,false)'));assert.strictEqual(run(`taxSaving(currentOwner(),0)`),null);
 
 // Wohnung und Mieter: Vertrag entsteht erst mit Name und Beginn, der Rest bleibt als Entwurf.
 run(`go('Einrichtung');openStep('flat')`);fill({unit:'Erdgeschoss',last:'Muster',rent:'780'});
@@ -77,10 +80,8 @@ run(`go('Steuern sparen');openStep('trips')`);assert.strictEqual(run('page'),'Ei
 // Excel-Werte: Gebäude und Grundstück getrennt.
 run(`Object.assign(houseRow(data.objects[0]),{'Kaufpreis EUR':null,'Nebenkosten Kauf EUR':null,'Grundstücksanteil %':null,'Gebäudewert EUR':200000,'Grundstückswert EUR':50000})`);
 near(run('buildingBase(data.objects[0])'),200000);assert.strictEqual(state('buy'),'done');
-// Gewerbe: Anschaffungen stehen als „bis“ und zählen nicht zur Summe.
-run(`data.audience={business:true};data.analysisFacts['2026'].investment='20000'`);assert(tip('invest').maybe);const before=run('deductible(taxTips())');run(`data.analysisFacts['2026'].investment='90000'`);near(run('deductible(taxTips())'),before);
 // Angestellte bekommen keine Empfehlung, sondern den Beta-Hinweis. Die Demo zeigt fertige Empfehlungen.
 run(`data=emptyPortfolio();data.audience={employed:true};go('Steuern sparen')`);assert(get('#content').innerHTML.includes('Version 2'));
-run(`demoMode=true;data=makeDemo({landlord:true});data.audience={landlord:true};go('Übersicht')`);assert(run('taxTips().length')>=4);assert(get('#content').innerHTML.includes('Gebäude abschreiben'));
+run(`demoMode=true;data=makeDemo({landlord:true});data.audience={landlord:true};go('Übersicht')`);assert(run('taxTips().length')>=4);assert(get('#content').innerHTML.includes('weniger Steuern'));
 assert(run('setupSteps().every(stepSettled)'),'demo is complete');
 console.log('setup, house and tax recommendation checks passed');

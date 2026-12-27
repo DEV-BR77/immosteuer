@@ -8,6 +8,19 @@ Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheite
 
 **Kurz gesagt:** Beim ersten Start wählst du Demo oder eigene Daten, und die App führt dich durch die Einrichtung. Das Menü ist aufgeräumt, der Assistent ist auf jeder Seite da, und deine Daten liegen verschlüsselt auf deinem Rechner.
 
+### Neue Oberfläche, Hinweise und Steuer je Vermieter (2026-12-27)
+
+- **Hinweise:** Eine Glocke im Menü zeigt, was du beachten solltest, wo du sparen kannst und was noch zu tun ist. Die App vergleicht dafür deine Buchungen, Häuser und Verträge mit geprüften Steuerregeln.
+- **Neue Urteile und Gesetze** werden mit deinen Daten abgeglichen, zum Beispiel über Bundesland, Kaufdatum und Kostenart. Passt eine Meldung, bekommst du eine Prüfaufgabe ohne Betrag. Die App ändert dadurch keine Rechenregel.
+- **Steuern sparen** zeigt den Rechenweg und öffnet auf Wunsch genau die Buchungen hinter einem Betrag. Die Ersparnis rechnet die App aus deinem Einkommen mit dem Steuertarif. Das Feld für den Steuersatz ist weg.
+- **Mehrere Vermieter:** Vermieter stehen jetzt unter **Einstellungen → Mein Profil**. Jeder hat eigene Häuser, ein eigenes Einkommen und eine eigene Steuerrechnung.
+- **Spielraum:** Neue Seite mit fehlenden Kosten, vergessenen Fahrten, Reparaturgrenze je Haus, Miete an Angehörige und Minijob.
+- **Vergleiche** ersetzt den Szenariorechner: eine Frage, wenige Felder, sofort ein Ergebnis.
+- **Finanzen:** Objekt und Wohnung sind eigene Spalten. Zeitraum nach Monat, laufendem und vorigem Jahr oder von/bis, jeder Filter mit × zum Entfernen. Neu sind die Auswertung und das Aufteilen einer Ausgabe auf mehrere Häuser.
+- **Immobilien:** Mieter haben eine eigene Seite. **Bescheide** stehen gesammelt unter Steuern.
+- **Startseite:** Zahlen, Diagramm, Hinweise und Steuerersparnis auf einen Blick, ohne aufklappbare Bereiche. Der Assistent sitzt links unten im Menü.
+- Vorhandene Daten bleiben erhalten. Die bisherige Steueranalyse ist durch Hinweise und Spielraum ersetzt.
+
 ### Aktualisieren per Knopf (2026-12-27)
 
 - Gibt es eine neue Version, zeigt die App das oben an. **Jetzt aktualisieren** sichert die Daten, lädt und prüft die neue Version, startet die App neu und lässt den Ordner `data` unverändert.
@@ -29,7 +42,7 @@ Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheite
 - **Mehr Paragrafen:** Die App beobachtet jetzt 36 Gesetzestexte. Neu dabei sind unter anderem Sonderabschreibung, Denkmal, Verkauf, verteilte Reparaturen, Umsatzsteuer, Grundsteuer, Mieterhöhung und Betriebskosten.
 - Ist eine amtliche Seite nicht erreichbar, nennt die App den genaueren Grund.
 - Die Einrichtung fragt, ob die App regelmäßig nachsehen soll. Ist die Suche aus, sagt die Seite das und bietet einen Knopf zum Einschalten.
-- Kann eine Quelle nicht gelesen werden, nennt die App den Grund und versucht es am nächsten Tag noch einmal.
+- Kann eine Quelle nicht gelesen werden, verlinkt die App die Seite zum Selbstnachsehen.
 - **Einstellungen** sind in Mein Profil, Sicherung, Daten, Assistent & Sprache und Rechtsquellen aufgeteilt. Änderungen gelten sofort.
 
 ### Einrichtung, Startseite und Steuern vereinfacht (2026-12-27)
