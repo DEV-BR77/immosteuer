@@ -428,7 +428,7 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_json(200,{'deleted':delete_knowledge(self.server.db_path,item)})
             elif path=='/api/models/install':
                 if body.get('confirm') is not True:raise ValueError('Download muss ausdrücklich bestätigt sein.')
-                self.send_json(202,start_download(self.server.db_path.parent,safe_text(body.get('kind'),20,'Art'),safe_text(body.get('name'),60,'Modell'),ollama))
+                self.send_json(202,start_download(self.server.db_path.parent,safe_text(body.get('kind'),20,'Art'),safe_text(body.get('name'),60,'Modell')))
             elif path=='/api/models/select':
                 model=safe_text(body.get('name'),60,'Modell')
                 if not installed_model(model):raise ValueError('Modell nicht lokal installiert.')

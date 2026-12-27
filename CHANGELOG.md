@@ -8,6 +8,12 @@ Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheite
 
 **Kurz gesagt:** Beim ersten Start wählst du Demo oder eigene Daten, und die App führt dich durch die Einrichtung. Das Menü ist aufgeräumt, der Assistent ist auf jeder Seite da, und deine Daten liegen verschlüsselt auf deinem Rechner.
 
+### KI-Modelle auswählen (2026-12-27)
+
+- **Einstellungen → Assistent & Sprache** zeigt die KI-Modelle jetzt direkt, je Aufgabe eine Zeile. Mit **Ändern** wählst du zwischen schnell und gründlich und lädst ein Modell mit einem Klick.
+- Die App erkennt Arbeitsspeicher und Grafikkarte und empfiehlt das passende Modell. Der Download zeigt den Fortschritt in Prozent und prüft vorher den Speicherplatz.
+- Neu zur Wahl steht ein besonders gründliches Modell für starke Grafikkarten.
+
 ### Mieteingänge (2026-12-27)
 
 - **Finanzen → Mieteingänge:** Nach dem Einlesen eines Kontoauszugs erkennt die App, welche Zahlung zu welchem Mieter und Monat gehört. Mit einem Klick wird sie als Kaltmiete und Nebenkosten gebucht.

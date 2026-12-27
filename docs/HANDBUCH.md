@@ -177,6 +177,6 @@ Unter **Dokumente → Gesetz oder Urteil ablegen** einen öffentlichen Originalt
 
 Unter **Steuern → Bescheide** stehen deine Steuerbescheide. **Vergleichen** wählen, das Veranlagungsjahr und Werte am Original kontrollieren, eigene Vergleichswerte eingeben und bestätigen. Abweichungen sind Prüfhinweise, keine verbindliche Rechtsprüfung; fehlende Werte bleiben offen.
 
-### Kompakte Modellverwaltung
+### KI-Modelle
 
-In den Einstellungen zeigt jede Modellgruppe die aktuelle Auswahl und die Anzahl installierter Modelle. Mit einem Klick auf die Zeile (auch per Tastatur) werden Alternativen und Installationsschaltflächen sichtbar. Die Whisper-Hardwareausführung befindet sich im Whisper-Bereich; Piper verwendet die CPU. Beim Download bleibt der aufgeklappte Bereich geöffnet.
+Unter **Einstellungen → Assistent & Sprache** steht unter **KI-Modelle**, welches Modell für Fragen, Spracherkennung, Vorlesen und die Dokumentsuche benutzt wird. **Ändern** zeigt die Auswahl mit Downloadgröße und einer Empfehlung für deinen Rechner. **Laden und benutzen** lädt ein Modell herunter und stellt es danach von selbst ein. Du kannst währenddessen weiterarbeiten, nur das Startfenster muss offen bleiben. Ein gründlicheres Modell antwortet besser, braucht aber mehr Speicher und Zeit.
