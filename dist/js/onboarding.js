@@ -61,7 +61,7 @@ async function deleteDemo(){
 }
 async function resetDemo(){
  if(!confirm('Demo auf die ursprünglichen Beispieldaten zurücksetzen? Deine eigenen Daten bleiben unverändert.'))return;
- try{await replaceVault(makeDemo());current=null;letterDraft='';go(startPage())}catch(e){notice('Zurücksetzen fehlgeschlagen: '+e.message)}
+ try{await replaceVault(makeDemo());current=null;letterDraft=null;go(startPage())}catch(e){notice('Zurücksetzen fehlgeschlagen: '+e.message)}
 }
 const demoSettings=()=>`<div class="card"><h2>Demo</h2><p>Du arbeitest mit Beispieldaten. Deine eigenen Daten sind davon getrennt.</p><p class="note caution">Die Demo ist nicht durch ein Passwort geschützt. Bitte keine echten Dokumente oder Namen eintragen.</p><div class="actions">${btn('storeReal','Zu meinen Daten wechseln',true)} ${btn('demoReset','Demo zurücksetzen')} ${btn('demoDelete','Demo löschen')}</div></div>`;
 
@@ -81,7 +81,7 @@ async function moveToDemo(){
   const copy=await localApi('/api/demo',undefined,FILE_TIMEOUT);if(await decryptedMetadata(copy.metadata,key)!==snapshot)throw Error('Die Kopie ist nicht lesbar.');
   for(const id of Object.keys(files))await vaultDecrypt((await localApi('/api/demo/file/get',{key:id},FILE_TIMEOUT)).file.payload,'archive:'+id,key);
   const keep=Object.fromEntries(['audience','backupConfig','assistantPrefs','voicePrefs','voiceCorrections'].filter(k=>data[k]!==undefined).map(k=>[k,data[k]]));
-  await replaceVault({...emptyPortfolio(),...keep});current=null;letterDraft='';go(startPage());notice('Verschoben. „Meine Daten“ ist jetzt leer.');
+  await replaceVault({...emptyPortfolio(),...keep});current=null;letterDraft=null;go(startPage());notice('Verschoben. „Meine Daten“ ist jetzt leer.');
  }catch(e){notice('Nicht verschoben: '+e.message)}
 }
 

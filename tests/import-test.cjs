@@ -15,7 +15,7 @@ assert.deepStrictEqual(plain(run('Object.values(first.summary).map(x=>x.added)')
 assert.deepStrictEqual(plain(run('first.conflicts')),[]);
 assert.deepStrictEqual(plain(run('first.data.objects')),[{id:'H-001',name:'Lindenstraße 8',units:['Erdgeschoss','1. Stock'],ownerId:'V-001'}]);
 assert.strictEqual(run(`first.data.entries[1].supplier`),'Muster-Baumarkt');assert.strictEqual(run(`first.data.entries[0].unit`),'Erdgeschoss');
-run('data=first.data');assert.strictEqual(run('contractRecipient(activeContract("H-001","1. Stock","2026-01"))'),'Max Beispiel; Lena Beispiel');
+run('data=first.data');assert.strictEqual(run('rentNames(activeContract("H-001","1. Stock","2026-01")).join("; ")'),'Max Beispiel; Lena Beispiel');
 assert.strictEqual(run('unitsWithoutContract()'),0);
 
 // Dieselbe Datei noch einmal: nichts doppelt.

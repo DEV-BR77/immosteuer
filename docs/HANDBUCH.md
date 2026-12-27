@@ -63,7 +63,14 @@ Datum;Objekt;Einheit;Art;Kategorie;Beschreibung;Betrag
 
 
 ## 5. Schreiben
-Unter **Immobilien → Schreiben**: Zahlungserinnerung/Mahnung, Mietanpassung nach § 558 BGB oder freiwillige Zahlungsvereinbarung auswählen. Objekt, Wohnung, Empfänger, Absender, Zeitraum, geprüften Betrag, Frist und Begründung eingeben. Die App zeigt erfasste Mietzahlungen als Anhaltspunkt; geplante Zahlungen sind keine echten Einnahmen und begründen keinen Rückstand. Bestätige erst nach Abgleich des tatsächlichen Sollbetrages, Vertrages und Zahlungseingangs. Die App erstellt nur einen editierbaren Entwurf; sie versendet nichts. Als TXT oder druckbare HTML-Datei herunterladen (Browserdruck → PDF), oder unter Dokumente speichern. Eine juristische Prüfung von Vergleichsmiete, Kappungsgrenze und Fristen ist weiterhin erforderlich.
+Unter **Immobilien → Schreiben** wählst du aus, was du brauchst. Die App füllt Anschrift, Anrede und Beträge aus deinen Daten aus. Danach liest du den Brief, änderst bei Bedarf etwas und klickst auf **Drucken oder als PDF speichern**. Verschickt wird nichts. Gespeicherte Schreiben stehen darunter und unter **Dokumente**.
+
+- **Zahlungserinnerung:** Nennt jeden Monat, für den Miete fehlt. Noch schneller geht es unter **Finanzen → Mieteingänge** mit **Erinnern**.
+- **Mieterhöhung:** Bis zur ortsüblichen Vergleichsmiete (§ 558 BGB). Die App prüft die Wartezeit nach dem Einzug oder der letzten Erhöhung, die Obergrenze von 15 oder 20 % in drei Jahren und den frühesten Beginn. Die ortsübliche Miete und die Begründung gibst du an. Für Staffel- und Indexmiete ist das Schreiben nicht gedacht. Stimmt der Mieter zu, trägst du die neue Miete im Mietvertrag mit **Neue Miete gilt ab** ein.
+- **Ratenzahlung:** Aus Betrag, Anzahl und erstem Termin entsteht der Zahlungsplan.
+- **Eigenes Schreiben:** Anschrift, Betreff und Anrede stehen schon da.
+
+Die App ersetzt keine Rechtsberatung. Lass wichtige Schreiben im Zweifel prüfen, zum Beispiel beim Eigentümerverein.
 
 ## 6. Hinweise
 Unter **Hinweise** (Glocke) vergleicht die App deine Daten mit Steuerregeln und neuen Meldungen. Die Zahl im Menü zeigt, wie viele Hinweise offen sind.

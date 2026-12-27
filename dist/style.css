@@ -133,3 +133,5 @@ nav button .ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;s
 .assistant-dialog>.toolbar{position:sticky;top:0;z-index:2;background:var(--surface)}
 .check-line .actions{flex-wrap:nowrap}@media(max-width:760px){.check-line .actions{flex-wrap:wrap}}
 .model-list{list-style:none;padding:0;margin:0}.model-list .pill{margin-left:6px}
+.print-frame{position:fixed;left:-10000px;width:210mm;height:297mm;border:0}
+.letter{display:grid;gap:14px;max-width:860px}.letter textarea{width:100%;line-height:1.5;field-sizing:content;min-height:80px}.letter #letter-subject{width:100%;max-width:none}.fields+.fields{margin-top:14px}.letter-table table{font-size:14px}.letter-table caption{text-align:left;font-weight:600;padding:0 0 6px}.letter-tiles{max-width:none;margin:0;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.letter-tiles .tile{padding:16px 18px}
