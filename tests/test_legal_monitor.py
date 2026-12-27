@@ -1,7 +1,7 @@
-import tempfile,unittest,sys,threading,time
+import ssl,tempfile,unittest,sys,threading,time
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'server'))
-from urllib.error import HTTPError
+from urllib.error import HTTPError,URLError
 from legal_monitor import LegalMonitor,OfficialRedirect,parse_source,SOURCES,failure_reason,fetch,iso_date
 from legal_review import rental_topics
 RSS=b'<rss version="2.0"><channel><item><title>Musterveroeffentlichung</title><link>https://www.bundesfinanzhof.de/de/test/</link><pubDate>Testdatum</pubDate><description>Text</description></item></channel></rss>'
@@ -65,7 +65,11 @@ class MonitorTests(unittest.TestCase):
     def test_dates_and_reasons(self):
         self.assertEqual([iso_date(x) for x in ('1.2.2026','2026-12-23T10:00:00Z','31.02.2026','Testdatum','')],['2026-02-01','2026-12-23','','',''])
         self.assertIn('404',failure_reason(HTTPError('https://x',404,'',{},None)))
-        self.assertEqual(failure_reason(TimeoutError()),'Keine Verbindung zur Seite.')
+        self.assertIn('nicht rechtzeitig',failure_reason(TimeoutError()))
+        self.assertIn('nicht rechtzeitig',failure_reason(URLError(TimeoutError())))
+        self.assertIn('Zertifikat'.lower(),failure_reason(URLError(ssl.SSLCertVerificationError())).lower())
+        self.assertIn('abgebrochen',failure_reason(ConnectionResetError()))
+        self.assertEqual(failure_reason(URLError('x')),'Keine Verbindung zur Seite.')
     def test_security_check_is_not_bypassed(self):
         import io,legal_monitor
         class Blocked:
