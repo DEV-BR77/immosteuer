@@ -3,7 +3,7 @@
 ## 1. Erste Schritte
 1. Repository ZIP herunterladen, vollständig entpacken, `install.cmd` öffnen. Internet ist für die Erstinstallation erforderlich.
 2. Den Modell- und Bibliotheksdownload abwarten. Bei Fehlermeldung nicht ignorieren: nach Behebung `install.cmd` erneut starten.
-3. Die Web-App öffnet auf `http://127.0.0.1:8765`. Danach genügt `start.cmd`. Startfenster offen lassen. Die Modelle können im Hintergrund von Ollama geladen bleiben.
+3. Die Web-App öffnet auf `http://127.0.0.1:8765`. Danach genügt `start.cmd`. Startfenster offen lassen; beim Schließen endet die App. `stop.cmd` beendet sie ebenfalls. Die Modelle können im Hintergrund von Ollama geladen bleiben.
 4. Im Header das Steuerjahr und die Farbdarstellung (System/Hell/Dunkel) auswählen. 2027-Mietwerte sind Musterplanung, keine tatsächlichen Zahlungseingänge.
 5. In Einstellungen das Steuerprofil erst nach Sichtung der Unterlagen festlegen. Zum Üben stehen acht Musterhäuser mit je vier Wohnungen bereit.
 6. Beim ersten Entsperren fragt die App, was auf dich zutrifft: angestellt, private Vermietung, gewerbliche Vermietung oder Gewerbe. Mehrere Antworten sind möglich. **Alles anzeigen** blendet nichts aus. Ändern unter **Einstellungen → Mein Profil**. Seiten mit vorhandenen Daten bleiben immer sichtbar. Die Auswahl ist keine steuerliche Einordnung.

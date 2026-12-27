@@ -453,6 +453,11 @@ def local_ocr_ready():
     return (DIST/'vendor'/'installed.json').is_file()
 
 
+class LocalServer(ThreadingHTTPServer):
+    # On Windows, address reuse lets two servers share one port and the old one keeps answering.
+    allow_reuse_address=os.name!='nt'
+
+
 def stop_with_parent(pid, server):
     """Closing the start window kills only PowerShell, so the server has to notice that itself (Windows only)."""
     if os.name!='nt' or not pid:return
@@ -478,7 +483,7 @@ def main():
     args=p.parse_args()
     db_path=args.data_dir/'knowledge.sqlite3';init_db(db_path)
     seed=json.loads((ROOT/'server'/'knowledge_seed.json').read_text(encoding='utf-8-sig'))
-    with ThreadingHTTPServer(('127.0.0.1',args.port),Handler) as server:
+    with LocalServer(('127.0.0.1',args.port),Handler) as server:
         server.db_path=db_path;server.vault=VaultStore(args.data_dir/'vault.sqlite3');server.seed=seed;server.model=args.model;server.legal_monitor=LegalMonitor(db_path.parent/'legal-monitor.json');server.legal_monitor.start()
         print(f'ImmoSteuer: http://127.0.0.1:{server.server_port} | Modell: {args.model}',flush=True)
         stop_with_parent(args.parent_pid,server)

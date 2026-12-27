@@ -57,4 +57,12 @@ $window=Get-CimInstance Win32_Process -Filter "ParentProcessId=$($second.Id) AND
 if(!$window){throw 'Start window not found.'}
 Stop-Process -Id $window.ProcessId -Force
 Wait-Until {!(Listener)} 'server stopped with the start window' 20
+
+# 6. stop.cmd ends a server without a window; two servers never share the port.
+$orphan=Start-Process -FilePath (Get-Command python.exe).Source -ArgumentList 'server/app.py','--port',"$port" -WorkingDirectory $root -WindowStyle Hidden -PassThru
+Wait-Until {Config} 'server without window is running'
+$twin=Start-Process -FilePath (Get-Command python.exe).Source -ArgumentList 'server/app.py','--port',"$port" -WorkingDirectory $root -WindowStyle Hidden -PassThru
+Wait-Until {$twin.HasExited} 'a second server on the same port is refused' 20
+Start-Process -FilePath (Join-Path $root 'stop.cmd') -ArgumentList '-Port',"$port" -Wait
+Wait-Until {!(Listener) -and $orphan.HasExited} 'stop.cmd ended the server' 20
 git -C $root worktree remove --force $old

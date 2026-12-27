@@ -18,6 +18,7 @@ Alle relevanten Änderungen werden hier verständlich beschrieben. Die technisch
 - Der Menüpunkt KI-Assistent entfällt. Der Assistent öffnet sich auf jeder Seite als Seitenfenster, bleibt beim Seitenwechsel offen, schlägt passende Fragen vor und erhält Angaben zur geöffneten Seite.
 - Automatische Sicherung: Der Ordner wird über das Auswahlfenster von Windows gewählt, dort lässt sich auch ein neuer Ordner anlegen.
 - Unter dem Namen der App steht jetzt der Stand, zum Beispiel „0.4.0 · Teststand 4“. Passt der laufende Server nicht dazu, erscheint oben ein Hinweis mit dem nächsten Schritt.
+- `stop.cmd` beendet ImmoSteuer. Unter Windows können sich zwei Server nicht mehr denselben Port teilen.
 - `start.cmd` ersetzt einen noch laufenden alten Server, statt nur den Browser zu öffnen. Der Server beendet sich jetzt auch, wenn das Startfenster geschlossen wird.
 - „Aufnehmen“ erklärt beim Anklicken, warum keine Aufnahme möglich ist und was zu tun ist, statt gesperrt zu sein.
 - Startseite zeigt die nächsten Aufgaben, zum Beispiel fehlende Mietverträge, offene Kontobewegungen und fehlende Sicherung.
