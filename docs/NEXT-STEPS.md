@@ -13,7 +13,7 @@ Alle bereits vereinbarten Funktionen gehören zum Umsetzungsumfang. Diese Liste 
 
 ## Gemeinsamer Steuerrechenkern – verbindlicher Architekturumbau
 - Implementiert: zentrale Jahresregeln, gemeinsame Python-Berechnung für Personal/Szenarien und tarifliche Einkommensteuer, API und KI-Tools nutzen dieselben Methoden; 2027 Planung nach 2026.
-- Offen: bestehende regelmäßige lokale Prüfhinweise und Fahrzeug-/AfA-Berechnungen stufenweise in denselben Rechenkern migrieren; bestätigte Steuerdaten je Jahr, fachliche Verlust-/Abzugsprüfung und priorisierte Optimierungsvergleiche. Keine automatische Ableitung steuerlicher Einkünfte aus Zahlungssalden. Vollständige Arbeitnehmererklärung weiterhin Backlog.
+- Umgesetzt: gemeinsame deklarative Formeln der regelmäßigen Prüfhinweise (AfA, Fahrzeuge, Personal, Finanzierung und Investitionsmodelle), persönliche zusätzliche Abzüge mit Kinderbetreuung je Kind, priorisierte Einzelvergleiche und kombinierter Vergleich nach Bestätigung. Gespeicherte Modelle werden bei Änderung der Buchungs-/Dokumentgrundlage als nicht aktuell gekennzeichnet. Offen: vollständige fachliche Verlust-/Abzugsprüfung, weitere Sonderfälle und detaillierte persönliche Eingabe-/Nachweispflege. Keine automatische Ableitung steuerlicher Einkünfte aus Zahlungssalden. Vollständige Arbeitnehmererklärung weiterhin Backlog.
 
 ## 0.4 – Stammdaten, Datentresor und Zahlungen (Entwicklung)
 - Entwickelt und Parser-/Krypto-Logiktests bestanden: XLSX-Import mit Vorschau und Referenz-/Dublettenprüfung; Vermieter, Mieter, Verträge/Vertragspartner; Zuordnung zu Wohnungen; Vorbefüllung von Mietdokumententwürfen.
