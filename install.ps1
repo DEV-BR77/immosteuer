@@ -36,6 +36,6 @@ try {
     if(Test-Path -LiteralPath $configPath){try{$existing=Get-Content -Raw -Encoding UTF8 $configPath|ConvertFrom-Json;foreach($property in $existing.PSObject.Properties){$config[$property.Name]=$property.Value}}catch{}}
     $config['model']=$Model
     $config|ConvertTo-Json|Set-Content -Encoding UTF8 $configPath
-    Write-Host 'Installation abgeschlossen. Weitere Modelle: Einstellungen > KI- und Sprachmodelle verwalten.' -ForegroundColor Green
+    Write-Host 'Installation abgeschlossen. Weitere Modelle: Einstellungen > Assistent & Sprache.' -ForegroundColor Green
     if(!$NoLaunch){& (Join-Path $root 'start.ps1')}
 } catch {Write-Host "Installation fehlgeschlagen: $($_.Exception.Message)" -ForegroundColor Red;exit 1}

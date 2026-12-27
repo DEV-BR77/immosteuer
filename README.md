@@ -29,7 +29,7 @@ Beim ersten Start wählst du aus, was auf dich zutrifft. Die App zeigt dann nur,
 1. Die [neueste Version](https://github.com/DEV-BR77/immosteuer/releases/latest) öffnen und unten auf **ImmoSteuer.zip** klicken. Oder gleich hier: [ImmoSteuer.zip herunterladen](https://github.com/DEV-BR77/immosteuer/releases/latest/download/ImmoSteuer.zip).
 2. Rechtsklick auf die heruntergeladene Datei, dann **Alle extrahieren …**. Bitte nicht direkt aus der ZIP-Datei starten.
 3. Im neuen Ordner **`install.cmd`** doppelklicken. Zeigt Windows einen blauen Schutzhinweis, auf **Weitere Informationen** und dann **Trotzdem ausführen** klicken.
-4. Warten. Die Einrichtung lädt mehrere GB, je nach Internetverbindung dauert das eine Weile. Danach öffnet sich die App im Browser.
+4. Warten. Die Einrichtung lädt etwa 5 GB. Bei einer Leitung mit 100 Mbit/s sind das rund 10 Minuten, dazu kommt die Installation. Danach öffnet sich die App im Browser.
 5. **Demo ansehen** oder **Mit meinen Daten starten** wählen. Bei eigenen Daten legst du ein Passwort fest und bekommst einen Wiederherstellungsschlüssel. Bitte ausdrucken oder speichern. Danach führt dich die App durch die Einrichtung.
 
 **Ab dem zweiten Mal:** `start.cmd` doppelklicken und das Startfenster offen lassen. Zum Beenden das Fenster schließen oder `stop.cmd` doppelklicken.
