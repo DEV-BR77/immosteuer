@@ -129,6 +129,17 @@ def safe_text(value, max_length: int, name: str, required: bool = True) -> str:
     return value.strip()
 
 
+def clean_model_answer(value):
+    """Return only the final answer when a model leaks thinking markers."""
+    if not isinstance(value, str):
+        return ''
+    if '</think>' in value.lower():
+        value = re.split(r'</think\s*>', value, flags=re.IGNORECASE)[-1]
+    if re.search(r'<think\s*>', value, flags=re.IGNORECASE):
+        value = re.split(r'<think\s*>', value, maxsplit=1, flags=re.IGNORECASE)[0]
+    return value.strip()
+
+
 def process_chat(path: Path, seed: list[dict], model: str, body: dict) -> dict:
     question=safe_text(body.get('question'),3000,'Frage')
     year=safe_text(body.get('year'),4,'Steuerjahr')
@@ -147,7 +158,7 @@ def process_chat(path: Path, seed: list[dict], model: str, body: dict) -> dict:
     if not installed_model(model):
         raise RuntimeError(f"Lokales Modell {model} ist nicht installiert. Installationsskript ausführen.")
     response=ollama('/api/chat',build_request(model,question,year,context,sources),timeout=240)
-    answer=response.get('message',{}).get('content','').strip()
+    answer=clean_model_answer(response.get('message',{}).get('content',''))
     if not answer:
         raise RuntimeError('Das Modell hat keine Antwort geliefert.')
     return {"answer":answer,"model":model,"sources":sources,"method":"lokale Stichwortsuche (RAG), keine Online-Recherche"}

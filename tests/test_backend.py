@@ -22,6 +22,11 @@ class BackendTests(unittest.TestCase):
    r=app.process_chat(self.db,self.seed,'qwen3:4b',{'question':'Minijob Mindestlohn 2027','year':'2027','context':'Musterplanung: 201120 Euro','documents':[]})
    self.assertEqual(r['answer'],'Bitte Daten prüfen. [Q1]');self.assertTrue(r['sources']);self.assertEqual(call.call_args_list[1].args[0],'/api/chat');payload=call.call_args_list[1].args[1]
    self.assertFalse(payload['stream']);self.assertFalse(payload['think']);self.assertIn('201120',payload['messages'][1]['content'])
+ def test_model_answer_filters_thinking_markers(self):
+  self.assertEqual(app.clean_model_answer('unexpected internal text</think>\n\n4200'),'4200')
+  self.assertEqual(app.clean_model_answer('<think>internal text</think> Antwort'),'Antwort')
+  self.assertEqual(app.clean_model_answer('<think>unfinished'),'')
+  self.assertEqual(app.clean_model_answer('Antwort ohne Markierung'),'Antwort ohne Markierung')
  def test_uninstalled_model_blocks_chat(self):
   with patch.object(app,'ollama',return_value={'models':[]}):
    with self.assertRaises(RuntimeError):app.process_chat(self.db,self.seed,'qwen3:4b',{'question':'AfA','year':'2026'})
