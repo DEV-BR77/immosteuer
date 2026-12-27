@@ -8,6 +8,13 @@ Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheite
 
 **Kurz gesagt:** Beim ersten Start wählst du Demo oder eigene Daten, und die App führt dich durch die Einrichtung. Das Menü ist aufgeräumt, der Assistent ist auf jeder Seite da, und deine Daten liegen verschlüsselt auf deinem Rechner.
 
+### Nebenkostenabrechnung (2026-12-27)
+
+- **Neue Seite Nebenkosten** unter Immobilien: Kosten aus den Buchungen übernehmen, Fläche oder Personen ergänzen, fertige Abrechnung je Mieter ansehen und als PDF speichern.
+- **Verteilt** wird nach Wohnfläche, Personen, Wohnungen, Verbrauch oder festen Beträgen, bei Ein- und Auszug auf den Tag genau. Für leere Wohnungen trägt der Vermieter den Anteil.
+- **Vorauszahlungen** kommen aus den gebuchten Mieten.
+- **Hinweis zur Frist:** Fehlt die Abrechnung für das Vorjahr, steht das unter Hinweise.
+
 ### Fertige Schreiben an Mieter (2026-12-27)
 
 - **Kein Formular mehr:** Zahlungserinnerung, Mieterhöhung, Ratenzahlung und eigene Schreiben sind mit Anschrift, Anrede und Beträgen ausgefüllt. Lesen, ändern, drucken oder als PDF speichern.
