@@ -1,7 +1,7 @@
 const fs=require('fs'),vm=require('vm'),crypto=require('crypto'),assert=require('assert');
 const nodes=new Map();const get=x=>{if(!nodes.has(x))nodes.set(x,{innerHTML:'',textContent:'',value:'',style:{},classList:{add(){},remove(){}},addEventListener(){},querySelector(){return get('child')},querySelectorAll(){return []},showModal(){},close(){}});return nodes.get(x)};
 const store=new Map();const context={console,crypto,document:{querySelector:get,addEventListener(){}},localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)},window:{scrollTo(){}},location:{protocol:'file:',hostname:''},Intl,Date,setTimeout,clearTimeout,structuredClone,URL,Blob};
-vm.createContext(context);vm.runInContext(fs.readFileSync(require('path').join(__dirname,'../dist/app.js'),'utf8'),context);
+vm.createContext(context);vm.runInContext(fs.readFileSync(require('path').join(__dirname,'../dist/tax-year-rules.js'),'utf8'),context);vm.runInContext(fs.readFileSync(require('path').join(__dirname,'../dist/app.js'),'utf8'),context);
 const ev=s=>vm.runInContext(s,context);const now='2026-12-27T09:00:00Z';
 assert.strictEqual(ev('unreadAnalysis("2026")'),0);
 ev('year="2027";data.entries.push({id:"test",date:"2026-07-01",kind:"Ausgabe",category:"Reparatur",label:"Muster",amount:123,object:"a"});save("Buchung");');

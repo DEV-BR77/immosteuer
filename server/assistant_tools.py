@@ -2,10 +2,10 @@
 from __future__ import annotations
 from decimal import Decimal, ROUND_HALF_UP, InvalidOperation
 import re
+from tax_core import staff_model, structure_model, income_model
 
 LIMIT=10_000
 KINDS={'Einnahme','Ausgabe'}
-YEAR_RULES={'2024':(538,12.41),'2025':(556,12.82),'2026':(603,13.90),'2027':(633,14.60)}
 
 def text(x, cap=300):return x.strip()[:cap] if isinstance(x,str) else ''
 def money(x):
@@ -37,6 +37,7 @@ TOOLS=[
  schema('tax_findings','Liest die automatisch berechneten Prüfergebnisse des aktuell gewählten Steuerjahrs aus.',{'topic':S}),
  schema('calculate_staff','Rechnet ein ausdrücklich angegebenes Personal-Szenario. Fehlende Angaben erfragen, keine Werte erfinden. Steuereffekt nur Modell.',{'year':Y,'gross_monthly':N,'employer_rate':N,'employee_rate':N,'tax_rate':N,'extra_annual':N,'saved_annual':N,'monthly_hours':N},['gross_monthly','employer_rate','employee_rate','tax_rate','extra_annual','saved_annual','monthly_hours']),
  schema('compare_tax_structure','Vergleicht zwei vom Nutzer vorgegebene effektive Steuerquoten anhand verifizierter bzw. ausdrücklich hypothetischer Einnahmen, Kosten und AfA. Kein Rechtsformwechsel.',{'income':N,'cost':N,'afa':N,'private_rate':N,'trade_rate':N,'switch_cost':N},['income','cost','afa','private_rate','trade_rate','switch_cost']),
+ schema('calculate_income_tax','Tarifliche Einkommensteuer auf ausdrücklich bestätigte, bereits steuerlich abgegrenzte Einkünfte und Abzüge berechnen. Nicht Bruttolohn, Umsatz oder Zahlungssaldo einsetzen; keine fehlenden Beträge erfinden. Andere Steuern und Sonderfälle nicht enthalten.',{'year':Y,'assessment':{'type':'string','enum':['single','joint']},**{k:{'type':'number'} for k in ('employment','rental','trade','self_employment','other_regular')},'deductions':N,'additional_deduction':N,'tax_prepaid':N},['year','assessment','employment','rental','trade','self_employment','other_regular','deductions','additional_deduction','tax_prepaid']),
  schema('prepare_rental_letter','Bereitet ausschließlich einen sichtbaren Vorschlag zum Öffnen des Mietdokument-Editors vor. Nie eine Mahnung senden, Rückstand behaupten oder Miete erhöhen.',{'type':{'type':'string','enum':['Mahnung','Mietanpassung','Zahlungsvereinbarung']},'object':S,'unit':S},['type','object','unit'])]
 TOOL_NAMES={x['function']['name'] for x in TOOLS}
 
@@ -104,7 +105,7 @@ class ToolContext:
             rule=spec['properties'][key];typ=rule['type']
             valid=(isinstance(value,str) and len(value)<=300) if typ=='string' else (isinstance(value,int) and not isinstance(value,bool)) if typ=='integer' else (isinstance(value,(int,float)) and not isinstance(value,bool))
             if not valid or ('enum' in rule and value not in rule['enum']):raise ValueError('Ungültiger Argumenttyp: '+key)
-        if name not in ('calculate_staff','compare_tax_structure') and not self.enabled:raise ValueError('App-Daten nicht freigegeben. Kontextfreigabe aktivieren.')
+        if name not in ('calculate_staff','compare_tax_structure','calculate_income_tax') and not self.enabled:raise ValueError('App-Daten nicht freigegeben. Kontextfreigabe aktivieren.')
         if name=='portfolio_summary':
             y,obj,unit,rows=self._entries(args);groups=[]
             for o in ([obj] if obj else self.objects):
@@ -126,12 +127,9 @@ class ToolContext:
             return {'count':len(rows),'documents':rows[:25],'truncated':len(rows)>25,'snapshot_complete':self.complete,'note':'Metadatensuche. Semantische Textquellen werden separat im Quellenkontext bereitgestellt.'}
         if name=='tax_findings':
             q=text(args.get('topic')).casefold();return {'year':self.default_year,'findings':[f for f in self.findings if not q or q in (f['title']+' '+f['finding']).casefold()][:15],'note':'Prüfergebnisse sind Hinweise, keine bestätigten Einsparungen.'}
-        if name=='calculate_staff':
-            y=year_of(args.get('year'),self.default_year);w=money(args['gross_monthly']);ag=pct(args['employer_rate']);employee=pct(args['employee_rate']);tax=pct(args['tax_rate']);extra=money(args['extra_annual']);saved=money(args['saved_annual']);hours=money(args['monthly_hours']);gross=w*12;cost=gross*(1+ag)+extra;difference=cost-saved;tax_effect=difference*tax;hr=w/hours if hours else Decimal('0');rule=YEAR_RULES.get(y)
-            return {'year':y,'gross_annual':number(gross),'annual_employer_cost':number(cost),'saved_external_cost':number(saved),'tax_effect_model':number(tax_effect),'extra_cost_after_model_tax':number(difference-tax_effect),'employee_net_model':number(gross*(1-employee)),'hourly_gross':number(hr),'minijob_limit':rule[0] if rule else None,'above_minijob_limit':bool(rule and w>Decimal(str(rule[0]))),'below_general_minimum_wage':bool(rule and hours and hr<Decimal(str(rule[1]))),'assumptions':args,'note':'Vereinfachte Modellrechnung; individuelle Abgaben, Arbeitsrecht und steuerliche Abzugsfähigkeit prüfen.'}
-        if name=='compare_tax_structure':
-            inc=money(args['income']);cost=money(args['cost']);afa=money(args['afa']);private=pct(args['private_rate']);trade=pct(args['trade_rate']);switch=money(args['switch_cost']);basis=inc-cost-afa;ta=max(Decimal(0),basis)*private;tb=max(Decimal(0),basis)*trade
-            return {'model_tax_basis':number(basis),'private_cash_after_model_tax':number(inc-cost-ta),'trade_cash_after_model_tax':number(inc-cost-tb),'trade_minus_private_in_switch_year':number(ta-tb-switch),'assumptions':args,'note':'Rechenmodell, keine Einkommensteuer-Veranlagung oder Empfehlung. Wechselsteuern, Gewerbesteueranrechnung, stille Reserven separat prüfen.'}
+        if name=='calculate_staff':return staff_model({**args,'year':year_of(args.get('year'),self.default_year)})
+        if name=='compare_tax_structure':return structure_model(args)
+        if name=='calculate_income_tax':return income_model(args)
         if name=='prepare_rental_letter':
             obj=self.obj(args['object']);unit=text(args['unit']);typ=args['type']
             if not obj or unit not in obj['units'] or typ not in ('Mahnung','Mietanpassung','Zahlungsvereinbarung'):raise ValueError('Dokumenttyp, eindeutiges Objekt und Wohnung erforderlich.')
