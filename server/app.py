@@ -29,6 +29,7 @@ DIST = ROOT / "dist"
 OLLAMA_URL = "http://127.0.0.1:11434"
 ALLOWED_MODELS = {"qwen3:4b", "qwen3:8b"}
 MAX_BODY = 13_000_000
+MAX_BACKUP_BODY = 251_000_000  # 250 MB Sicherung (MAX_BACKUP in dist/app.js) plus Umschlag
 STOP = set("der die das den dem des ein eine einer eines einem und oder mit für von zu zum zur auf im in am an ist sind was wie kann ich wir uns mir mein meine mich sich bei als auch werden soll bitte".split())
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -352,11 +353,11 @@ class Handler(SimpleHTTPRequestHandler):
             if self.headers.get_content_type()!='application/json':
                 self.send_json(415,{'error':'JSON erforderlich.'});return
             length=int(self.headers.get('Content-Length','0'))
-            if not 0<length<=MAX_BODY:
+            path=urlsplit(self.path).path
+            if not 0<length<=(MAX_BACKUP_BODY if path=='/api/vault/backup' else MAX_BODY):
                 self.send_json(413,{'error':'Anfrage zu groß oder leer.'});return
             body=json.loads(self.rfile.read(length))
             if not isinstance(body,dict):raise ValueError('JSON-Objekt erforderlich')
-            path=urlsplit(self.path).path
             if path=='/api/vault/backup':
                 self.send_json(200,write_backup(body))
             elif path=='/api/initial-import/preview':

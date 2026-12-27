@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-27.2",
+  "version": "2026-12-27.3",
   "sources": {
     "tariff_2024_2025": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/Broschueren_Bestellservice/datensammlung-zur-steuerpolitik-2026.pdf?__blob=publicationFile&channel=MSN&v=8#page=33",
     "tariff_2026": "https://www.gesetze-im-internet.de/estg/__32a.html",
@@ -43,13 +43,13 @@
     "2024": {
       "limit": 538,
       "min": 12.41,
-      "ag": 31.17,
+      "ag": 31.4,
       "assumption": true
     },
     "2025": {
       "limit": 556,
       "min": 12.82,
-      "ag": 31.17,
+      "ag": 31.47,
       "assumption": true
     },
     "2026": {

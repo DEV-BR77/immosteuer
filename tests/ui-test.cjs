@@ -90,3 +90,21 @@ assert(modelHtml.includes('NVIDIA CUDA'));
 assert(modelHtml.indexOf('managerDevice')<modelHtml.indexOf('data-model-group="piper"'));
 assert(modelHtml.includes('data-model-install="whisper|medium"'));
 console.log('Compact model groups, selection, missing installed model and hardware placement OK.');
+
+// Regressionen aus der Codeprüfung vom 27.12.2026
+for(const [text,value] of [['1.234',1234],['1.234,50',1234.5],['1234.5',1234.5],['1,234.50',1234.5],['-12.345.678',-12345678],['450',450]])assert.strictEqual(evalJS(`csvAmount(${JSON.stringify(text)})`),value,text);
+for(const text of ['1,234','1.23.4','12.34,5','abc',''])assert(Number.isNaN(evalJS(`csvAmount(${JSON.stringify(text)})`)),text);
+assert.strictEqual(evalJS(`parseMoney('1.234 EUR')`),1234);assert.strictEqual(evalJS(`parseMoney('499,80 EUR.')`),499.8);assert.strictEqual(evalJS(`parseMoney('1.234,-')`),1234);assert.strictEqual(evalJS(`parseMoney('-5,00')`),'');
+const importRows=(csv,keep)=>JSON.parse(evalJS(`JSON.stringify((()=>{const p=parseCSV(${JSON.stringify(csv)});const r=analyzeCSV(p,{date:0,amount:1,kind:2,label:3},false,${keep});return {amounts:r.valid.map(e=>[e.kind,e.amount]),duplicate:r.duplicate,repeated:r.repeated,errors:r.errors.map(e=>e.line)}})())`));
+assert.deepStrictEqual(importRows('Datum;Betrag;Art;Text\n01.02.2026;-50;Einnahme;x\n01.02.2026;-20;Ausgabe;y\n01.02.2026;-30;;z',false),{amounts:[['Ausgabe',20],['Ausgabe',30]],duplicate:0,repeated:[],errors:[2]});
+const twice='Datum;Betrag;Art;Text\n01.02.2026;450;Einnahme;Doppelt\n01.02.2026;450;Einnahme;Doppelt';
+assert.deepStrictEqual(importRows(twice,false),{amounts:[['Einnahme',450]],duplicate:1,repeated:[3],errors:[]});
+assert.deepStrictEqual(importRows(twice,true),{amounts:[['Einnahme',450],['Einnahme',450]],duplicate:0,repeated:[3],errors:[]});
+evalJS(`globalThis.keepEntries=data.entries;data.entries=analyzeCSV(parseCSV(${JSON.stringify(twice)}),{date:0,amount:1,kind:2,label:3},false,true).valid`);
+assert.deepStrictEqual(importRows(twice,true),{amounts:[],duplicate:2,repeated:[],errors:[]});
+evalJS(`data=makeDemo();data.analysisFacts={}`);
+assert(evalJS(`analysisFindings('2026').find(x=>x.title==='Reparatur & Modernisierung').finding`).includes('11.600,00'));
+assert.strictEqual(evalJS(`modelTaxRate('2026')`),35);assert(evalJS(`vehicleComparison()`).includes('(35 %)'));
+evalJS(`data.analysisFacts={'2026':{taxRate:'0'}}`);assert.strictEqual(evalJS(`modelTaxRate('2026')`),0);
+assert.strictEqual(evalJS(`rules('2024').ag`),31.4);assert.strictEqual(evalJS(`rules('2025').ag`),31.47);
+console.log('Amount formats, refund sign, repeated payments, vehicle repairs, shared tax rate and Minijob rates OK.');
