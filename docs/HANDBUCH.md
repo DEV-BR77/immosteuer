@@ -72,6 +72,15 @@ Unter **Immobilien → Schreiben** wählst du aus, was du brauchst. Die App fül
 
 Die App ersetzt keine Rechtsberatung. Lass wichtige Schreiben im Zweifel prüfen, zum Beispiel beim Eigentümerverein.
 
+### Nebenkostenabrechnung
+Unter **Immobilien → Nebenkosten** wählst du Haus und Jahr. Abgerechnet wird immer ein Kalenderjahr.
+
+1. **Kosten:** **Aus Buchungen übernehmen** schlägt je Buchung eine Kostenart vor, zum Beispiel Grundsteuer, Wasser oder Versicherung. Fehlendes ergänzt du mit **+ Kosten**. Unter **Bearbeiten** wählst du, wonach verteilt wird: Wohnfläche, Personen, Wohnungen, Verbrauch oder feste Beträge je Mieter. Reparaturen und Verwaltung gehören nicht in die Abrechnung.
+2. **Wohnungen und Mieter:** Wohnfläche und, wenn nötig, Personen eintragen. Vorauszahlungen nimmt die App aus deinen Buchungen, du kannst sie überschreiben. Steht eine Wohnung leer und verteilst du nach Personen, fragt die App, mit wie vielen Personen sie zählen soll.
+3. **Abrechnungen:** Je Mieter steht da, ob eine Nachzahlung oder ein Guthaben herauskommt. **Abrechnung ansehen** öffnet den fertigen Brief mit Rechenweg.
+
+Heizung und Warmwasser übernimmst du aus der Abrechnung deines Messdienstes, die App verteilt sie nicht selbst. Die Abrechnung muss spätestens zwölf Monate nach Ende des Jahres beim Mieter sein. Welche Kosten du verteilen darfst und wonach, steht im Mietvertrag.
+
 ## 6. Hinweise
 Unter **Hinweise** (Glocke) vergleicht die App deine Daten mit Steuerregeln und neuen Meldungen. Die Zahl im Menü zeigt, wie viele Hinweise offen sind.
 

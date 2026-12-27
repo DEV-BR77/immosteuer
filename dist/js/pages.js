@@ -3,7 +3,7 @@
 
 const PAGES={
  'Einstieg':()=>welcomeUI(),'Einrichtung':()=>setupUI(),'Haus':()=>houseUI(),'Übersicht':()=>homeUI(),'Hinweise':()=>hintsUI(),
- 'Häuser':()=>objectsUI(),'Mieter':()=>tenantsUI(),'Schreiben':()=>lettersUI(),
+ 'Häuser':()=>objectsUI(),'Mieter':()=>tenantsUI(),'Nebenkosten':()=>chargesUI(),'Schreiben':()=>lettersUI(),
  'Buchungen':()=>bookingsUI(),'Kontoauszüge':()=>bankUI(),'Mieteingänge':()=>rentUI(),'Auswertung':()=>reportsUI(),
  'Dokumente':()=>archiveUI(),'Dokument anlernen':()=>learnUI(),
  'Steuern sparen':()=>taxUI(),'Spielraum':()=>marginUI(),'Vergleiche':()=>comparisonsUI(),'Persönliche Abzüge':()=>personalUI(),'Bescheide':()=>assessmentsUI(),'Gesetze & Urteile':()=>legalUI(),'Fahrzeuge':()=>vehiclesUI(),
@@ -57,7 +57,7 @@ const ACTIONS={
 };
 async function act(action){
  const [key,...rest]=action.split(':'),value=rest.join(':');
- if([onboardingAction,setupAction,taxAction,hintsAction,marginAction,legalAction,rentAction,letterAction,modelAction].some(handle=>handle(key,value)))return;
+ if([onboardingAction,setupAction,taxAction,hintsAction,marginAction,legalAction,rentAction,letterAction,chargeAction,modelAction].some(handle=>handle(key,value)))return;
  if(PAGE_ACTIONS[key])return go(PAGE_ACTIONS[key]);
  await ACTIONS[key]?.(value);
 }
