@@ -9,11 +9,12 @@ const AUDIENCES=[
 // Ohne Auswahl (oder mit „alles anzeigen“) bleibt alles sichtbar.
 function isAudience(...keys){const a=data.audience;return !a||!AUDIENCES.some(x=>a[x.key])||keys.some(k=>a[k])}
 const letsProperty=()=>isAudience('landlord','business')||data.objects.length>0;
+const hasMasterData=()=>Object.values(data.master||{}).some(rows=>rows?.length);
 
 // Seiten mit vorhandenen Daten werden nie ausgeblendet.
 const MENU=[
  {name:'Start',icon:'◫',pages:[{page:'Übersicht'}]},
- {name:'Immobilien',icon:'⌂',pages:[{page:'Objekte & Wohnungen',show:letsProperty},{page:'Stammdaten',show:letsProperty},{page:'Mietdokumente',show:letsProperty}]},
+ {name:'Immobilien',icon:'⌂',pages:[{page:'Objekte & Wohnungen',show:letsProperty},{page:'Stammdaten',show:()=>letsProperty()||hasMasterData()},{page:'Mietdokumente',show:letsProperty}]},
  {name:'Geld',icon:'▤',pages:[{page:'Buchungen'},{page:'Kontoauszüge'}]},
  {name:'Belege',icon:'▧',pages:[{page:'Dokumentenarchiv',also:['Dokument anlernen']}]},
  {name:'Steuern',icon:'◈',pages:[{page:'Steueranalyse'},{page:'Szenariorechner'},{page:'Fahrzeuge',show:()=>isAudience('business')||data.vehicles.length>0}]},

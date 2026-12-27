@@ -23,6 +23,7 @@ same(pages(),['Übersicht','Buchungen','Kontoauszüge','Dokumentenarchiv','Steue
 assert(!run('navMarkup()').includes('Immobilien'));
 assert(!run('analysisFindings().map(x=>x.title)').includes('Gewerbesteuer & Strukturwechsel'));
 assert(run('analysisFindings().map(x=>x.title)').includes('Ausgaben & Belegabdeckung'));
+run(`data.master={Lieferanten:[{Name:'X'}]}`);assert(pages().includes('Stammdaten'),'master data without houses stays reachable');
 run(`data.objects=makeDemo().objects;data.vehicles=[{id:'V1'}]`);same(pages(),all);
 
 // Private Vermietung: Häuser ja, gewerbliche Prüfpunkte nein; mehrere Antworten ergänzen sich.
