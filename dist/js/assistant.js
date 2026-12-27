@@ -25,6 +25,7 @@ const PAGE_PROMPTS={
  'Buchungen':['Wie hoch sind die Einnahmen pro Haus?','Wie hoch sind die Ausgaben pro Haus?'],
  'Objekte & Wohnungen':['Wie hoch sind die Einnahmen pro Haus?','Welche Angaben fehlen bei meinen Häusern?'],
  'Fahrzeuge':['Welche Belege fehlen für Fahrzeugkosten und AfA?'],
+ 'Steuern sparen':['Erkläre mir meine Empfehlungen in einfacher Sprache.','Welche Angaben fehlen noch für weitere Empfehlungen?'],
  'Steueranalyse':['Erkläre mir die wichtigsten Prüfpunkte in einfacher Sprache.','Welche Optimierungen sind mit den vorhandenen Daten prüfbar?']
 };
 const pagePrompts=()=>PAGE_PROMPTS[page]||[letsProperty()?'Wie hoch sind die Einnahmen pro Haus?':'Welche Rechnungen sind noch nicht gebucht?','Welche Optimierungen sind mit den vorhandenen Daten prüfbar?'];
@@ -33,6 +34,7 @@ function pageFocus(){
  if(page==='Dokumentenarchiv')return{rechnungen_ohne_buchung:data.docs.filter(d=>!d.generated&&d.type==='Rechnung'&&!data.entries.some(e=>e.docId===d.id)).slice(0,20).map(d=>({name:d.name,datum:docDate(d)}))};
  if(page==='Kontoauszüge')return{offene_bewegungen:(data.bankRows||[]).filter(r=>!r.entryId&&r.date.startsWith(year)).slice(0,10).map(r=>({datum:r.date,text:r.label,partei:r.party,betrag:r.cents/100,moegliche_buchungen:bankCandidates(r).slice(0,3).map(e=>`${e.date} ${name(e.object)} ${e.unit||''} ${e.label} ${euro(e.amount)}`)}))};
  if(page==='Objekte & Wohnungen')return{haeuser_ohne_vermieter:data.objects.filter(o=>!o.ownerId).map(o=>o.name),haeuser_ohne_wohnungen:data.objects.filter(o=>!o.units.length).map(o=>o.name)};
+ if(page==='Steuern sparen')return{empfehlungen:taxTips().map(t=>({titel:t.title,betrag:t.amount===null?'':(t.maybe?'möglich bis ':'')+euro(t.amount),erklaerung:t.text})),abziehbar_geschaetzt:euro(deductible(taxTips())),fehlende_angaben:setupSteps().filter(s=>TAX_STEPS.includes(s.id)&&!stepSettled(s)).map(s=>`${s.title}: ${stepText(s)}`)};
  if(page==='Steueranalyse')return{wichtigste_pruefpunkte:prioritizedAnalysis().slice(0,3).map(x=>x.title)};
  return{};
 }

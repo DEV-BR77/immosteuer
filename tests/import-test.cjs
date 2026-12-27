@@ -1,4 +1,4 @@
-// Excel-Import in leeren und gefüllten Bestand, Beispieldaten je Profil, Einrichtungsschritte.
+// Excel-Import in leeren und gefüllten Bestand, Beispieldaten je Profil.
 const assert=require('assert'),fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
 const {loadApp}=require('./load-app.cjs');
 const nodes=new Map(),get=x=>{if(!nodes.has(x))nodes.set(x,{innerHTML:'',textContent:'',value:'',style:{},dataset:{},classList:{add(){},remove(){}},addEventListener(){},querySelector:get,querySelectorAll(){return []},showModal(){},show(){},close(){},focus(){}});return nodes.get(x)},store=new Map();
@@ -51,11 +51,4 @@ assert.strictEqual(run('makeDemo({employed:true}).objects.length'),0);assert(run
 run('data=makeDemo()');assert.strictEqual(run('unitsWithoutContract()'),0);assert.strictEqual(run('contractRecipient(activeContract("a","WE 01","2026-01"))'),'Anna Musterfrau');
 assert.strictEqual(run('makeDemo({employed:true,business:true}).vehicles.length'),2);
 
-// Einrichtung: Reihenfolge, nächster Schritt und Ende.
-run(`demoMode=false;data=emptyPortfolio();data.audience={landlord:true}`);
-assert.deepStrictEqual(plain(run('setupSteps().map(s=>s.title)')),['Vermieter','Häuser','Wohnungen','Mieter','Mietverträge','Automatische Sicherung']);
-assert(run('setupCard()').includes('0 von 6 erledigt'));
-run(`data=first.data;data.audience={landlord:true};data.backupConfig={directory:'D:/x',hours:24,keep:7}`);assert.strictEqual(run('setupCard()'),'');
-run(`data=emptyPortfolio();data.audience={employed:true}`);assert.deepStrictEqual(plain(run('setupSteps().map(s=>s.title)')),['Erster Beleg','Automatische Sicherung']);
-run(`demoMode=true`);assert.strictEqual(run('setupCard()'),'');run('demoMode=false');
-console.log('import, demo profiles and setup checks passed');
+console.log('import and demo profiles passed');

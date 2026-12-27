@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-27.3",
+  "version": "2026-12-27.4",
   "sources": {
     "tariff_2024_2025": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/Broschueren_Bestellservice/datensammlung-zur-steuerpolitik-2026.pdf?__blob=publicationFile&channel=MSN&v=8#page=33",
     "tariff_2026": "https://www.gesetze-im-internet.de/estg/__32a.html",
@@ -63,6 +63,21 @@
       "ag": 35.64,
       "assumption": true
     }
+  },
+  "rental": {
+    "sources": {
+      "depreciation": "https://www.gesetze-im-internet.de/estg/__7.html",
+      "repairs": "https://www.gesetze-im-internet.de/estg/__6.html",
+      "trips": "https://www.gesetze-im-internet.de/estg/__9.html"
+    },
+    "depreciation": [
+      {"built_until": 1924, "percent": 2.5},
+      {"built_until": 2022, "percent": 2},
+      {"built_until": 9999, "percent": 3}
+    ],
+    "repair_limit": 0.15,
+    "repair_years": 3,
+    "trip_rate": 0.3
   },
   "formulas": {
     "difference": [

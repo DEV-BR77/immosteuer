@@ -7,20 +7,22 @@
 4. Im Header das Steuerjahr und die Farbdarstellung (System/Hell/Dunkel) auswählen. 2027-Mietwerte sind Musterplanung, keine tatsächlichen Zahlungseingänge.
 5. In Einstellungen das Steuerprofil erst nach Sichtung der Unterlagen festlegen. Zum Üben gibt es die Demo mit acht Musterhäusern.
 6. **Demo oder eigene Daten:** Beim ersten Start wählst du eine Kachel. Die Demo enthält Beispieldaten und braucht kein Passwort. Für eigene Daten legst du ein Passwort fest; ohne dieses Passwort sind die Daten nicht wiederherstellbar. Oben rechts schaltest du später zwischen **Demo** und **Meine Daten** um. Beide Bestände sind getrennt.
-7. **Nutzungsart:** Angestellt, private Vermietung, gewerbliche Vermietung oder Gewerbe. Mehrere Kacheln sind möglich, ändern unter **Einstellungen → Mein Profil**. Seiten mit vorhandenen Daten bleiben immer sichtbar. Die Auswahl ist keine steuerliche Einordnung.
-8. **Einrichtung:** Danach entscheidest du dich für **Aus Excel übernehmen** oder **Von Hand eingeben**. Auf **Start** siehst du, welche Schritte noch fehlen.
+7. **Nutzungsart:** Private Vermietung, gewerbliche Vermietung oder Gewerbe. Der Bereich **Angestellt** ist noch eine Beta, seine Fragen und Empfehlungen kommen mit Version 2. Mehrere Kacheln sind möglich, ändern unter **Einstellungen → Mein Profil**. Seiten mit vorhandenen Daten bleiben immer sichtbar. Die Auswahl ist keine steuerliche Einordnung.
+8. **Einrichtung:** Eine Liste zeigt, was die App wissen möchte: Vermieter, Haus, Kauf, Darlehen, Wohnung und Mieter, Fahrten, Sicherung. Bei Gewerbe kommen Fahrzeug und geplante Anschaffungen dazu. Fehlt dir etwas, trag ein, was du hast, und klicke auf **Speichern** oder **Später**. Trifft ein Schritt nicht zu, gibt es dafür einen eigenen Knopf, zum Beispiel **Kein Darlehen**. Erledigte Schritte änderst du mit **Bearbeiten**. Bei vielen Wohnungen hilft **Aus Excel übernehmen** unter der Liste.
 9. **Demo löschen:** **Einstellungen → Demo löschen**. Deine eigenen Daten bleiben unverändert.
 
 ### Excel-Import
 Vorlage im Fenster **Aus Excel übernehmen** herunterladen, ausfüllen und dort wieder auswählen. Jeder Vermieter, jedes Haus und jede Wohnung bekommt eine eigene ID, etwa V-001, H-001, W-001; über diese IDs verweisen die Reiter aufeinander. Das ausgefüllte Beispiel zeigt es. Die App prüft die Datei und zeigt, was neu ist und was es schon gibt. Du kannst später weitere Dateien einlesen; vorhandene Einträge werden nicht geändert.
 
 ### Menü
-**Start**, **Immobilien**, **Geld**, **Belege**, **Steuern** und **Einstellungen**. Die Unterseiten stehen als Reiter unter der Überschrift, z. B. Buchungen und Kontoauszüge unter **Geld**. Auf **Start** stehen die nächsten Aufgaben mit einem Knopf zur passenden Seite.
+**Start**, **Immobilien**, **Geld**, **Belege**, **Steuern** und **Einstellungen**. Die Unterseiten stehen als Reiter unter der Überschrift, z. B. Buchungen und Kontoauszüge unter **Geld**. Auf **Start** stehen die Zahlen des Jahres, unter **Als Nächstes** offene Punkte und unter **Steuern sparen** deine wichtigsten Empfehlungen. Diagramm und Zahlen je Haus öffnest du mit **Zahlen im Detail**.
 
 ## 2. Immobilien verwalten
-Unter **Immobilien → Objekte & Wohnungen** zeigt die Liste je Haus die Zahl der Wohnungen, Einnahmen, erfasste Kosten und Zahlungssaldo. Ein Klick auf eine Spaltenüberschrift sortiert auf- bzw. absteigend. Mit **Wohnungen** öffnet sich ein Detaildialog; mit **Schließen** oder Escape beenden. Häuser/Wohnungen über die jeweiligen Plus-Schaltflächen ergänzen. Hausübergreifende Kosten werden nicht automatisch auf Wohnungen verteilt.
+Unter **Immobilien → Objekte & Wohnungen** zeigt die Liste je Haus die Zahl der Wohnungen, Einnahmen, erfasste Kosten und Zahlungssaldo. Ein Klick auf eine Spaltenüberschrift sortiert auf- bzw. absteigend. Häuser und Wohnungen über die jeweiligen Plus-Schaltflächen ergänzen. Hausübergreifende Kosten werden nicht automatisch auf Wohnungen verteilt.
 
-**Mieter** unter **Immobilien → Stammdaten** anlegen: Haus und Wohnung auswählen, Mietbeginn und Miete eintragen. Der Mietvertrag entsteht dabei von selbst. Gibt es für die Wohnung schon einen laufenden Vertrag, fragt die App, ob der neue Mieter dort mit aufgenommen werden soll. Bei einem Mieterwechsel zuerst im alten Vertrag das Mietende eintragen.
+**Haus, Wohnung oder Mieter ändern:** In der Liste beim Haus auf **Bearbeiten** klicken. Auf der Seite des Hauses stehen Baujahr, Kauf, Darlehen und Fahrten, darunter jede Wohnung mit Mieter und Miete. Jede Zeile hat einen Knopf **Bearbeiten**. Benennst du eine Wohnung um, bleiben Buchungen und Vertrag erhalten. Löschen geht nur, solange keine Buchungen, Belege oder Verträge dazugehören.
+
+**Mieter** kannst du auch unter **Immobilien → Stammdaten** anlegen: Haus und Wohnung auswählen, Mietbeginn und Miete eintragen. Der Mietvertrag entsteht dabei von selbst. Gibt es für die Wohnung schon einen laufenden Vertrag, fragt die App, ob der neue Mieter dort mit aufgenommen werden soll. Bei einem Mieterwechsel zuerst im alten Vertrag das Mietende eintragen.
 
 ## 3. Belege einlesen
 1. **Belege → PDF / Scan importieren** und eine Datei wählen. Die App liest sie selbst aus, eine Vorlage musst du nicht auswählen. Bei PDF-Dateien bis zu zehn Seiten, bei Scans und Fotos bis zu drei.
@@ -52,7 +54,21 @@ Datum;Objekt;Einheit;Art;Kategorie;Beschreibung;Betrag
 ## 5. Mietdokumente
 Zahlungserinnerung/Mahnung, Mietanpassung nach § 558 BGB oder freiwillige Zahlungsvereinbarung auswählen. Objekt, Wohnung, Empfänger, Absender, Zeitraum, geprüften Betrag, Frist und Begründung eingeben. Die App zeigt erfasste Mietzahlungen als Anhaltspunkt; geplante Zahlungen sind keine echten Einnahmen und begründen keinen Rückstand. Bestätige erst nach Abgleich des tatsächlichen Sollbetrages, Vertrages und Zahlungseingangs. Die App erstellt nur einen editierbaren Entwurf; sie versendet nichts. Als TXT oder druckbare HTML-Datei herunterladen (Browserdruck → PDF), oder im Dokumentenarchiv speichern. Eine juristische Prüfung von Vergleichsmiete, Kappungsgrenze und Fristen ist weiterhin erforderlich.
 
-## 6. Steueranalyse / Szenariorechner
+## 6. Steuern sparen
+Die Seite rechnet aus deinen Angaben und Buchungen, was du im gewählten Jahr abziehen kannst. Jede Empfehlung hat einen Betrag, eine kurze Erklärung und einen Knopf. Unter **Dafür fehlt noch etwas** steht, welche Angabe die nächste Empfehlung bringt.
+
+| Empfehlung | So rechnet die App |
+|---|---|
+| Gebäude abschreiben | Kaufpreis und Nebenkosten ohne Grundstück, davon jedes Jahr 2,5 % (Baujahr bis 1924), 2 % (1925 bis 2022) oder 3 % (ab 2023). Im Kaufjahr zählt der Betrag ab dem Kaufmonat. Gilt für Wohngebäude. |
+| Zinsen abziehen | Eingetragene Zinsen des Jahres, sonst Buchungen der Kategorie Schuldzinsen |
+| Laufende Kosten abziehen | Buchungen wie Grundsteuer, Versicherung, Reparatur, Betriebskosten und Verwaltung |
+| Fahrten zum Haus abziehen | Fahrten × einfache Entfernung × 2 × 0,30 €. Wer fast täglich dort ist, darf nur weniger ansetzen. |
+| Vorsicht bei großen Reparaturen | In den ersten drei Jahren nach dem Kauf warnt die App ab 15 % des Gebäudewerts, ohne Umsatzsteuer gerechnet |
+| Fahrzeug, geplante Anschaffung | Nur bei Gewerbe. Steht als „bis“ und zählt nicht zur Summe, weil die Voraussetzungen geprüft werden müssen. |
+
+Wählst du deinen Steuersatz, zeigt die App auch die ungefähre Ersparnis. Alle Beträge sind Schätzungen und ersetzen keine Steuerberatung. Hast du ein Haus geerbt oder geschenkt bekommen, gelten andere Regeln, die App berechnet dafür keine Abschreibung.
+
+### Für Fortgeschrittene: Steueranalyse und Szenariorechner
 Unter Steueranalyse werden Befund, Status, möglicher Prüfweg, erforderliche Daten und Rechtsquelle angezeigt. „Daten ergänzen“ öffnen und nur nachgewiesene Werte eingeben. Leer bedeutet unbekannt, nicht Null. Die Szenariorechnung trennt Liquidität und angenommene Steuerwirkung. Ein Personalmodell muss den tatsächlichen Lohn, Arbeitszeit, Arbeitgeberabgaben und eingesparte Fremdleistungen berücksichtigen. Die drei wichtigsten Prüfpunkte stehen oben, die übrigen unter **weitere Prüfpunkte**. Für dein Profil ausgeblendete Themen werden darunter genannt. Keine Empfehlung zum Wechsel der Rechtsform ohne geprüfte individuelle Ausgangslage. Rechtsnotizen wurden zuletzt am 27.12.2026 geprüft; kein automatischer Rechtsdienst.
 
 ## 7. KI, Stimmen und Modelldownloads

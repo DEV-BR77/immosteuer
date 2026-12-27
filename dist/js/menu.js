@@ -2,32 +2,35 @@
 // Zielgruppen, Einstieg, Menü mit Unterseiten und die nächsten Aufgaben.
 
 const AUDIENCES=[
- {key:'employed',label:'Angestellt',text:'Belege sammeln und Einkommensteuer vergleichen.'},
- {key:'landlord',label:'Private Vermietung',text:'Häuser, Mieter, Schreiben, Zahlungen und Belege.'},
- {key:'business',label:'Gewerbliche Vermietung oder Gewerbe',text:'Zusätzlich Fahrzeuge, Personal, Investitionen und Umsatzsteuer.'}
+  {key:'landlord',label:'Private Vermietung',text:'Häuser, Mieter, Schreiben, Zahlungen und Belege.'},
+ {key:'business',label:'Gewerbliche Vermietung oder Gewerbe',text:'Zusätzlich Fahrzeuge, Personal, Investitionen und Umsatzsteuer.'},
+ {key:'employed',label:'Angestellt',beta:true,text:'Belege sammeln geht schon. Fragen und Empfehlungen für Angestellte kommen mit Version 2.'}
 ];
 // Ohne Auswahl (oder mit „alles anzeigen“) bleibt alles sichtbar.
 function isAudience(...keys){const a=data.audience;return !a||!AUDIENCES.some(x=>a[x.key])||keys.some(k=>a[k])}
 const letsProperty=()=>isAudience('landlord','business')||data.objects.length>0;
 const hasMasterData=()=>Object.values(data.master||{}).some(rows=>rows?.length);
 
+// Rechenmodelle und Prüfpunkte öffnen sich über „Für Fortgeschrittene“ auf der Steuerseite.
+const advancedTax=()=>['Steueranalyse','Szenariorechner'].includes(page);
+
 // Seiten mit vorhandenen Daten werden nie ausgeblendet.
 const MENU=[
- {name:'Start',icon:'◫',pages:[{page:'Übersicht',also:['Einstieg','Einrichtung']}]},
- {name:'Immobilien',icon:'⌂',pages:[{page:'Objekte & Wohnungen',show:letsProperty},{page:'Stammdaten',show:()=>letsProperty()||hasMasterData()},{page:'Mietdokumente',show:letsProperty}]},
+ {name:'Start',icon:'◫',pages:[{page:'Übersicht',also:['Einstieg']},{page:'Einrichtung',show:()=>page==='Einrichtung'||setupVisible()}]},
+ {name:'Immobilien',icon:'⌂',pages:[{page:'Objekte & Wohnungen',also:['Haus'],show:letsProperty},{page:'Stammdaten',show:()=>letsProperty()||hasMasterData()},{page:'Mietdokumente',show:letsProperty}]},
  {name:'Geld',icon:'▤',pages:[{page:'Buchungen'},{page:'Kontoauszüge'}]},
  {name:'Belege',icon:'▧',pages:[{page:'Dokumentenarchiv',also:['Dokument anlernen']}]},
- {name:'Steuern',icon:'◈',pages:[{page:'Steueranalyse'},{page:'Szenariorechner'},{page:'Fahrzeuge',show:()=>isAudience('business')||data.vehicles.length>0}]},
+ {name:'Steuern',icon:'◈',pages:[{page:'Steuern sparen'},{page:'Steueranalyse',show:advancedTax},{page:'Szenariorechner',show:advancedTax},{page:'Fahrzeuge',show:()=>isAudience('business')||data.vehicles.length>0}]},
  {name:'Einstellungen',icon:'⚙',pages:[{page:'Einstellungen'}]}
 ];
 const visiblePages=section=>section.pages.filter(p=>!p.show||p.show());
 const isPage=(entry,name)=>entry.page===name||!!entry.also?.includes(name);
 const sectionOf=name=>MENU.find(s=>s.pages.some(p=>isPage(p,name)));
-function navMarkup(){if(page==='Einstieg')return '';const active=sectionOf(page);return MENU.filter(s=>visiblePages(s).length).map(s=>`<button data-page="${esc(visiblePages(s)[0].page)}" class="${s===active?'active':''}" ${s===active?'aria-current="true"':''}><span class="ico">${s.icon}</span>${s.name}${s.name==='Steuern'?`<span class="pill" id="autoAnalysisBadge"${unreadAnalysis()?'':' hidden'}>${unreadAnalysis()||''}</span>`:''}</button>`).join('')}
-function subnavMarkup(){const section=sectionOf(page),pages=section?visiblePages(section):[];return pages.length<2?'':pages.map(p=>`<button data-page="${esc(p.page)}" class="${isPage(p,page)?'active':''}" ${isPage(p,page)?'aria-current="page"':''}>${esc(p.page)}</button>`).join('')}
+function navMarkup(){if(page==='Einstieg')return '';const active=sectionOf(page);return MENU.filter(s=>visiblePages(s).length).map(s=>`<button data-page="${esc(visiblePages(s)[0].page)}" class="${s===active?'active':''}" ${s===active?'aria-current="true"':''}><span class="ico">${s.icon}</span>${s.name}</button>`).join('')}
+function subnavMarkup(){if(page==='Einstieg')return '';const section=sectionOf(page),pages=section?visiblePages(section):[];return pages.length<2?'':pages.map(p=>`<button data-page="${esc(p.page)}" class="${isPage(p,page)?'active':''}" ${isPage(p,page)?'aria-current="page"':''}>${esc(p.page)}</button>`).join('')}
 
 const startPage=()=>data.audience?'Übersicht':'Einstieg';
-const audienceFields=()=>`<div class="tiles">${AUDIENCES.map(a=>`<label class="tile choice"><input type="checkbox" data-audience="${a.key}" ${data.audience?.[a.key]?'checked':''}>${tileIcon(a.key)}<strong>${a.label}</strong><span>${a.text}</span></label>`).join('')}</div>`;
+const audienceFields=()=>`<div class="tiles">${AUDIENCES.map(a=>`<label class="tile choice"><input type="checkbox" data-audience="${a.key}" ${data.audience?.[a.key]?'checked':''}>${tileIcon(a.key)}<strong>${a.label}${a.beta?' <span class="beta">Beta</span>':''}</strong><span>${a.text}</span></label>`).join('')}</div>`;
 const readAudience=root=>Object.fromEntries([...root.querySelectorAll('[data-audience]')].map(x=>[x.dataset.audience,x.checked]));
 function welcomeUI(){
  C.innerHTML=`<p class="lead">Was trifft auf dich zu? Wähle eine oder mehrere Kacheln. Die App zeigt dann nur, was du brauchst.</p><div id="audienceFields">${audienceFields()}</div><div class="actions"><button type="button" class="primary" id="audienceSave" disabled>Weiter</button><button type="button" id="audienceAll">Ich bin nicht sicher, alles anzeigen</button></div><p class="muted">Du kannst die Auswahl jederzeit in den Einstellungen ändern. Ob eine Vermietung steuerlich gewerblich ist, entscheidet die App nicht.</p>`;
@@ -67,9 +70,4 @@ function nextTasks(){
  if(invoices)add(plural(invoices,'Rechnung ist','Rechnungen sind')+' noch nicht gebucht.','archiveOpen','Belege öffnen');
  if(!guided&&!demoMode&&!backupActive())add('Es läuft keine automatische Sicherung.','vaultBackupConfig','Sicherung einrichten');
  return tasks;
-}
-function nextTasksMarkup(){
- const tasks=nextTasks();if(!tasks.length&&setupVisible())return '';
- const row=t=>`<div class="item"><span>${esc(t.text)}</span>${btn(t.action,t.label)}</div>`;
- return `<div class="card" id="nextTasks" style="margin-bottom:17px"><h2>Nächste Aufgaben</h2>${tasks.length?tasks.slice(0,3).map(row).join(''):'<p class="muted">Im Moment ist nichts offen.</p>'}${tasks.length>3?`<details><summary>${tasks.length-3} weitere</summary>${tasks.slice(3).map(row).join('')}</details>`:''}</div>`;
 }

@@ -80,41 +80,14 @@ async function moveToDemo(){
  }catch(e){notice('Nicht verschoben: '+e.message)}
 }
 
-// Geführte Einrichtung im eigenen Bestand.
-function unitsWithoutContract(){const contracts=masterRows('Mietverträge'),units=masterRows('Wohnungen');return data.objects.flatMap(o=>o.units.map(u=>units.find(r=>r['Haus-ID']===o.id&&r.Bezeichnung===u)?.['Wohnungs-ID'])).filter(key=>!key||!contracts.some(c=>c['Wohnungs-ID']===key)).length}
+// Grundlagen für offene Aufgaben; die Schritte der Einrichtung stehen in setup.js.
+function unitsWithoutContract(){const contracts=masterRows('Mietverträge'),units=masterRows('Wohnungen');return data.objects.flatMap(o=>o.units.map(u=>units.find(r=>r['Haus-ID']===o.id&&r.Bezeichnung===u)?.['Wohnungs-ID'])).filter(key=>!key||!contracts.some(c=>c['Wohnungs-ID']===key)&&!setupStore().none['flat:'+key]).length}
 const backupActive=()=>!!data.backupConfig?.directory&&data.backupConfig.hours>0;
-function setupSteps(){
- const steps=[],add=(title,text,done,action,label)=>steps.push({title,text,done,action,label});
- if(letsProperty()){
-  const units=data.objects.reduce((n,o)=>n+o.units.length,0);
-  add('Vermieter','Wer vermietet? Name und Anschrift stehen später in deinen Schreiben.',masterRows('Vermieter').length>0,'stepOwner','Vermieter anlegen');
-  add('Häuser','Jedes Haus einzeln, zum Beispiel „Lindenstraße 8“.',data.objects.length>0,'addobj','Haus anlegen');
-  add('Wohnungen','Welche Wohnungen gibt es in den Häusern?',units>0&&data.objects.every(o=>o.units.length),'stepUnit','Wohnung anlegen');
-  add('Mieter','Wer wohnt in welcher Wohnung? Beginn und Miete kannst du gleich mit eintragen.',masterRows('Mieter').length>0,'stepTenant','Mieter anlegen');
-  add('Mietverträge','Wohnung, Mieter, Beginn und Miete. Leere Wohnungen brauchen keinen Vertrag.',units>0&&unitsWithoutContract()===0,'stepContract','Mietvertrag anlegen');
- }
- if(data.audience?.business)add('Fahrzeuge','Nur wenn du ein Fahrzeug für die Vermietung oder das Gewerbe nutzt.',data.vehicles.length>0,'addvehicle','Fahrzeug anlegen');
- if(!letsProperty())add('Erster Beleg','Eine Rechnung als PDF oder Foto hinzufügen.',data.docs.length>0,'importDoc','Beleg hinzufügen');
- add('Automatische Sicherung','Damit bei einem Defekt nichts verloren geht.',backupActive(),'vaultBackupConfig','Ordner wählen');
- return steps;
-}
-const setupVisible=()=>!demoMode&&!holdsDemoData()&&!data.setupHidden&&setupSteps().some(s=>!s.done);
-function setupCard(){
- if(!setupVisible())return '';
- const steps=setupSteps(),done=steps.filter(s=>s.done).length,next=steps.find(s=>!s.done);
- return `<div class="card setup" id="setupCard" style="margin-bottom:17px"><div class="toolbar"><h2>Einrichtung</h2><span class="muted">${done} von ${steps.length} erledigt</span></div><progress max="${steps.length}" value="${done}" aria-label="Fortschritt der Einrichtung"></progress><ol>${steps.map(s=>`<li class="${s.done?'done':s===next?'next':''}"><span class="step-mark" aria-hidden="true">${s.done?'✓':''}</span><div><strong>${s.title}</strong>${s.done?'<small>Erledigt</small>':`<small>${s.text}</small>`}</div>${s.done?'':btn(s.action,s.label,s===next)}</li>`).join('')}</ol><div class="actions">${letsProperty()?btn('initialImport','Aus Excel übernehmen'):''} ${btn('setupHide','Einrichtung ausblenden')}</div></div>`;
-}
-function setupUI(){
- C.innerHTML=`<p class="lead">Wie möchtest du deine Daten eingeben? Beides lässt sich später mischen.</p><div class="tiles">${actionTile('setupExcel','excel','Aus Excel übernehmen','Du füllst eine Vorlage mit Vermieter, Häusern, Wohnungen, Mietern und Verträgen aus. Gut bei mehreren Wohnungen.')}${actionTile('setupHand','hand','Von Hand eingeben','Die App zeigt dir einen Schritt nach dem anderen. Gut bei wenigen Wohnungen.')}</div><p class="muted">Du ziehst von einem anderen Rechner um? ${btn('vaultRestore','Sicherung wiederherstellen')}</p>`;
- $('#setupExcel').onclick=()=>initialImportUI();$('#setupHand').onclick=()=>go('Übersicht');
-}
 // Bearbeitet die Knöpfe dieser Datei; true, wenn der Knopf hierher gehört.
 function onboardingAction(key){
  const actions={
   storeReal:()=>switchStore(false),demoReset:resetDemo,demoDelete:deleteDemo,demoSplit:moveToDemo,
-  stepOwner:()=>editMaster('Vermieter',-1),stepTenant:()=>editMaster('Mieter',-1),stepContract:()=>editMaster('Mietverträge',-1),
-  stepUnit:()=>addUnit(),
-  setupHide:()=>{data.setupHidden=true;save();render()},setupShow:()=>{delete data.setupHidden;save();go('Übersicht')}
+  setupShow:()=>{delete data.setupHidden;save();go('Übersicht')}
  };
  if(!actions[key])return false;
  actions[key]();return true;
