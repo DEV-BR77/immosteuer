@@ -78,3 +78,9 @@ Für Qwen3 8B und Whisper medium oder large-v3 ist eine NVIDIA-GPU mit 16 GB Spe
 Der automatische Monitor nutzt die fest konfigurierte Teilmenge in `server/legal_monitor.py`, nicht sämtliche Inhalte dieser Übersichten.
 
 Weitere Einzelheiten zum Rechenkern: [STEUERKERN.md](STEUERKERN.md).
+
+## Aktualisierung aus der App
+- `server/updater.py` fragt die neueste Veröffentlichung des Projekts ab, prüft SHA-256, Inhalt und Versionsnummer, legt die neue Version in `data/update/new` ab und sichert die Datenbanken nach `data/sicherung-vor-update`.
+- Der Server endet danach mit Code 42. `start.ps1` tauscht die Dateien, führt bei geändertem `install.ps1` die Einrichtung aus und startet neu. Antwortet die neue Version nicht, stellt es die alte aus `data/update/old` wieder her. Das gilt auch beim nächsten Start nach einem Abbruch.
+- Nie ersetzt werden `data`, `.venv`, `.git` und `dist/vendor`. In einem Git-Ordner ist die Aktualisierung gesperrt.
+- Test des ganzen Ablaufs unter Windows: `tests/windows-update-test.ps1`.

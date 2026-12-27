@@ -118,6 +118,7 @@ Lokale Wissensnotizen werden separat und unverschlüsselt in `data/knowledge.sql
 | Spracherkennung nicht verfügbar | Auf **Aufnehmen** klicken, die App nennt den Grund. Fehlt die Einrichtung, `start.cmd` beenden und `install.cmd` im selben Ordner ausführen; bei CUDA-Problemen CPU auswählen. |
 | Vorlesen stumm | Audioplayer manuell starten, Piper-Stimme auswählen, Lautstärke selbst prüfen. |
 | Daten fehlen nach Wechsel | Prüfen, ob die App aus demselben Projektordner gestartet wurde; jeder Ordner hat einen eigenen Tresor in `data/`. |
+| Neue Version startet nicht | Die bisherige kommt von selbst zurück. Bleibt das Fenster stehen, `start.cmd` erneut öffnen. Sicherungen liegen in `data\sicherung-vor-update`. |
 | Datentresor nicht erreichbar | `start.cmd` beenden und neu starten, besonders nach einer Aktualisierung. |
 
 ## Kontoauszüge

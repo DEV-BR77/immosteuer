@@ -55,10 +55,11 @@ def start_download(root:Path, kind:str,name:str,ollama):
             set_job(status='error',detail='Download fehlgeschlagen. Internet, Speicherplatz und installierte Voraussetzungen prüfen; Details werden aus Datenschutzgründen nicht protokolliert.')
     thread=threading.Thread(target=run,daemon=True);thread.start();return job_status()
 
-def write_config(root:Path,model:str):
+def read_config(root:Path):
+    try:config=json.loads((root/'config.json').read_text(encoding='utf-8-sig'))
+    except (OSError,ValueError):return {}
+    return config if isinstance(config,dict) else {}
+
+def write_config(root:Path,**changes):
     root.mkdir(parents=True,exist_ok=True)
-    file=root/'config.json';config={}
-    if file.exists():
-        try:config=json.loads(file.read_text(encoding='utf-8-sig'))
-        except ValueError:pass
-    config['model']=model;temp=root/'config.tmp';temp.write_text(json.dumps(config,indent=2),encoding='utf-8');temp.replace(file)
+    temp=root/'config.tmp';temp.write_text(json.dumps({**read_config(root),**changes},indent=2),encoding='utf-8');temp.replace(root/'config.json')

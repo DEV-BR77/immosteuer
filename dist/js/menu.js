@@ -21,7 +21,7 @@ const MENU=[
  {name:'Finanzen',icon:'▤',pages:[{page:'Buchungen'},{page:'Kontoauszüge'}]},
  {name:'Dokumente',icon:'▧',pages:[{page:'Dokumente',also:['Dokument anlernen']}]},
  {name:'Steuern',icon:'◈',pages:[{page:'Steuern sparen'},{page:'Gesetze & Urteile',show:letsProperty},{page:'Steueranalyse',show:advancedTax},{page:'Szenariorechner',show:advancedTax},{page:'Fahrzeuge',show:()=>isAudience('business')||data.vehicles.length>0}]},
- {name:'Einstellungen',icon:'⚙',pages:['Mein Profil','Sicherung','Daten','Assistent & Sprache','Rechtsquellen'].map(page=>({page}))}
+ {name:'Einstellungen',icon:'⚙',pages:['Mein Profil','Sicherung','Daten','Assistent & Sprache','Rechtsquellen','Aktualisierung'].map(page=>({page}))}
 ];
 const visiblePages=section=>section.pages.filter(p=>!p.show||p.show());
 const isPage=(entry,name)=>entry.page===name||!!entry.also?.includes(name);

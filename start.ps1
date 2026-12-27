@@ -3,6 +3,49 @@ $ErrorActionPreference='Stop'
 $root=$PSScriptRoot
 . (Join-Path $root 'scripts\common.ps1')
 $proc=$null
+function Start-Server {
+    $started=Start-Process -FilePath $python -ArgumentList @('server/app.py','--port',"$Port",'--model',$model,'--parent-pid',"$PID",'--supervised') -WorkingDirectory $root -WindowStyle Hidden -RedirectStandardError $stderr -RedirectStandardOutput $stdout -PassThru
+    $null=$started.Handle # keeps ExitCode readable after the process has ended
+    for($i=0;$i -lt 60;$i++){
+        Start-Sleep -Milliseconds 500
+        try{if((Invoke-RestMethod "$url/api/health" -TimeoutSec 3).backend){return $started}}catch{}
+        if($started.HasExited){
+            $detail=Get-Content -LiteralPath $stderr -Tail 12 -ErrorAction SilentlyContinue
+            if($detail){Write-Host ($detail -join [Environment]::NewLine) -ForegroundColor Yellow}
+            throw "Server konnte nicht starten. Details: $stderr. Bei Portproblemen: .\start.cmd -Port 18765 -RememberPort"
+        }
+    }
+    Stop-Process -Id $started.Id -Force -ErrorAction SilentlyContinue
+    throw 'Server nicht erreichbar.'
+}
+function Invoke-Updater([string]$Step,[string]$Script) {
+    & $python $Script $Step $root | Out-Host
+    if($LASTEXITCODE -ne 0){throw "Die Aktualisierung ist beim Schritt '$Step' fehlgeschlagen."}
+}
+function Update-Version {
+    # The current updater is kept aside: after a failed swap it must still be able to restore the old version.
+    $updater=Join-Path $root 'data\update\updater.py'
+    Copy-Item -LiteralPath (Join-Path $root 'server\updater.py') -Destination $updater -Force
+    $installer=(Get-FileHash (Join-Path $root 'install.ps1')).Hash
+    Write-Host 'Neue Version wird eingespielt. Bitte dieses Fenster offen lassen ...' -ForegroundColor Cyan
+    try {
+        Invoke-Updater 'apply' $updater
+        if((Get-FileHash (Join-Path $root 'install.ps1')).Hash -ne $installer){
+            Write-Host 'Neue Bestandteile werden eingerichtet ...'
+            & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'install.ps1') -NoLaunch -Model $model | Out-Host
+            if($LASTEXITCODE -ne 0){throw 'Neue Bestandteile konnten nicht eingerichtet werden.'}
+        }
+        $started=Start-Server
+        Invoke-Updater 'done' $updater
+        Write-Host 'Die neue Version läuft.' -ForegroundColor Green
+    } catch {
+        Write-Host "$($_.Exception.Message) Die vorige Version wird wiederhergestellt ..." -ForegroundColor Yellow
+        Invoke-Updater 'rollback' $updater
+        Invoke-Updater 'failed' $updater
+        $started=Start-Server
+    }
+    return $started
+}
 try {
     $python=Join-Path $root '.venv\Scripts\python.exe'
     if(!(Test-Path -LiteralPath $python)){$python=Find-Python}
@@ -25,9 +68,14 @@ try {
     New-Item -ItemType Directory -Force $logDir | Out-Null
     $stderr=Join-Path $logDir 'server-start.err.log'
     $stdout=Join-Path $logDir 'server-start.out.log'
-    $proc=Start-Process -FilePath $python -ArgumentList @('server/app.py','--port',"$Port",'--model',$model,'--parent-pid',"$PID") -WorkingDirectory $root -WindowStyle Hidden -RedirectStandardError $stderr -RedirectStandardOutput $stdout -PassThru
-    for($i=0;$i -lt 30;$i++){Start-Sleep -Milliseconds 500;try{$ready=Invoke-RestMethod "$url/api/health" -TimeoutSec 3;if($ready.backend){break}}catch{};if($proc.HasExited){$detail=Get-Content -LiteralPath $stderr -Tail 12 -ErrorAction SilentlyContinue; if($detail){Write-Host ($detail -join [Environment]::NewLine) -ForegroundColor Yellow};throw "Server konnte nicht starten. Details: $stderr. Bei Portproblemen: .\start.cmd -Port 18765 -RememberPort"}}
-    if(!$ready -or !$ready.backend){throw 'Server nicht erreichbar.'}
+    # An update that was cut off, for example by switching off the computer, is undone first.
+    if(Test-Path -LiteralPath (Join-Path $root 'data\update\old')){
+        Write-Host 'Eine unterbrochene Aktualisierung wird zurückgenommen ...' -ForegroundColor Yellow
+        $updater=Join-Path $root 'data\update\updater.py'
+        Invoke-Updater 'rollback' $updater
+        Invoke-Updater 'failed' $updater
+    }
+    $proc=Start-Server
     if($RememberPort){
         $settings=@{}
         if(Test-Path -LiteralPath $configPath){
@@ -40,6 +88,10 @@ try {
     }
     Write-Host "ImmoSteuer: $url - zum Beenden Strg+C drücken." -ForegroundColor Green
     if(!$NoBrowser){Start-Process $url}
-    Wait-Process -Id $proc.Id
+    while($true){
+        $proc.WaitForExit()
+        if($proc.ExitCode -ne 42){break}
+        $proc=Update-Version
+    }
 } catch {Write-Host "Start fehlgeschlagen: $($_.Exception.Message)" -ForegroundColor Red;exit 1}
 finally {if($proc -and !$proc.HasExited){Stop-Process -Id $proc.Id -ErrorAction SilentlyContinue}}

@@ -65,7 +65,13 @@ Alle Seiten erklärt das [Handbuch](docs/HANDBUCH.md).
 
 ## 🔄 Auf eine neue Version wechseln
 
-Deine Daten liegen im Ordner **`data`** innerhalb des Projektordners. Sie sind nie Teil des Downloads.
+Gibt es eine neue Version, zeigt die App das oben an. Klicke auf **Jetzt aktualisieren**. Die App sichert deine Daten, spielt die neue Version ein und startet wieder. Lass das Startfenster dabei offen und melde dich danach mit deinem bisherigen Passwort an. Startet die neue Version nicht, kommt die alte von selbst zurück.
+
+Unter **Einstellungen → Aktualisierung** kannst du selbst suchen oder die Suche abschalten. Die Datensicherungen der letzten drei Aktualisierungen liegen in `data\sicherung-vor-update`.
+
+### Von Hand wechseln
+
+Das brauchst du nur bei Versionen vor 0.4.0 oder wenn der Knopf nicht funktioniert. Deine Daten liegen im Ordner **`data`** innerhalb des Projektordners. Sie sind nie Teil des Downloads.
 
 1. In der App unter **Einstellungen → Sicherung** eine Sicherung erstellen, dann die App mit `stop.cmd` beenden.
 2. Neue ZIP-Datei herunterladen und in einen **neuen** Ordner entpacken.
@@ -108,7 +114,7 @@ Mehr dazu im [Handbuch](docs/HANDBUCH.md#fehlerbehebung).
 - **Steuern:** Geerbte und verbilligt vermietete Häuser, Neubau und Denkmal, Prüfung von Steuerbescheiden
 - **Fahrzeuge:** Fahrtenbuch und Vergleich der Abrechnungsarten
 - **Lieferanten und Preise:** Einzelne Rechnungspositionen, elektronische Rechnungen, Preisverlauf
-- **Zugang und Aktualisierung:** Schlüssel für ein vergessenes Passwort, neue Version per Knopf
+- **Zugang:** Schlüssel für ein vergessenes Passwort
 - **Version 2:** Steuererklärung für Angestellte
 - **Spätere Idee:** Ein eigenes Feintuning des Sprachmodells
 

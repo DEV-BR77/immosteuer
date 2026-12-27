@@ -8,6 +8,12 @@ Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheite
 
 **Kurz gesagt:** Beim ersten Start wählst du Demo oder eigene Daten, und die App führt dich durch die Einrichtung. Das Menü ist aufgeräumt, der Assistent ist auf jeder Seite da, und deine Daten liegen verschlüsselt auf deinem Rechner.
 
+### Aktualisieren per Knopf (2026-12-27)
+
+- Gibt es eine neue Version, zeigt die App das oben an. **Jetzt aktualisieren** sichert die Daten, lädt und prüft die neue Version, startet die App neu und lässt den Ordner `data` unverändert.
+- Startet die neue Version nicht oder bricht die Aktualisierung ab, kommt die bisherige Version von selbst zurück.
+- Angeboten werden nur freigegebene Versionen aus dem GitHub-Projekt, deren Prüfsumme stimmt. Die Abfrage überträgt keine Daten und lässt sich unter **Einstellungen → Aktualisierung** abschalten. Ohne Internet startet die App wie gewohnt.
+
 ### Listen, Menü und Bedienung (2026-12-27)
 
 - **Neue Namen:** **Finanzen** statt Geld, **Dokumente** statt Belege. Jede Seite hat genau eine Überschrift, und die heißt wie der Menüpunkt.

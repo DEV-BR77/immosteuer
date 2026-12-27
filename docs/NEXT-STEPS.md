@@ -51,7 +51,8 @@ Alle bereits vereinbarten Funktionen gehören zum Umsetzungsumfang. Diese Liste 
 
 ## Weitergabe an andere (Vorschlag, noch nicht freigegeben)
 - Nach der Gesamtabnahme `release/0.4.0` nach `main` übernehmen, Tag `v0.4.0` setzen und eine Veröffentlichung mit `ImmoSteuer.zip` anlegen. Der Link zum Weitergeben ist dann `https://github.com/DEV-BR77/immosteuer/releases/latest`. Bis dahin liefert GitHub den alten Stand 0.2.10.
-- Offen davor: `update.cmd`, das die neue Version lädt, vorher sichert und den Ordner `data` unverändert lässt (bis dahin Anleitung in der README); Test auf einem fremden Windows-Rechner; Verschlüsselung der Wissensnotizen; Lizenz für den Quellcode; Freigabe für echte Daten.
+- Umgesetzt: Hinweis auf neue Versionen und Aktualisierung per Knopf. Die Veröffentlichung muss `ImmoSteuer.zip` heißen und genau einen Ordner enthalten.
+- Offen davor: Test auf einem fremden Windows-Rechner; Verschlüsselung der Wissensnotizen; Lizenz für den Quellcode; Freigabe für echte Daten.
 - Danach `release/0.3.0` und `feature/local-ollama` löschen, beide sind vollständig in 0.4.0 enthalten.
 
 ## Belege automatisch auslesen
