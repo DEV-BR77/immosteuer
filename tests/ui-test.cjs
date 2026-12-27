@@ -102,7 +102,7 @@ assert(!printed.includes('<script>test</script>'));
 console.log('Legal archive printable source attribution, implementation version and escaping OK.');
 
 // KI-Modelle: eine Zeile je Aufgabe, fehlendes Modell, Auswahl mit Empfehlung und Fortschritt.
-evalJS(`modelState={hardware:{memory:32,graphics:12},job:{status:'running',kind:'llm',name:'qwen3:8b',percent:40},models:[{kind:'llm',name:'qwen3:4b',title:'Schnell',text:'',gb:2.5,active:true,installed:true},{kind:'llm',name:'qwen3:8b',title:'Gründlich',text:'',gb:5.2,recommended:true},{kind:'whisper',name:'small',title:'Klein',text:'',gb:.5,installed:true},{kind:'whisper',name:'medium',title:'Genauer',text:'',gb:1.5}]};data.voicePrefs={whisper:'medium'}`);
+evalJS(`modelState={hardware:{memory:32,graphics:12},job:{status:'running',kind:'llm',name:'qwen3:8b',percent:40},models:[{kind:'llm',name:'qwen3:4b',title:'Schnell',text:'',gb:2.5,active:true,installed:true},{kind:'llm',name:'qwen3:8b',title:'Gründlich',text:'',gb:5.2,recommended:true},{kind:'llm',name:'qwen3:14b',title:'Sehr gründlich',text:'',gb:9.3},{kind:'whisper',name:'small',title:'Klein',text:'',gb:.5,installed:true},{kind:'whisper',name:'medium',title:'Genauer',text:'',gb:1.5}]};data.voicePrefs={whisper:'medium'}`);
 const rowsHtml=evalJS('modelRows()'),choice=evalJS(`modelChoices('llm')`);
 assert(rowsHtml.includes('Fragen beantworten')&&rowsHtml.includes('40 %')&&rowsHtml.includes('noch nicht geladen'));
 assert(choice.includes('Empfohlen')&&choice.includes('5,2 GB')&&choice.includes('Ausgewählt')&&choice.includes('disabled'));
