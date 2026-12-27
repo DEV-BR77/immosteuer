@@ -120,3 +120,6 @@ immosteuer/
 ## 📚 Quellen & Drittkomponenten
 
 Ollama, Qwen3 (Apache 2.0), faster-whisper, Piper (GPL-3.0; Lizenz der Stimme separat beachten), PDF.js und Tesseract.js werden separat aus offiziellen Modell-/Paketquellen installiert. Die jeweilige Lizenz und die Modellbedingungen gelten. Das Repository enthält keine Modelle, keine Zugangsdaten und keine realen Belege. Rechtsquellen sind in `server/knowledge_seed.json` und den Prüfthemen verlinkt. Eine Lizenz für den eigenen Quellcode wurde noch nicht festgelegt.
+
+### Fehler bei der Offline-Spracherkennung (PyAV)
+Bei Installationen mit faster-whisper 1.2.1 und PyAV 19 kann die Audio-Dekodierung fehlschlagen. Server beenden (Strg+C), im Projektordner ` .\.venv\Scripts\python.exe -m pip install "av>=11,<19" ` ausfuehren und `start.cmd` erneut starten. Die Sprachmodelle muessen nicht erneut geladen werden.

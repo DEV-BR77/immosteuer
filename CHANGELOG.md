@@ -2,6 +2,10 @@
 
 Alle relevanten Änderungen werden hier verständlich beschrieben. Die technische Historie und Branch-/Merge-Referenzen werden über `python scripts/git_history.py` aus Git generiert; GitHub Actions protokolliert die auslösenden Push-/PR-Ereignisse separat.
 
+## [0.2.3] - 2026-12-27 (Whisper-Kompatibilitaet)
+
+- PyAV auf die kompatible Versionsreihe vor Version 19 begrenzt; verhindert Audio-Dekodierfehler bei faster-whisper 1.2.1.
+
 ## [0.2.2] - 2026-12-27 (Startdiagnose)
 
 - Serverstart protokolliert Python-Fehler lokal und bietet bei Portproblemen einen expliziten alternativen Port mit `-RememberPort` an. Portwechsel aendern den Browser-Speicherursprung.

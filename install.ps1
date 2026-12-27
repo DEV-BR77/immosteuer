@@ -1,4 +1,4 @@
-param([ValidateSet('qwen3:4b','qwen3:8b')][string]$Model='qwen3:4b', [ValidateSet('small','medium','large-v3')][string]$WhisperModel='small', [ValidateSet('de_DE-thorsten-medium','de_DE-thorsten-high')][string]$PiperVoice='de_DE-thorsten-medium',[switch]$SkipVoice,[switch]$SkipOcrAssets,[switch]$NoLaunch)
+﻿param([ValidateSet('qwen3:4b','qwen3:8b')][string]$Model='qwen3:4b', [ValidateSet('small','medium','large-v3')][string]$WhisperModel='small', [ValidateSet('de_DE-thorsten-medium','de_DE-thorsten-high')][string]$PiperVoice='de_DE-thorsten-medium',[switch]$SkipVoice,[switch]$SkipOcrAssets,[switch]$NoLaunch)
 $ErrorActionPreference='Stop'
 $root=$PSScriptRoot
 . (Join-Path $root 'scripts\common.ps1')
@@ -16,8 +16,9 @@ try {
     Write-Host "Lokales LLM herunterladen: $Model"
     & $ollama pull $Model
     if($LASTEXITCODE -ne 0){throw 'Ollama-Modell konnte nicht geladen werden.'}
+    # PyAV 19 removed metadata_errors, still required by faster-whisper 1.2.1.
     # Model download manager needs huggingface_hub; voice dependencies are installed by default.
-    & $venv -m pip install 'huggingface_hub>=0.26,<2' 'faster-whisper>=1.1,<2' 'piper-tts>=1.3,<2'
+    & $venv -m pip install 'huggingface_hub>=0.26,<2' 'faster-whisper>=1.1,<2' 'av>=11,<19' 'piper-tts>=1.3,<2'
     if($LASTEXITCODE -ne 0){throw 'Sprachpakete konnten nicht installiert werden. Python 3.12 x64 empfohlen.'}
     if(!$SkipVoice){
         Write-Host "Offline-Sprachmodelle herunterladen: $WhisperModel / $PiperVoice"
