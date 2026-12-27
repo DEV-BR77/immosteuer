@@ -36,6 +36,11 @@ Alle bereits vereinbarten Funktionen gehören zum Umsetzungsumfang. Diese Liste 
 - Umgesetzt: getrennte Bestände mit Umschalter, Kacheln beim Start, geführte Einrichtung, Excel-Import auch in einen gefüllten Bestand.
 - Frische Installation unter Windows wird automatisch auf einem Testrechner von GitHub geprüft (Einrichtung, Sprache, Ollama).
 
+## Einrichtung und Steuern als eine Liste (Entwurf, noch nicht freigegeben)
+- Eine Ablaufliste für alles, was fehlt: Vermieter, Haus, Kauf (Datum, Preis, Nebenkosten, Grundstücksanteil), Darlehen, Wohnung und Mieter, Fahrten, Sicherung; bei Gewerbe zusätzlich Fahrzeug und geplante Anschaffungen. Jeder Schritt lässt sich halb ausgefüllt speichern, auf später legen oder als nicht zutreffend abhaken.
+- Startseite: höchstens drei nächste Schritte und drei Empfehlungen. Steuern: Betrag, kurze Erklärung und ein Knopf je Empfehlung. Beträge nur aus echten Angaben, als Schätzung gekennzeichnet.
+- Jede Nutzungsart bringt nur eigene Schritte und Regeln mit, damit Angestellte in Version 2 ohne Umbau dazukommen. Bis dahin trägt die Kachel „Angestellt“ einen Beta-Hinweis.
+
 ## Weitergabe an andere (Vorschlag, noch nicht freigegeben)
 - Nach der Gesamtabnahme `release/0.4.0` nach `main` übernehmen, Tag `v0.4.0` setzen und eine Veröffentlichung mit `ImmoSteuer.zip` anlegen. Der Link zum Weitergeben ist dann `https://github.com/DEV-BR77/immosteuer/releases/latest`. Bis dahin liefert GitHub den alten Stand 0.2.10.
 - Offen davor: `update.cmd`, das die neue Version lädt, vorher sichert und den Ordner `data` unverändert lässt (bis dahin Anleitung in der README); Test auf einem fremden Windows-Rechner; Verschlüsselung der Wissensnotizen; Lizenz für den Quellcode; Freigabe für echte Daten.
@@ -53,7 +58,7 @@ Alle bereits vereinbarten Funktionen gehören zum Umsetzungsumfang. Diese Liste 
 ## Backlog für neue Ideen
 Nur nach der aktuellen Umfangsabgrenzung zusätzlich vereinbarte Erweiterungen hier eintragen.
 
-- Eigenständige Arbeitnehmer-Steuererklärung: Lohnsteuerbescheinigung, Werbungskosten, Vorsorge, Sonderausgaben, familienbezogene Angaben, weitere Einkünfte, Jahresregeln, Vergleichsrechnung und Erklärungsvorbereitung. Getrennt vom Immobilien-/Betriebsbestand. Spätere ELSTER-Anbindung nur nach gesonderter Schnittstellen- und Sicherheitsprüfung.
+- **Version 2, nicht Teil der ersten Version (Entscheidung vom 27.12.2026).** In der ersten Version nur als Beta gekennzeichnet. Eigenständige Arbeitnehmer-Steuererklärung: Lohnsteuerbescheinigung, Werbungskosten, Vorsorge, Sonderausgaben, familienbezogene Angaben, weitere Einkünfte, Jahresregeln, Vergleichsrechnung und Erklärungsvorbereitung. Getrennt vom Immobilien-/Betriebsbestand. Spätere ELSTER-Anbindung nur nach gesonderter Schnittstellen- und Sicherheitsprüfung.
 
 ### Rechtsquellen und Bescheide (0.3)
 - Text-Themensichtung, Quellenarchiv, Übernahmehistorie und bestätigter Bescheidvergleich umgesetzt. Automatische Volltextbeschaffung, fachlich geprüfte Anwendbarkeit, Live-Abruf und Live-Modellabnahme offen. PDF über HTML-Druckvorlage.

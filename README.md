@@ -14,9 +14,9 @@
 
 | Du bist … | Das hilft dir |
 |---|---|
-| **Angestellt** | Belege sammeln und Abzüge für die Einkommensteuer vergleichen. Eine fertige Steuererklärung erstellt die App noch nicht. |
 | **Privater Vermieter** | Häuser, Wohnungen, Mieter, Mietverträge, Zahlungen und Belege verwalten |
 | **Gewerblicher Vermieter oder Gewerbetreibender** | Zusätzlich Fahrzeuge, Personal und Investitionen |
+| **Angestellt (Beta)** | Zum Ausprobieren: Belege sammeln und Abzüge vergleichen. Eigene Fragen und Empfehlungen für Arbeitnehmer kommen erst mit Version 2. Bitte nicht für die Steuererklärung verwenden. |
 
 Beim ersten Start wählst du aus, was auf dich zutrifft. Die App zeigt dann nur, was du brauchst.
 
