@@ -16,6 +16,8 @@ Alle relevanten Änderungen werden hier verständlich beschrieben. Die technisch
 - Echte, begrenzte Ollama-Werkzeugaufrufe für freigegebene lokale Buchungen, Steuerprüfungen, Rechenmodelle und bestätigungspflichtige Mietdokument-Editor-Vorschläge; Ergebnisse einsehbar.
 - Optionales Embedding-Modell über Einstellungen installierbar, semantische Suche aus freigegebenen lokalen Texten mit Stichwort-Fallback; keine dauerhafte Embedding-Kopie.
 
+- Anwendergepflegtes lokales Wörterbuch für Sprachkorrekturen: im Assistenten speichern, in Einstellungen löschen/ergänzen; keine Audioaufzeichnung oder Modellnachtrainierung.
+
 ## [0.2.10] - 2026-12-27 (Automatische Steuerprüfung und Rechtsquellenmonitor)
 
 - Automatische lokale Regelprüfung beim Start und nach Speichervorgängen, zusätzlich alle 30 Minuten bei geöffneter App. Neue/geänderte/entfallene Prüfpunkte je Steuerjahr, sichtbare Cockpit-Hinweise und manuelle Kenntnisnahme; keine automatische Buchung oder endgültige Steuerentscheidung.

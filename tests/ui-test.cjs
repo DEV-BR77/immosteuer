@@ -57,3 +57,11 @@ console.log('Vendor layouts, deposit vs invoice total, and confirmed supplier ex
 
 const supplied=JSON.parse(evalJS(`JSON.stringify(analyzeCSV(parseCSV('Datum;Art;Betrag;Lieferant\\n01.06.2026;Ausgabe;10,00;Demo A'),{date:0,kind:1,amount:2,supplier:3},false).valid[0])`));
 assert.strictEqual(supplied.supplier,'Demo A');
+
+// User-confirmed dictionary: Unicode whole words, punctuation and literal replacement.
+evalJS(`rememberVoiceCorrection('Mietnamen','Mieteinnahmen');rememberVoiceCorrection('Mietnamen pro','Mieteinnahmen je');rememberVoiceCorrection('C++','C und mehr')`);
+assert.strictEqual(evalJS(`applyVoiceCorrections('Mietnamen pro Haus, MIETNAMEN; Vormietnamen; C++!')`),'Mieteinnahmen je Haus, Mieteinnahmen; Vormietnamen; C und mehr!');
+evalJS(`rememberVoiceCorrection('Mieteinnahmen','Nicht erneut anwenden')`);
+assert.strictEqual(evalJS(`applyVoiceCorrections('Mietnamen')`),'Mieteinnahmen');
+assert.throws(()=>evalJS(`rememberVoiceCorrection('','x')`));
+console.log('Explicit voice dictionary: Unicode boundaries, longest phrase, no cascading replacement OK.');
