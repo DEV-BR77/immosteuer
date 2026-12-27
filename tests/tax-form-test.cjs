@@ -33,6 +33,9 @@ assert.deepStrictEqual(Object.fromEntries(form.rows.map(r=>[r.key,r.amount])),{r
 assert.strictEqual(form.income,1500+300-41+300+80);assert.strictEqual(form.costs,1650+1201+151+211+99+936);assert.strictEqual(form.result,form.income-form.costs);
 assert.deepStrictEqual(form.left.map(l=>[l.title,l.amount]),[['Arbeitsmittel und Ausstattung',2000],['Modernisierung',7000]]);
 
+// Zahlt jemand mehr als die Monatsmiete, bleibt der Rest bei der Kaltmiete.
+assert.strictEqual(run(`warmRents([{id:'x',date:'2025-12-01',object:'h',unit:'EG',category:'Warmmiete',amount:750}])[0].costs`),100);
+
 // Zeilennummern je Jahr. Für 2026 gibt es noch kein Formular, für 2023 keine Zuordnung.
 assert.strictEqual(run(`formRules('2025').lines.interest`),46);assert.strictEqual(run(`formRules('2026').borrowed`),true);assert.strictEqual(run(`formRules('2023').missing`),true);
 run(`go('Anlage V');year='2025';render()`);assert(content().includes('Zeile 85')&&content().includes('1.201 €')&&!content().includes('noch nicht veröffentlicht'));

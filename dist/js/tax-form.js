@@ -16,7 +16,7 @@ function warmRents(entries){
   const contract=entryContract(e),month=e.rentMonth||e.date.slice(0,7),key=contract?contract['Vertrag-ID']+month:e.id;
   if(!groups.has(key))groups.set(key,{contract,month,cents:0,entries:[]});const g=groups.get(key);g.cents+=toCents(e.amount);g.entries.push(e);
  }
- return [...groups.values()].map(g=>{const costs=g.contract?warmPrepaid(g.contract,g.month,g.cents):0;return {...g,costs:costs/100,cold:(g.cents-costs)/100}});
+ return [...groups.values()].map(g=>{const agreed=g.contract?toCents(termIn(g.contract,g.month).costs||0):0,costs=g.contract?Math.min(warmPrepaid(g.contract,g.month,g.cents),agreed):0;return {...g,costs:costs/100,cold:(g.cents-costs)/100}});
 }
 // lines: Rechenweg als [Text, Zusatz, Betrag]; entries: die Buchungen dahinter.
 function taxForm(house,y=year){

@@ -37,7 +37,7 @@ function partMonth(c,month){
 }
 // Nebenkosten in einer Warmmiete: was über der Kaltmiete liegt, bei einem angebrochenen Monat der Anteil laut Vertrag.
 function warmPrepaid(contract,month,sum){
- const term=rentTerms(contract).filter(t=>t.from.slice(0,7)<=month).at(-1)||rentTerms(contract)[0],cold=toCents(term.cold||0),full=cold+toCents(term.costs||0);
+ const term=termIn(contract,month),cold=toCents(term.cold||0),full=cold+toCents(term.costs||0);
  return partMonth(contract,month)&&sum<full?Math.round(sum*(full-cold)/full):Math.max(0,sum-cold);
 }
 // Der Vertrag, zu dem eine gebuchte Miete gehört.
