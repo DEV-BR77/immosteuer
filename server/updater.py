@@ -27,6 +27,7 @@ REDIRECT_HOSTS = {'github.com', 'objects.githubusercontent.com', 'release-assets
 ASSET = 'ImmoSteuer.zip'
 MAX_DOWNLOAD = 100_000_000
 MAX_UNPACKED = 300_000_000
+MAX_SECONDS = 480  # for the whole download, the app waits ten minutes
 RESTART = 42  # exit code that asks start.ps1 to swap the version
 KEEP = {'data', '.venv', '.git'}  # never read from a release, never touched
 REQUIRED = {'start.ps1', 'start.cmd', 'install.ps1', 'server/app.py', 'dist/index.html', 'dist/js/version.js'}
@@ -81,10 +82,12 @@ def find_release(root: Path = ROOT) -> dict | None:
 
 
 def download(release: dict, target: Path) -> None:
-    checksum, size = hashlib.sha256(), 0
+    checksum, size, end = hashlib.sha256(), 0, time.monotonic() + MAX_SECONDS
     with fetch(release['url'], 60) as response, target.open('wb') as out:
-        while block := response.read(1 << 16):
+        while block := response.read1(1 << 16):
             size += len(block)
+            if time.monotonic() > end:
+                raise ValueError('Der Download dauert zu lange. Es wurde nichts geändert. Bitte später noch einmal versuchen.')
             if size > MAX_DOWNLOAD:
                 raise ValueError('Der Download ist zu groß.')
             checksum.update(block)

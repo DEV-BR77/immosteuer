@@ -28,18 +28,20 @@ async function installUpdate(){
   say('Daten werden gesichert und die neue Version wird geladen …');
   await localApi('/api/update/install',{},10*60*1000);
   say('Die App startet neu. Bitte dieses Fenster offen lassen …');
-  await serverRestarted();location.reload();
+  await serverRestarted(say);location.reload();
  }catch(e){say(e.message);buttons.forEach(b=>b.disabled=false)}
  finally{updateBusy=false;m.removeEventListener('cancel',stay)}
 }
 // Das Ergebnis steht erst bereit, wenn die neue oder die zurückgeholte Version läuft.
-async function serverRestarted(){
- const end=Date.now()+15*60*1000;
- while(Date.now()<end){
+// start.ps1 bricht jeden Schritt nach einer festen Zeit ab. Mit allen Schritten und dem Weg zurück sind es weniger als 25 Minuten.
+async function serverRestarted(say){
+ const start=Date.now();
+ while(Date.now()-start<25*60*1000){
+  if(Date.now()-start>2*60*1000)say('Es dauert länger als üblich. Bitte noch warten und das Startfenster offen lassen. Klappt es nicht, kommt die bisherige Version von selbst zurück.');
   await new Promise(done=>setTimeout(done,1000));
   try{if((await localApi('/api/update')).result)return}catch{}
  }
- throw Error('Die App ist nicht wieder gestartet. Bitte start.cmd öffnen, deine Daten sind gesichert.');
+ throw Error('Die App ist nicht wieder gestartet. Schließe das schwarze Startfenster und öffne start.cmd noch einmal. Dann kommt die bisherige Version zurück. Deine Daten sind gesichert.');
 }
 function updatePageUI(){C.innerHTML='<div class="setup" id="updateSettings"></div>';updateSettings();checkForUpdate()}
 function updateSettings(){
@@ -59,5 +61,5 @@ async function startUpdateCheck(){
  if(!updateState?.result)return;
  localApi('/api/update/seen',{}).catch(()=>{});
  if(updateState.result==='done')notice(`ImmoSteuer ${APP_VERSION} ist eingespielt.`);
- else notice('Die neue Version ließ sich nicht starten. Du arbeitest mit der bisherigen Version weiter, deine Daten sind unverändert.');
+ else infoDialog('Die Aktualisierung hat nicht geklappt',`<p>${esc(updateState.reason||'Die neue Version ließ sich nicht starten.')}</p><p>Du arbeitest mit Version ${esc(APP_VERSION)} weiter. Deine Daten sind unverändert. Du kannst es unter Einstellungen → Aktualisierung später noch einmal versuchen.</p>`);
 }

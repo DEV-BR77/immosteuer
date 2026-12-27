@@ -85,5 +85,7 @@ Weitere Einzelheiten zum Rechenkern: [STEUERKERN.md](STEUERKERN.md).
 ## Aktualisierung aus der App
 - `server/updater.py` fragt die neueste Veröffentlichung des Projekts ab, prüft SHA-256, Inhalt und Versionsnummer, legt die neue Version in `data/update/new` ab und sichert die Datenbanken nach `data/sicherung-vor-update`.
 - Der Server endet danach mit Code 42. `start.ps1` tauscht die Dateien, führt bei geändertem `install.ps1` die Einrichtung aus und startet neu. Antwortet die neue Version nicht, stellt es die alte aus `data/update/old` wieder her. Das gilt auch beim nächsten Start nach einem Abbruch.
+- Zeitgrenzen: Download 8 Minuten, Dateien tauschen 2 Minuten, Einrichtung 8 Minuten, Start der neuen Version etwa 3 Minuten. Danach kommt die alte Version zurück, der Grund steht in `data/update/reason.txt`.
+- Es gilt immer das `start.ps1` der bisherigen Version, weil dieses Fenster schon läuft. Version 0.4.0 hat für die Einrichtung noch keine Zeitgrenze. Deshalb `install.ps1` nur ändern, wenn neue Bestandteile nötig sind, dann auch `qwen3:14b` in die Modellauswahl aufnehmen. Bleibt die Datei gleich, entfällt der Schritt.
 - Nie ersetzt werden `data`, `.venv`, `.git` und `dist/vendor`. In einem Git-Ordner ist die Aktualisierung gesperrt.
 - Test des ganzen Ablaufs unter Windows: `tests/windows-update-test.ps1`.

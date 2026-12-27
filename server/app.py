@@ -402,6 +402,8 @@ class Handler(SimpleHTTPRequestHandler):
             elif path=='/api/update/install':
                 self.send_json(200,self.server.updates.install())
                 self.server.restart=True;threading.Thread(target=self.server.shutdown,daemon=True).start()
+                # start.ps1 waits for the end of this process, so it must end even if something in it hangs.
+                deadline=threading.Timer(20,os._exit,(updater.RESTART,));deadline.daemon=True;deadline.start()
             elif path=='/api/demo/delete':
                 self.send_json(200,self.server.demo.clear())
             elif (action:=re.fullmatch(r'/api/(vault|demo)/(save|replace|file/get|file/put|file/delete)',path)):
@@ -519,7 +521,12 @@ class UpdateService:
         try:return (self.data/'update'/'result.txt').read_text(encoding='utf-8')
         except OSError:return ''
 
-    def seen(self):(self.data/'update'/'result.txt').unlink(missing_ok=True)
+    def reason(self):
+        try:return (self.data/'update'/'reason.txt').read_text(encoding='utf-8')[:300]
+        except (OSError,ValueError):return ''
+
+    def seen(self):
+        for name in ('result.txt','reason.txt'):(self.data/'update'/name).unlink(missing_ok=True)
 
     def enabled(self):return read_config(self.data).get('updateCheck',True) is not False
 
@@ -530,7 +537,7 @@ class UpdateService:
                 try:self.release=updater.find_release()
                 except (OSError,ValueError):self.release=None;self.error='GitHub ist gerade nicht erreichbar.'
             shown=self.release and {k:self.release[k] for k in ('version','notes')}
-            return {'enabled':self.enabled(),'release':shown if self.enabled() or force else None,'error':self.error,'result':self.result()}
+            return {'enabled':self.enabled(),'release':shown if self.enabled() or force else None,'error':self.error,'result':self.result(),'reason':self.reason()}
 
     def install(self):
         if not self.supervised:raise ValueError('Bitte die App über start.cmd öffnen und dann aktualisieren.')

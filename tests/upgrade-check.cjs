@@ -39,5 +39,5 @@ const file='Beleg aus der alten Version äöü';
  };
  try{await actions[phase]();assert.deepStrictEqual(errors,[]);console.log('OK  '+phase)}
  catch(e){console.error('Anzeige:',(await p.innerText('body').catch(()=>'')).slice(0,1500),errors);throw e}
- finally{at('Browser schließen');await Promise.race([browser.close(),new Promise(r=>setTimeout(r,15000))])}
+ finally{at('Browser schließen');if(await Promise.race([browser.close().then(()=>false),new Promise(r=>setTimeout(()=>r(true),15000))]))console.log('Der Prüf-Browser ließ sich nicht schließen.')}
 })().then(()=>process.exit(0)).catch(e=>{console.error(e);process.exit(1)});

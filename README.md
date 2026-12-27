@@ -68,7 +68,7 @@ Alle Seiten erklärt das [Handbuch](docs/HANDBUCH.md).
 
 ## 🔄 Auf eine neue Version wechseln
 
-Gibt es eine neue Version, zeigt die App das oben an. Klicke auf **Jetzt aktualisieren**. Die App sichert deine Daten, spielt die neue Version ein und startet wieder. Lass das Startfenster dabei offen und melde dich danach mit deinem bisherigen Passwort an. Startet die neue Version nicht, kommt die alte von selbst zurück.
+Gibt es eine neue Version, zeigt die App das oben an. Klicke auf **Jetzt aktualisieren**. Die App sichert deine Daten, spielt die neue Version ein und startet wieder. Lass das Startfenster dabei offen und melde dich danach mit deinem bisherigen Passwort an. Klappt etwas nicht oder dauert es zu lange, kommt die bisherige Version von selbst zurück. Tut sich nach 25 Minuten nichts, schließe das schwarze Startfenster und öffne `start.cmd` noch einmal.
 
 Unter **Einstellungen → Aktualisierung** kannst du selbst suchen oder die Suche abschalten. Die Datensicherungen der letzten drei Aktualisierungen liegen in `data\sicherung-vor-update`.
 

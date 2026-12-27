@@ -1,5 +1,5 @@
 ﻿# Runs only on Windows (GitHub Actions): install the current release, enter data, update to the given package like the button in the app does.
-param([Parameter(Mandatory)][string]$Package,[Parameter(Mandatory)][string]$Version)
+param([Parameter(Mandatory)][string]$Package,[Parameter(Mandatory)][string]$Version,[int]$Rounds=1)
 $ErrorActionPreference='Stop'
 $base=Join-Path $env:RUNNER_TEMP 'upgrade';$feed=Join-Path $base 'feed';$app=Join-Path $base 'Immo Steuer\ImmoSteuer'
 $port=8765;$url="http://127.0.0.1:$port";$feedUrl='http://127.0.0.1:18796'
@@ -39,6 +39,14 @@ $server=Start-Process python -ArgumentList '-m','http.server','18796','--bind','
 try {
     cmd /c "`"$app\install.cmd`" -NoLaunch < nul"
     if($LASTEXITCODE -ne 0){throw 'install.cmd failed'}
+    robocopy $app "$base\fresh" /MIR /XD .venv voice vendor /NFL /NDL /NJH /NJS /NP | Out-Null
+  foreach($round in 1..$Rounds){
+    Write-Host "=== Update $round of $Rounds"
+    if($round -gt 1){
+        cmd /c "`"$app\stop.cmd`" < nul"
+        robocopy "$base\fresh" $app /MIR /XD .venv voice vendor /NFL /NDL /NJH /NJS /NP | Out-Null
+        if($LASTEXITCODE -ge 8){throw 'Could not go back to the old version'}
+    }
     Start-Process cmd.exe -ArgumentList "/c `"`"$app\start.cmd`" -NoBrowser > `"$app\data\window.log`" 2>&1`""
     Wait-Until {(Config).version -eq $old} "version $old is running" 90
     node tests\upgrade-check.cjs create $url
@@ -52,6 +60,8 @@ try {
     }
     node tests\upgrade-check.cjs verify $url
     if($LASTEXITCODE -ne 0){throw 'The data did not survive'}
+    Get-Content "$app\data\window.log" -Encoding UTF8 | Select-Object -Last 8
+  }
 } finally {
     if(Test-Path "$app\stop.cmd"){cmd /c "`"$app\stop.cmd`" < nul"}
     Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue

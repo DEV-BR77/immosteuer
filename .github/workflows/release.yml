@@ -129,7 +129,7 @@ jobs:
         shell: powershell
         env:
           VERSION: ${{ needs.package.outputs.version }}
-        run: ./tests/windows-upgrade-test.ps1 -Package ImmoSteuer.zip -Version $env:VERSION
+        run: ./tests/windows-upgrade-test.ps1 -Package ImmoSteuer.zip -Version $env:VERSION -Rounds 5
   publish:
     needs: [package, windows, upgrade]
     if: needs.package.outputs.publish == 'true'

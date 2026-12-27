@@ -64,6 +64,11 @@ class UpdaterTests(unittest.TestCase):
         missing=urllib.error.HTTPError(updater.RELEASE_API,404,'Not Found',{},io.BytesIO())
         with patch.object(updater,'fetch',side_effect=missing):self.assertIsNone(updater.find_release(self.root),'no release yet is no error')
 
+    def test_slow_download_ends(self):
+        blob=package(self.new)
+        with patch.object(updater,'MAX_SECONDS',-1),self.assertRaisesRegex(ValueError,'zu lange'):self.prepare(blob)
+        self.assertFalse((self.root/'data/update/ImmoSteuer.zip').exists());self.assertIn("'0.4.0",(self.root/'dist/js/version.js').read_text(encoding='utf-8'))
+
     def test_update_keeps_data_and_can_be_undone(self):
         before=self.program();result=self.prepare(package(self.new));self.assertEqual(self.program(),before)
         with closing(sqlite3.connect(Path(result['backup'])/'vault.sqlite3')) as con:self.assertEqual(con.execute('select x from t').fetchone()[0],'meins')

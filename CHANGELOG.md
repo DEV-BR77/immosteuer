@@ -4,6 +4,14 @@ Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheite
 
 **Aktuell ist Version 0.4.0.** [Herunterladen](https://github.com/DEV-BR77/immosteuer/releases/latest). Vorabversionen zum Testen stehen in der [Liste aller Versionen](https://github.com/DEV-BR77/immosteuer/releases).
 
+## [0.8.2] - 2026-12-28, Vorabversion
+
+**Kurz gesagt:** Eine Aktualisierung kann nicht mehr hängen bleiben.
+
+- **Feste Zeitgrenzen:** Dauert ein Schritt der Aktualisierung zu lange, bricht die App ihn ab und holt die bisherige Version zurück. Deine Daten bleiben unverändert.
+- **Klare Meldung:** Hat es nicht geklappt, steht nach dem Neustart da, woran es lag.
+- **Schneller:** Beim Wechsel von 0.4.0 auf diese Version lädt die App keine Sprach- und KI-Bestandteile mehr nach.
+
 ## [0.8.1] - 2026-12-27, Vorabversion
 
 **Kurz gesagt:** Zwei Korrekturen beim Preisvergleich.

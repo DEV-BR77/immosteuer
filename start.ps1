@@ -3,6 +3,9 @@ $ErrorActionPreference='Stop'
 $root=$PSScriptRoot
 . (Join-Path $root 'scripts\common.ps1')
 $proc=$null
+# Time limits in seconds. A step of an update that hangs is ended and the previous version comes back.
+$updaterLimit=120
+$installerLimit=480
 function Start-Server {
     $started=Start-Process -FilePath $python -ArgumentList @('server/app.py','--port',"$Port",'--model',$model,'--parent-pid',"$PID",'--supervised') -WorkingDirectory $root -WindowStyle Hidden -RedirectStandardError $stderr -RedirectStandardOutput $stdout -PassThru
     $null=$started.Handle # keeps ExitCode readable after the process has ended
@@ -19,9 +22,20 @@ function Start-Server {
     Stop-Process -Id $started.Id -Force -ErrorAction SilentlyContinue
     throw 'Server nicht erreichbar.'
 }
+function Invoke-Limited([string]$File,[string]$Arguments,[int]$Seconds,[string]$What) {
+    $step=Start-Process -FilePath $File -ArgumentList $Arguments -WorkingDirectory $root -NoNewWindow -PassThru
+    $null=$step.Handle # keeps ExitCode readable after the process has ended
+    if(!$step.WaitForExit($Seconds*1000)){
+        & cmd.exe /c "taskkill /PID $($step.Id) /T /F >nul 2>&1"
+        throw "$What hat zu lange gedauert und wurde abgebrochen."
+    }
+    if($step.ExitCode -ne 0){throw "$What ist fehlgeschlagen."}
+}
 function Invoke-Updater([string]$Step,[string]$Script) {
-    & $python $Script $Step $root | Out-Host
-    if($LASTEXITCODE -ne 0){throw "Die Aktualisierung ist beim Schritt '$Step' fehlgeschlagen."}
+    Invoke-Limited $python "`"$Script`" $Step `"$root`"" $updaterLimit $(if($Step -eq 'apply'){'Das Einspielen der neuen Version'}else{'Das Aufräumen nach der Aktualisierung'})
+}
+function Save-Reason([string]$Text) {
+    try{[IO.File]::WriteAllText((Join-Path $root 'data\update\reason.txt'),$Text)}catch{}
 }
 function Update-Version {
     # The current updater is kept aside: after a failed swap it must still be able to restore the old version.
@@ -33,15 +47,16 @@ function Update-Version {
         Invoke-Updater 'apply' $updater
         if((Get-FileHash (Join-Path $root 'install.ps1')).Hash -ne $installer){
             Write-Host 'Neue Bestandteile werden eingerichtet ...'
-            & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'install.ps1') -NoLaunch -Model $model | Out-Host
-            if($LASTEXITCODE -ne 0){throw 'Neue Bestandteile konnten nicht eingerichtet werden.'}
+            Invoke-Limited 'powershell.exe' "-NoLogo -NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $root 'install.ps1')`" -NoLaunch -Model $model" $installerLimit 'Das Einrichten neuer Bestandteile'
         }
         $started=Start-Server
         Invoke-Updater 'done' $updater
         Write-Host 'Die neue Version läuft.' -ForegroundColor Green
     } catch {
-        Write-Host "$($_.Exception.Message) Die vorige Version wird wiederhergestellt ..." -ForegroundColor Yellow
+        $reason=$_.Exception.Message
+        Write-Host "$reason Die vorige Version wird wiederhergestellt ..." -ForegroundColor Yellow
         Invoke-Updater 'rollback' $updater
+        Save-Reason $reason
         Invoke-Updater 'failed' $updater
         $started=Start-Server
     }
@@ -74,6 +89,7 @@ try {
         Write-Host 'Eine unterbrochene Aktualisierung wird zurückgenommen ...' -ForegroundColor Yellow
         $updater=Join-Path $root 'data\update\updater.py'
         Invoke-Updater 'rollback' $updater
+        Save-Reason 'Die Aktualisierung wurde unterbrochen.'
         Invoke-Updater 'failed' $updater
     }
     $proc=Start-Server
