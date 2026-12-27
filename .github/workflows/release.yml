@@ -51,7 +51,8 @@ jobs:
         run: |
           git archive --format=zip --prefix=ImmoSteuer/ -o ImmoSteuer.zip HEAD
           unzip -Z1 ImmoSteuer.zip > files.txt
-          if grep -Ei '^ImmoSteuer/(data|\.venv)/|\.(sqlite3?|db|log|pdf|csv|env)$' files.txt; then exit 1; fi
+          # The bank statements under tests are made-up examples.
+          if grep -v '^ImmoSteuer/tests/bank-samples/' files.txt | grep -Ei '^ImmoSteuer/(data|\.venv)/|\.(sqlite3?|db|log|pdf|csv|env)$'; then exit 1; fi
       - uses: actions/upload-artifact@v4
         with:
           name: package

@@ -18,6 +18,11 @@ async function openRecovery(recovery,code){
  const plain=readRecoveryCode(code);if(!plain)throw Error('Der Schlüssel hat 25 Zeichen. Bitte vollständig eingeben.');
  try{return await vaultDecrypt(recovery.payload,'recovery',await deriveVaultKey(plain,fromB64(recovery.salt)))}catch{throw Error('Der Schlüssel passt nicht zu diesen Daten. Bitte prüfe jedes Zeichen.')}
 }
+// Sicherung mit Passwort oder Schlüssel öffnen. Ein Passwort darf auch wie ein Schlüssel aussehen.
+async function openBackup(metadata,secret,salt){
+ if(metadata.recovery&&readRecoveryCode(secret))try{return {key:await importVaultKey(await openRecovery(metadata.recovery,secret)),byCode:true}}catch{}
+ return {key:await deriveVaultKey(secret,salt),byCode:false};
+}
 async function storeRecovery(raw,code){
  const session=vaultSession,recovery=await wrapRecovery(raw,code);
  await vaultQueue;if(vaultError)throw vaultError;
