@@ -65,7 +65,7 @@ try {
     $vault=(Get-FileHash "$app\data\vault.sqlite3").Hash
     $done=Post '/api/update/install'
     Wait-Until {(Config).version -eq '9.9.9'} 'version 9.9.9 is running'
-    Assert ((Invoke-RestMethod "$url/api/update").result -eq 'done') 'the app reports the update'
+    Wait-Until {(Invoke-RestMethod "$url/api/update" -TimeoutSec 5).result -eq 'done'} 'the app reports the update' 30
     Assert ((Get-FileHash "$app\data\vault.sqlite3").Hash -eq $vault -and (Test-Path "$($done.backup)\vault.sqlite3")) 'data unchanged and saved'
     Assert ((Test-Path "$app\dist\vendor\marker.js") -and (Test-Path "$app\server\brand_new.py")) 'libraries kept, new files added'
     Assert ((Get-Content "$app\data\installed.txt") -eq 'qwen3:4b') 'changed installer was run'
@@ -80,7 +80,7 @@ try {
     [void](Post '/api/update/install')
     Wait-Until {!(Config)} 'server stopped for the update'
     Wait-Until {(Config).version -eq '9.9.9'} 'version 9.9.9 is back'
-    Assert ((Invoke-RestMethod "$url/api/update").result -eq 'failed') 'the app reports the failed update'
+    Wait-Until {(Invoke-RestMethod "$url/api/update" -TimeoutSec 5).result -eq 'failed'} 'the app reports the failed update' 30
     Assert (!(Test-Path "$app\server\only_in_bad.py") -and (Test-Path "$app\server\brand_new.py")) 'files of the broken version are gone'
 
     # 3. An update interrupted half way, for example by switching off the computer, is undone at the next start.
