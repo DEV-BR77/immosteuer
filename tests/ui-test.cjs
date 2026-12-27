@@ -14,3 +14,17 @@ const balanceAnswer=JSON.parse(evalJS(`JSON.stringify(localDataAnswer('Wie hoch 
 assert(balanceAnswer.note.includes('Gewinn'));assert(!balanceAnswer.speech.includes('Gewinn'));
 const monthlyAnswer=evalJS(`localDataAnswer('Wie hoch sind die Mieteinnahmen pro Monat?').answer`);assert(monthlyAnswer.includes('16.760'));
 console.log('Targeted rental income, monthly average and separate balance notes OK.');
+
+const ask=q=>JSON.parse(evalJS('JSON.stringify(localDataAnswer('+JSON.stringify(q)+'))'));
+const grouped=ask('Wie hoch sind die Einnahmen pro Haus?');
+assert.strictEqual(grouped.table.rows.length,8);
+assert.strictEqual(grouped.table.rows.reduce((sum,r)=>sum+r.values[0],0),201120);
+const same=ask('Wie hoch sind die Einnahmen dieses Jahr der einzelnen H\u00e4user?');
+assert.deepStrictEqual(same.table.rows,grouped.table.rows);
+const units=ask('Wie hoch sind die Mieteinnahmen je Wohnung?');
+assert.strictEqual(units.table.rows.length,32);assert.strictEqual(units.table.rows.reduce((sum,r)=>sum+r.values[0],0),201120);
+const monthlyGrouped=ask('Wie hoch sind die Mieteinnahmen pro Haus pro Monat?');
+assert.strictEqual(monthlyGrouped.table.rows.reduce((sum,r)=>sum+r.values[0],0),16760);
+const one=ask('Wie hoch sind die Einnahmen je Wohnung f\u00fcr Lindenstra\u00dfe 8?');assert.strictEqual(one.table.rows.length,4);
+evalJS(`aiState.answer=localDataAnswer('Wie hoch sind die Einnahmen pro Haus?');renderAIAnswer()`);assert(get('#aiAnswer').innerHTML.includes('<table>'));assert(get('#aiAnswer').innerHTML.includes('Lindenstra'));assert(!get('#aiSources').innerHTML.includes('Keine passenden Quellenausz'));
+console.log('Eight houses, 32 units, monthly grouping, named object and grouped result markup OK.');

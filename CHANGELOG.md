@@ -2,6 +2,12 @@
 
 Alle relevanten Änderungen werden hier verständlich beschrieben. Die technische Historie und Branch-/Merge-Referenzen werden über `python scripts/git_history.py` aus Git generiert; GitHub Actions protokolliert die auslösenden Push-/PR-Ereignisse separat.
 
+## [0.2.5] - 2026-12-27 (Gruppierte Datenabfragen)
+
+- Lokaler Rechenkern wertet Formulierungen wie "pro Haus", "einzelne Haeuser", "je Wohnung" und "pro Objekt" als Gruppierung aus.
+- Sortierbare Ergebnistabelle und passende Sprachausgabe je Objekt bzw. Wohnung; monatliche Durchschnittswerte und Objektfilter kombiniert.
+- Direkte Datenabfragen zeigen keinen irrefuehrenden Hinweis auf fehlende externe Quellen.
+
 ## [0.2.4] - 2026-12-27 (Sprachausgabe)
 
 - Zielgerichtete lokale Datenantworten: Mieteinnahmen, Ausgaben und Zahlungssaldo getrennt; fachliche Hinweise nur wo relevant und nicht als Sprachausgabe.
