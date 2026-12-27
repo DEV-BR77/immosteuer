@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),crypto=require('crypto').webcrypto,assert=require('assert');
-const code=fs.readFileSync(require('path').join(__dirname,'../dist/app.js'),'utf8');
+const code=require('./load-app.cjs').read('js/vault.js');
 const sandbox={crypto,TextEncoder,TextDecoder,Uint8Array,btoa,atob,console};
 vm.createContext(sandbox);const section=code.slice(code.indexOf("const BROWSER_VAULT="),code.indexOf('function enqueueVaultSave()'));
 vm.runInContext(section,sandbox);

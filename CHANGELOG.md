@@ -11,6 +11,14 @@ Alle relevanten Änderungen werden hier verständlich beschrieben. Die technisch
 - Kontoauszüge: getrennte EUR-Bankbewegungen aus CSV und einfachen camt.053-XML-Dateien, Vorschau, Bankreferenz-/Dublettenprüfung und expliziter Abgleich vorhandener Ist-Buchungen. Keine automatische Buchung/Mahnung. Originaldateiarchivierung und Vertrags-Soll/Ist weiterhin offen.
 - Sperren des Datentresors leert zusätzlich KI-Frage/Antwort, Dokumentvorschau und Dialogzustand; isolierter Browsertest für Kontoauszüge, Zuordnung und erneutes Entsperren bestanden.
 
+### Fundament (2026-12-27)
+
+- Datentresor in `data/vault.sqlite3` auf dem lokalen Server statt im Browser. Ver- und Entschlüsselung bleiben im Browser; der Server erhält weder Passwort noch Klartext. Die Größenbegrenzung des Browsers entfällt, und der Tresor ist in jedem Browser auf diesem Rechner nutzbar.
+- Ein vorhandener Browser-Tresor wird beim nächsten Entsperren samt Belegen übernommen und jeder Beleg zur Kontrolle zurückgelesen. Die Browser-Kopie bleibt, bis sie in den Einstellungen ausdrücklich gelöscht wird.
+- Zwei Fenster überschreiben sich nicht mehr gegenseitig: Das ältere Fenster meldet den Konflikt. Initial-Reset und Wiederherstellung erfolgen vollständig oder gar nicht.
+- Feste Buchungskategorien für Einnahmen und Ausgaben. Der Import vereinheitlicht eindeutige Bezeichnungen; freie Kategorien bleiben erhalten und lassen sich unter Buchungen gesammelt zuordnen.
+- `dist/app.js` nach Themen auf Dateien in `dist/js/` aufgeteilt, ohne Änderung der Bedienung.
+
 ### Behoben (2026-12-27)
 
 - Automatische Sicherung: Grenze von 13 MB auf 250 MB angehoben, Wiederherstellung passend von 100 MB auf 250 MB.
@@ -20,7 +28,6 @@ Alle relevanten Änderungen werden hier verständlich beschrieben. Die technisch
 - Beträge: „1.234“ wird als 1.234 € gelesen statt als 1,23 €. Nicht eindeutige Schreibweisen wie „1,234“ werden als Fehler gemeldet.
 - CSV-Import: Einnahme mit negativem Betrag wird gemeldet statt still in eine positive Einnahme umgewandelt. Gleiche Zeilen innerhalb einer Datei werden aufgelistet und lassen sich als eigene Zahlungen übernehmen.
 - Minijob-Abgaben 2024 auf 31,4 % und 2025 auf 31,47 % korrigiert (vorher 31,17 %), Regelkatalog 2026-12-27.3.
-- Offen: Die Buchungsdaten liegen weiterhin in einem begrenzten Browser-Eintrag.
 
 ## [0.3.0] - in Entwicklung
 

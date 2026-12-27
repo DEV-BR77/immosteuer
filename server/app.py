@@ -30,7 +30,7 @@ DIST = ROOT / "dist"
 OLLAMA_URL = "http://127.0.0.1:11434"
 ALLOWED_MODELS = {"qwen3:4b", "qwen3:8b"}
 MAX_BODY = 13_000_000
-MAX_BACKUP_BODY = 251_000_000  # 250 MB Sicherung (MAX_BACKUP in dist/app.js) plus Umschlag
+MAX_BACKUP_BODY = 251_000_000  # 250 MB Sicherung (MAX_BACKUP in dist/js/vault.js) plus Umschlag
 STOP = set("der die das den dem des ein eine einer eines einem und oder mit für von zu zum zur auf im in am an ist sind was wie kann ich wir uns mir mein meine mich sich bei als auch werden soll bitte".split())
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -280,6 +280,8 @@ def explain_legal_text(model,body):
 
 class Handler(SimpleHTTPRequestHandler):
     server_version='ImmoSteuerLocal/0.2'
+    # Windows kann .js in der Registry als text/plain führen; mit nosniff würde der Browser die Skripte dann ablehnen.
+    extensions_map={**SimpleHTTPRequestHandler.extensions_map,'.js':'text/javascript','.mjs':'text/javascript'}
     def __init__(self,*args,**kwargs):
         super().__init__(*args,directory=str(DIST),**kwargs)
 
@@ -334,7 +336,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_json(200,voice_status(self.server.db_path.parent))
         elif path=='/api/config':
             self.send_json(200,{'ocrLocal':local_ocr_ready()})
-        elif path=='/' or path in {'/index.html','/app.js','/style.css','/tax-year-rules.js'} or path.startswith('/vendor/'):
+        elif is_public(path):
             target=Path(self.translate_path(path)).resolve()
             if not target.is_relative_to(DIST.resolve()) or (path!='/' and not target.is_file()):
                 self.send_error(404);return
@@ -345,7 +347,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_HEAD(self):
         if not self.authorized():return
         path=urlsplit(self.path).path
-        if path=='/' or path in {'/index.html','/app.js','/style.css','/tax-year-rules.js'} or path.startswith('/vendor/'):
+        if is_public(path):
             target=Path(self.translate_path(path)).resolve()
             if target.is_relative_to(DIST.resolve()) and (path=='/' or target.is_file()):
                 return super().do_HEAD()
@@ -419,6 +421,10 @@ class Handler(SimpleHTTPRequestHandler):
         except (urllib.error.URLError,TimeoutError,OSError):self.send_json(503,{'error':'Lokaler Ollama-Dienst nicht erreichbar oder Anfrage abgelaufen. Ollama starten und Modell prüfen.'})
         except RuntimeError as e:self.send_json(503,{'error':str(e)})
         except sqlite3.Error:self.send_json(500,{'error':'Lokale Datenbank nicht verfügbar oder Datenträger voll.'})
+
+
+def is_public(path):
+    return path in {'/','/index.html','/style.css','/tax-year-rules.js'} or path.startswith('/vendor/') or re.fullmatch(r'/js/[a-z-]+\.js',path) is not None
 
 
 def local_ocr_ready():

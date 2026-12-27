@@ -71,6 +71,9 @@ class VaultStoreTests(unittest.TestCase):
                 self.assertEqual(status('/api/vault/save',{'revision':1,'metadata':{}}),400)
                 self.assertEqual(status('/api/vault/save',{'revision':1,'metadata':metadata('fremd')},Origin='https://example.org'),403)
                 self.assertEqual(status('/api/vault',Host='example.org'),403)
+                for name in ('/js/core.js','/tax-year-rules.js'):
+                    with opener.open(base+name,timeout=20) as r:self.assertEqual(r.headers.get_content_type(),'text/javascript')
+                self.assertEqual(status('/js/../../server/app.py'),404);self.assertEqual(status('/js/%2e%2e/index.html'),404)
                 # Documents may exceed the 13 MB limit of the other routes.
                 big={'payload':{'iv':b64(b'i'*12),'ciphertext':b64(bytes(app.MAX_BODY))}}
                 self.assertEqual(call('/api/vault/file/put',{'key':'gross','file':big}),{'stored':True})

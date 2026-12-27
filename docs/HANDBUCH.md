@@ -12,13 +12,14 @@ Im Menü **Objekte & Wohnungen** zeigt die Liste je Haus die Zahl der Wohnungen,
 
 ## 3. Dokumentenarchiv, PDF und OCR
 1. **Dokumentenarchiv → PDF / Scan importieren**: PDF oder Bild wählen. PDF-Text wird zuerst verwendet. Bei Bildern oder PDFs ohne Textschicht versucht das Modul OCR für die erste Seite; weitere Seiten können separat ausgelesen werden. Einfache Rechnungsmuster erzeugen Feldvorschläge, die nicht automatisch als korrekt gelten.
-2. Dokumenttyp, Datum, Objekt und erkannte Felder kontrollieren. Originaldatei mit **Beleg archivieren** speichern. Original bleibt in IndexedDB (Browserprofil); eine Verarbeitung komplexer Tabellen und eRechnungen ist noch nicht zuverlässig.
+2. Dokumenttyp, Datum, Objekt und erkannte Felder kontrollieren. Originaldatei mit **Beleg archivieren** speichern. Das Original wird verschlüsselt im Datentresor abgelegt; eine Verarbeitung komplexer Tabellen und eRechnungen ist noch nicht zuverlässig.
 3. Bei wiederkehrenden Formularen **Neue Vorlage anlernen** öffnen. Mausrahmen über der gewünschten Stelle aufziehen, Feld auswählen, zuordnen. Neue Felder mit „+“ hinzufügen. Vorlage mit aussagekräftigem Namen speichern. Bei Folgedokumenten Vorlage auswählen und anwenden; die relativen Koordinaten pro Seite werden verwendet. Die Vorlage ist kein LLM-Fine-Tuning.
 4. Im Archiv nach Dateiname/Feldern, Typ, Objekt, Jahr und Monat filtern. Spaltenköpfe sortieren. Dokument öffnen, um die Originalvorschau und Felder anzusehen. Erzeugte Schreiben werden ebenfalls als eigene Dokumenttypen abgelegt.
 5. **Buchung erzeugen** öffnet einen Formularentwurf aus den erkannten Werten (Betrag, Datum, Objekt, Beschreibung). Abweichendes Zahlungsdatum, Betrag, Art und Wohnung prüfen; die Buchung ist erst nach Speichern angelegt. Mehrere Buchungen pro Original sind möglich; Doppelerfassung vermeiden. Buchungen zeigen den Link „Dokument öffnen“. Beim Löschen verknüpfter Dokumente erst die Verknüpfung in Buchungen lösen.
 
 ## 4. Buchungen / CSV
 - **+ Buchung**: Für Zahlungen ohne Dokument oder manuelle Korrekturen; Objekt/Wohnung, Art, Datum, Betrag und optional vorhandenes Dokument angeben.
+- **Kategorien**: Feste Auswahl für Einnahmen und Ausgaben. Beim Import werden eindeutige Bezeichnungen vereinheitlicht (z. B. „Instandhaltung“ zu „Reparatur“), andere bleiben stehen. Über **Kategorien zuordnen** lassen sich freie Kategorien gesammelt einer festen zuweisen. „Miete“ muss selbst als Kalt- oder Warmmiete zugeordnet werden.
 - **CSV exportieren**: Export der gefilterten Zahlungen mit Dokument-ID und Dateiname. Enthält keine Originaldateien.
 - **CSV importieren**: UTF-8-Kopfzeile, semikolon-, komma- oder tabgetrennt, Anführungszeichen werden unterstützt. Spalten zuordnen, Vorschau prüfen. Datum und Betrag erforderlich; vorhandene Beträge ohne Art werden anhand des Vorzeichens eingestuft, positive als Einnahmen. Zum Anlegen unbekannter Häuser/Wohnungen das Kontrollkästchen bestätigen. Fehlerzeilen blockieren Import. Bereits vorhandene Buchungen werden als Dubletten übersprungen. Wiederholt sich eine Zahlung innerhalb der Datei, nennt die Vorschau die Zeilen; mit **Gleiche Zeilen innerhalb der Datei als eigene Zahlungen übernehmen** werden echte Doppelzahlungen gebucht. „1.234“ gilt als 1.234 €, nicht eindeutige Beträge wie „1,234“ und Einnahmen mit negativem Betrag werden als Fehler gemeldet. Abweichend gebuchte tatsächliche Duplikate müssen weiterhin geprüft werden. Keine automatische Bankabstimmung.
 
@@ -53,7 +54,13 @@ Im **KI-Assistent** oder per Schnellzugriff unten rechts eine Frage bzw. Aufgabe
 - Direkte Datenabfragen ohne Modell: „Zeige Einnahmen für Lindenstraße 8“ oder „Finde Rechnungen für Heizung“. Die Antwort stammt aus dem App-Datenbestand. LLM-Fragen wie „Welche Angaben fehlen für die Fahrzeugoptimierung?“ nutzen Rechenkern und Quellen. Komplexere Tool-Calling-Abfragen, automatische Mahnungsaktionen und Erinnerungsplanung sind nächste Ausbaustufen.
 
 ## 8. Datenspeicherung und Datenschutz
-Objekte, Buchungen, Einstellungen und Dokumentmetadaten liegen im jeweiligen Browserprofil (LocalStorage); Originaldateien in IndexedDB. Lokale Wissensnotizen werden separat in `data/knowledge.sqlite3` gespeichert. `data/`, `.venv/`, `dist/vendor/` und Modelle gehören nicht in Git. Export der JSON-Metadaten/CSV ist noch kein vollständiges Backup. Das Projekt benötigt vor Betrieb mit echten Mieterdaten eine zentrale verschlüsselte Datenbank, Archivintegrität, Backup und Zugriffsschutz. Nur Testdaten verwenden.
+Objekte, Buchungen, Einstellungen und Originaldateien liegen verschlüsselt in `data/vault.sqlite3` im Projektordner. Das Passwort bleibt im Browser; ohne Passwort sind die Daten nicht wiederherstellbar.
+
+- **Übernahme aus dem Browser:** Lag der Tresor bisher im Browser, einfach mit dem bisherigen Passwort entsperren. Die App übernimmt Daten und Belege. Danach alles prüfen, eine Sicherung erstellen und erst dann unter **Einstellungen → Frühere Tresor-Kopie im Browser** die alte Kopie löschen.
+- **Projektordner:** Jeder Projektordner hat einen eigenen Tresor. Vor dem Löschen, Neuherunterladen oder Bereinigen des Ordners (`git clean -x`) eine Sicherung erstellen oder den Ordner `data/` mitnehmen.
+- **Mehrere Fenster:** Meldet die App eine Änderung in einem anderen Fenster, die Seite neu laden und die letzte Eingabe wiederholen.
+
+Lokale Wissensnotizen werden separat und unverschlüsselt in `data/knowledge.sqlite3` gespeichert. `data/`, `.venv/`, `dist/vendor/` und Modelle gehören nicht in Git. Export der JSON-Metadaten/CSV ist noch kein vollständiges Backup. Vor dem Betrieb mit echten Mieterdaten stehen die Abnahme unter Windows, ein Wiederherstellungstest und die Verschlüsselung der Wissensnotizen noch aus. Nur Testdaten verwenden.
 
 ## Fehlerbehebung
 | Problem | Maßnahme |
@@ -64,7 +71,8 @@ Objekte, Buchungen, Einstellungen und Dokumentmetadaten liegen im jeweiligen Bro
 | OCR-Dateien fehlen | `install.cmd` ohne `-SkipOcrAssets` erneut ausführen. |
 | Spracherkennung nicht verfügbar | Mikrofonberechtigung, installierte Modelle und Python-Sprachpakete prüfen; bei CUDA-Problemen CPU auswählen. |
 | Vorlesen stumm | Audioplayer manuell starten, Piper-Stimme auswählen, Lautstärke selbst prüfen. |
-| Daten fehlen nach Wechsel | Identischen Browser, Browserprofil und dieselbe URL/Port nutzen; HTML-Demo und localhost speichern getrennt. |
+| Daten fehlen nach Wechsel | Prüfen, ob die App aus demselben Projektordner gestartet wurde; jeder Ordner hat einen eigenen Tresor in `data/`. |
+| Datentresor nicht erreichbar | `start.cmd` beenden und neu starten, besonders nach einer Aktualisierung. |
 
 ## Kontoauszüge (0.4 Entwicklungsstand)
 
