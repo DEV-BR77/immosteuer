@@ -33,7 +33,7 @@ jobs:
           path: workflow-history.md
   windows-start:
     runs-on: windows-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,6 +48,9 @@ jobs:
       - name: Start, replace and stop the local server
         shell: powershell
         run: ./tests/windows-start-test.ps1
+      - name: Update the app and go back from a broken version
+        shell: powershell
+        run: ./tests/windows-update-test.ps1
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -32,8 +32,9 @@ try {
     }
     New-Item -ItemType Directory -Force (Join-Path $root 'data') | Out-Null
     $configPath=Join-Path $root 'data\config.json'
-    $config=@{model=$Model;port=8765}
-    if(Test-Path -LiteralPath $configPath){try{$existing=Get-Content -Raw -Encoding UTF8 $configPath|ConvertFrom-Json;if($existing.port){$config.port=$existing.port}}catch{}}
+    $config=@{port=8765}
+    if(Test-Path -LiteralPath $configPath){try{$existing=Get-Content -Raw -Encoding UTF8 $configPath|ConvertFrom-Json;foreach($property in $existing.PSObject.Properties){$config[$property.Name]=$property.Value}}catch{}}
+    $config['model']=$Model
     $config|ConvertTo-Json|Set-Content -Encoding UTF8 $configPath
     Write-Host 'Installation abgeschlossen. Weitere Modelle: Einstellungen > KI- und Sprachmodelle verwalten.' -ForegroundColor Green
     if(!$NoLaunch){& (Join-Path $root 'start.ps1')}

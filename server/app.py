@@ -10,6 +10,7 @@ import math
 import time
 import re
 import sqlite3
+import sys
 import urllib.error
 from datetime import datetime, timezone
 from contextlib import closing
@@ -23,12 +24,13 @@ from folder_dialog import choose_folder
 from vault_store import VaultStore, VaultConflict
 from session_store import SessionStore
 from ollama_client import ollama, ensure_running
+import updater
 from legal_monitor import LegalMonitor
 from legal_review import screen_text, compare_assessment
 from tax_core import calculate as calculate_tax
 from assistant_tools import ToolContext, TOOLS, TOOL_NAMES
 from voice import voice_status, transcribe, speak
-from model_manager import catalogue, start_download, job_status, write_config
+from model_manager import catalogue, start_download, job_status, read_config, write_config
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
@@ -336,6 +338,8 @@ class Handler(SimpleHTTPRequestHandler):
         elif path in ('/api/vault','/api/demo'):
             try:self.send_json(200,(self.server.vault if path=='/api/vault' else self.server.demo).read())
             except sqlite3.Error:self.send_json(500,{'error':'Datentresor nicht lesbar.'})
+        elif path=='/api/update':
+            self.send_json(200,self.server.updates.status())
         elif path=='/api/legal-monitor':
             self.send_json(200,self.server.legal_monitor.status())
         elif path=='/api/knowledge':
@@ -387,6 +391,16 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_json(200,getattr(self.server.sessions,action[1])(body))
             elif path=='/api/assistant/prepare':
                 self.send_json(200,prepare_model(self.server.model))
+            elif path=='/api/update/check':
+                self.send_json(200,self.server.updates.status(force=True))
+            elif path=='/api/update/settings':
+                if not isinstance(body.get('enabled'),bool):raise ValueError('Ungültige Einstellung.')
+                write_config(self.server.db_path.parent,updateCheck=body['enabled']);self.send_json(200,self.server.updates.status())
+            elif path=='/api/update/seen':
+                self.server.updates.seen();self.send_json(200,{})
+            elif path=='/api/update/install':
+                self.send_json(200,self.server.updates.install())
+                self.server.restart=True;threading.Thread(target=self.server.shutdown,daemon=True).start()
             elif path=='/api/demo/delete':
                 self.send_json(200,self.server.demo.clear())
             elif (action:=re.fullmatch(r'/api/(vault|demo)/(save|replace|file/get|file/put|file/delete)',path)):
@@ -418,7 +432,7 @@ class Handler(SimpleHTTPRequestHandler):
             elif path=='/api/models/select':
                 model=safe_text(body.get('name'),60,'Modell')
                 if not installed_model(model):raise ValueError('Modell nicht lokal installiert.')
-                write_config(self.server.db_path.parent,model);self.server.model=model;self.send_json(200,{'model':model})
+                write_config(self.server.db_path.parent,model=model);self.server.model=model;self.send_json(200,{'model':model})
             elif path=='/api/voice/transcribe':
                 self.send_json(200,{'text':transcribe(self.server.db_path.parent,body.get('audio'),safe_text(body.get('mime'),100,'Audioformat'),safe_text(body.get('model','small'),30,'Modell'),safe_text(body.get('device','cpu'),10,'Gerät'))})
             elif path=='/api/voice/speak':
@@ -491,21 +505,58 @@ def stop_with_parent(pid, server):
     threading.Thread(target=wait,daemon=True).start()
 
 
+class UpdateService:
+    """Asks GitHub at most every six hours, and only while the person has not switched it off."""
+    INTERVAL=6*3600
+
+    def __init__(self,data_dir,supervised):
+        self.data=data_dir;self.supervised=supervised;self.release=None;self.checked=None;self.error='';self.lock=threading.Lock()
+
+    def result(self):
+        # start.ps1 writes this only after the new or the restored version has answered.
+        try:return (self.data/'update'/'result.txt').read_text(encoding='utf-8')
+        except OSError:return ''
+
+    def seen(self):(self.data/'update'/'result.txt').unlink(missing_ok=True)
+
+    def enabled(self):return read_config(self.data).get('updateCheck',True) is not False
+
+    def status(self,force=False):
+        with self.lock:
+            if (force or self.enabled()) and (force or self.checked is None or time.monotonic()-self.checked>self.INTERVAL):
+                self.checked=time.monotonic();self.error=''
+                try:self.release=updater.find_release()
+                except (OSError,ValueError):self.release=None;self.error='GitHub ist gerade nicht erreichbar.'
+            shown=self.release and {k:self.release[k] for k in ('version','notes')}
+            return {'enabled':self.enabled(),'release':shown if self.enabled() or force else None,'error':self.error,'result':self.result()}
+
+    def install(self):
+        if not self.supervised:raise ValueError('Bitte die App über start.cmd öffnen und dann aktualisieren.')
+        if not self.lock.acquire(blocking=False):raise ValueError('Die Aktualisierung läuft schon.')
+        try:
+            if not self.release:raise ValueError('Es ist keine neue Version vorgemerkt. Bitte erneut suchen.')
+            self.seen()
+            return updater.prepare(self.release,data=self.data)
+        finally:self.lock.release()
+
+
 def main():
     p=argparse.ArgumentParser(description='ImmoSteuer lokaler Server')
     p.add_argument('--port',type=int,default=8765)
     p.add_argument('--model',choices=sorted(ALLOWED_MODELS),default='qwen3:4b')
     p.add_argument('--data-dir',type=Path,default=ROOT/'data')
     p.add_argument('--parent-pid',type=int,default=0)
+    p.add_argument('--supervised',action='store_true',help='start.ps1 swaps the version after exit code 42')
     args=p.parse_args()
     db_path=args.data_dir/'knowledge.sqlite3';init_db(db_path)
     seed=json.loads((ROOT/'server'/'knowledge_seed.json').read_text(encoding='utf-8-sig'))
     with LocalServer(('127.0.0.1',args.port),Handler) as server:
-        server.db_path=db_path;server.vault=VaultStore(args.data_dir/'vault.sqlite3');server.demo=VaultStore(args.data_dir/'demo.sqlite3');server.sessions=SessionStore();server.seed=seed;server.model=args.model;server.legal_monitor=LegalMonitor(db_path.parent/'legal-monitor.json');server.legal_monitor.start()
+        server.db_path=db_path;server.vault=VaultStore(args.data_dir/'vault.sqlite3');server.demo=VaultStore(args.data_dir/'demo.sqlite3');server.sessions=SessionStore();server.updates=UpdateService(args.data_dir,args.supervised);server.restart=False;server.seed=seed;server.model=args.model;server.legal_monitor=LegalMonitor(db_path.parent/'legal-monitor.json');server.legal_monitor.start()
         print(f'ImmoSteuer: http://127.0.0.1:{server.server_port} | Modell: {args.model}',flush=True)
         stop_with_parent(args.parent_pid,server)
         try:server.serve_forever()
         except KeyboardInterrupt:pass
         finally:server.legal_monitor.stop()
+    return updater.RESTART if server.restart else 0
 
-if __name__=='__main__':main()
+if __name__=='__main__':sys.exit(main())

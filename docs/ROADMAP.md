@@ -7,7 +7,7 @@ Hier steht, was noch dazukommt. Was die App heute kann, beschreibt das [Handbuch
 - **Steuern:** Geerbte und verbilligt vermietete Häuser, Neubau und Denkmal, Prüfung von Steuerbescheiden
 - **Fahrzeuge:** Fahrtenbuch und Vergleich der Abrechnungsarten
 - **Lieferanten und Preise:** Einzelne Rechnungspositionen, elektronische Rechnungen, Preisverlauf
-- **Zugang und Aktualisierung:** Schlüssel für ein vergessenes Passwort, neue Version per Knopf
+- **Zugang:** Schlüssel für ein vergessenes Passwort
 - **Version 2:** Steuererklärung für Angestellte
 - **Spätere Idee:** Ein eigenes Feintuning des Sprachmodells
 

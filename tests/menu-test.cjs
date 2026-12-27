@@ -10,7 +10,7 @@ const run=code=>vm.runInContext(code,context),same=(a,b)=>assert.deepStrictEqual
 const pages=()=>run('MENU.flatMap(s=>visiblePages(s).map(p=>p.page))');
 
 same(run('MENU.map(s=>s.name)'),['Start','Immobilien','Finanzen','Dokumente','Steuern','Einstellungen']);
-const settings=['Mein Profil','Sicherung','Daten','Assistent & Sprache','Rechtsquellen'];
+const settings=['Mein Profil','Sicherung','Daten','Assistent & Sprache','Rechtsquellen','Aktualisierung'];
 const all=['Übersicht','Objekte & Wohnungen','Stammdaten','Mietdokumente','Buchungen','Kontoauszüge','Dokumente','Steuern sparen','Gesetze & Urteile','Fahrzeuge',...settings];
 
 // Ohne Auswahl und mit „Alles anzeigen“ bleibt jede Seite erreichbar.
