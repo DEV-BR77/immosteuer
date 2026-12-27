@@ -106,7 +106,8 @@ const SETUP_STEPS=[
   read:()=>({amount:facts().investment}),
   write(v){data.analysisFacts[year]={...facts(),investment:v.amount}}},
  {id:'receipt',title:'Erster Beleg',show:()=>!rental(),why:'Eine Rechnung als PDF oder Foto hinzufügen.',done:()=>data.docs.length>0,action:'importDoc',label:'Beleg hinzufügen'},
- {id:'backup',title:'Automatische Sicherung',show:()=>!demoMode,why:'Damit bei einem Defekt nichts verloren geht.',done:()=>backupActive(),action:'vaultBackupConfig',label:'Ordner wählen'}
+ {id:'backup',title:'Automatische Sicherung',show:()=>!demoMode,why:'Damit bei einem Defekt nichts verloren geht.',done:()=>backupActive(),action:'vaultBackupConfig',label:'Ordner wählen'},
+ {id:'legal',title:'Neue Gesetze und Urteile',show:()=>!demoMode&&rental()&&!!document.documentElement,why:'Soll die App regelmäßig auf amtlichen Seiten nachsehen? Deine Daten werden dabei nicht übertragen.',done:()=>!!legalState?.enabled||!!data.setup?.legalAsked,action:'legalOn',label:'Ja, nachsehen',skip:['legalNo','Nein']}
 ];
 const setupStep=key=>SETUP_STEPS.find(s=>s.id===key);
 const setupSteps=()=>SETUP_STEPS.filter(s=>s.show());
@@ -165,7 +166,7 @@ function stepRow(step,contexts=contextsOf(step),title=step.title){
  const single=contexts.length===1,state=single?ctxState(step,contexts[0]):stepState(step),done=settled(state),text=single?ctxText(step,contexts[0]):stepText(step);
  const open=setupOpen?.step===step.id&&contexts.some(c=>c.id===setupOpen.ctx);
  const target=contexts.find(c=>!settled(ctxState(step,c)))||contexts[0];
- const button=step.action?btn(step.action,step.label):state==='blocked'?plainButton('stepOpen:house','Haus eintragen'):plainButton('stepOpen:'+step.id+':'+target.id,done?'Bearbeiten':state==='half'?'Weiter ausfüllen':'Ausfüllen');
+ const button=step.action?(step.skip&&!done?`<div class="actions">${btn(...step.skip)}${btn(step.action,step.label,true)}</div>`:step.skip?'':btn(step.action,step.label)):state==='blocked'?plainButton('stepOpen:house','Haus eintragen'):plainButton('stepOpen:'+step.id+':'+target.id,done?'Bearbeiten':state==='half'?'Weiter ausfüllen':'Ausfüllen');
  return `<li class="step ${done?'done':state}" id="step-${step.id}"><span class="step-mark" aria-hidden="true">${done?'✓':''}</span><div><strong>${esc(title)}</strong><small>${esc(text)}</small></div>${open?'':button}${open?stepForm(step,contexts.find(c=>c.id===setupOpen.ctx),contexts):''}</li>`;
 }
 function bindStepForm(){

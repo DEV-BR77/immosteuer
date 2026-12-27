@@ -1,10 +1,20 @@
 import tempfile,unittest,sys,threading,time
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'server'))
-from legal_monitor import LegalMonitor,parse_source,SOURCES,fetch,digest
+from urllib.error import HTTPError
+from legal_monitor import LegalMonitor,OfficialRedirect,parse_source,SOURCES,failure_reason,fetch,iso_date
+from legal_review import rental_topics
 RSS=b'<rss version="2.0"><channel><item><title>Musterveroeffentlichung</title><link>https://www.bundesfinanzhof.de/de/test/</link><pubDate>Testdatum</pubDate><description>Text</description></item></channel></rss>'
 STATUTE=b'<html><body><div class="jnnorm"><div class="jnhtml">'+b'Muster Gesetzestext. '*12+b'</div></div></body></html>'
-BG=b'<html><body><a href="/test">BGBl. 2026 I Nr. 1 Mustergesetz</a></body></html>'
+BG='<html><body><h3>BGBl. 2026 I Nr. 423 vom 23.12.2026</h3><a href="/bgbl/1/2026/423/VO.html">Gesetz zur Fortentwicklung des Wohngeldgesetzes</a><a href="/bgbl/1/2026/423/VO.html">Mehr</a></body></html>'.encode()
+DECISIONS='''<table><tr><th>Aktenzeichen</th></tr>
+<tr><td><a href="/de/entscheidung/entscheidungen-online/detail/STRE202610231/">IX R 1/25</a></td><td>V</td><td>IX. Senat</td><td>14.10.2026</td><td>17.12.2026</td><td><a href="/de/entscheidung/entscheidungen-online/detail/STRE202610231/">Verbilligte Vermietung einer Wohnung</a></td></tr></table>'''.encode()
+def sample(url,statute=STATUTE):
+    kind=next(v[2] for v in SOURCES.values() if v[1]==url)
+    return {'rss':RSS,'publication':BG,'decisions':DECISIONS}.get(kind,statute)
+def finish(monitor):
+    while monitor.status()['running']:time.sleep(.02)
+    return monitor.status()
 class MonitorTests(unittest.TestCase):
     def test_parser(self):
         self.assertEqual(len(parse_source('rss',SOURCES['bfh'][1],RSS)),1)
@@ -15,11 +25,7 @@ class MonitorTests(unittest.TestCase):
     def test_opt_in_and_review(self):
         with tempfile.TemporaryDirectory() as d:
             seen=[];version=['first']
-            def fake(url):
-                seen.append(url);kind=next(v[2] for v in SOURCES.values() if v[1]==url)
-                if kind=='rss':return RSS
-                if kind=='publication':return BG
-                return STATUTE.replace(b'Muster',version[0].encode())
+            def fake(url):seen.append(url);return sample(url,STATUTE.replace(b'Muster',version[0].encode()))
             m=LegalMonitor(Path(d)/'public.json',fake)
             with self.assertRaises(ValueError):m.request_check()
             self.assertEqual(seen,[])
@@ -28,13 +34,13 @@ class MonitorTests(unittest.TestCase):
             for _ in range(100):
                 if not m.status()['running']:break
                 time.sleep(.025)
-            s=m.status();self.assertEqual(len(seen),len(SOURCES));self.assertTrue(all(u in {v[1] for v in SOURCES.values()} for u in seen));self.assertEqual(len(s['items']),3)
+            s=m.status();self.assertEqual(len(seen),len(SOURCES));self.assertTrue(all(u in {v[1] for v in SOURCES.values()} for u in seen));self.assertEqual(len(s['items']),4)
             m.request_check()
             while m.status()['running']:time.sleep(.02)
-            self.assertEqual(len(m.status()['items']),3)
+            self.assertEqual(len(m.status()['items']),4)
             version[0]='second';m.request_check()
             while m.status()['running']:time.sleep(.02)
-            s=m.status();self.assertGreater(len(s['items']),3);self.assertTrue(all(x['review']=='Offen' for x in s['items']))
+            s=m.status();self.assertGreater(len(s['items']),4);self.assertTrue(all(x['review']=='Offen' for x in s['items']))
             item=s['items'][0];m.review({'id':item['id'],'classification':'Entwurf','valid_from':'','valid_to':'','confirm':True})
             self.assertEqual(m.status()['items'][0]['review'],'Manuell eingeordnet')
             with self.assertRaises(ValueError):m.review({'id':item['id'],'classification':'Verkündet','valid_from':'','valid_to':'','confirm':True})
@@ -46,4 +52,40 @@ class MonitorTests(unittest.TestCase):
             m=LegalMonitor(Path(d)/'p.json',failed);m.configure({'enabled':True,'days':7})
             while m.status()['running']:time.sleep(.02)
             status=m.status();self.assertTrue(all('last_success' not in v for v in status['sources'].values()));self.assertFalse(status['items'])
+    def test_real_page_formats(self):
+        law=parse_source('publication',SOURCES['bgbl'][1],BG)
+        self.assertEqual([(x['title'],x['reference'],x['published'],x['url']) for x in law],[('Gesetz zur Fortentwicklung des Wohngeldgesetzes','BGBl. 2026 I Nr. 423','2026-12-23','https://www.recht.bund.de/bgbl/1/2026/423/VO.html')])
+        case=parse_source('decisions',SOURCES['bfh-urteile'][1],DECISIONS)
+        self.assertEqual([(x['title'],x['reference'],x['published']) for x in case],[('Verbilligte Vermietung einer Wohnung','IX R 1/25','2026-12-17')])
+        news=b'<rss xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>'+b'<item><title>Grundsteuer</title><link>https://www.bundesfinanzhof.de/de/a/</link><pubDate>Thu, 10 Dec 2026 10:57:00 +0100</pubDate><description></description><content:encoded>&lt;p&gt;Langer Text&lt;/p&gt;</content:encoded></item>'*2+b'</channel></rss>'
+        items=parse_source('rss',SOURCES['bfh'][1],news)
+        self.assertEqual([(x['published'],x['preview']) for x in items],[('2026-12-10','Langer Text')])
+        for kind in ('rss','publication','decisions'):
+            with self.assertRaises(ValueError):parse_source(kind,SOURCES['bfh'][1],b'<rss></rss>')
+    def test_dates_and_reasons(self):
+        self.assertEqual([iso_date(x) for x in ('1.2.2026','2026-12-23T10:00:00Z','31.02.2026','Testdatum','')],['2026-02-01','2026-12-23','','',''])
+        self.assertIn('404',failure_reason(HTTPError('https://x',404,'',{},None)))
+        self.assertEqual(failure_reason(TimeoutError()),'Keine Verbindung zur Seite.')
+    def test_redirect_stays_official(self):
+        with self.assertRaises(ValueError):OfficialRedirect().redirect_request(None,None,302,'',{},'https://example.com/')
+        with self.assertRaises(ValueError):OfficialRedirect().redirect_request(None,None,302,'',{},'http://www.recht.bund.de/')
+    def test_rental_topics(self):
+        self.assertEqual(rental_topics('Bundesfinanzhof hält Hessisches Grundsteuergesetz für verfassungsgemäß'),['Grundsteuer'])
+        self.assertEqual(rental_topics('Umsatzsteuer bei Prepaid-Guthaben','Die Wohnung wird nur einmal erwähnt.'),[])
+    def test_seen_and_next_check(self):
+        with tempfile.TemporaryDirectory() as d:
+            broken=[True]
+            def fake(url):
+                if broken[0] and url==SOURCES['bmf'][1]:raise ValueError('Quelle zu groß.')
+                return sample(url)
+            m=LegalMonitor(Path(d)/'p.json',fake);self.assertFalse(m.due())
+            m.configure({'enabled':True,'days':30});s=finish(m)
+            self.assertEqual(s['sources']['bmf']['reason'],'Quelle zu groß.');self.assertFalse(m.due())
+            m.state['last_attempt']='2026-01-01T00:00:00+00:00';self.assertTrue(m.due())
+            broken[0]=False;m.request_check();s=finish(m);self.assertFalse(m.due())
+            law=next(x for x in s['items'] if x['source']=='bfh-urteile');self.assertIn('Vermietung',law['topics'])
+            m.mark_seen({'ids':[law['id']]})
+            self.assertEqual([x['id'] for x in m.status()['items'] if x.get('seen')],[law['id']])
+            before=m.state['last_attempt'];m.configure({'enabled':True,'days':7});self.assertEqual(m.state['last_attempt'],before)
+            with self.assertRaises(ValueError):m.mark_seen({'ids':'alle'})
 if __name__=='__main__':unittest.main()

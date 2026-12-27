@@ -2,29 +2,37 @@
 from __future__ import annotations
 from datetime import datetime, timezone
 from html.parser import HTMLParser
+from email.utils import parsedate_to_datetime
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, build_opener, ProxyHandler, HTTPRedirectHandler
 from xml.etree import ElementTree as ET
 import hashlib, json, os, re, threading, time
-from legal_review import screen_text
+from legal_review import rental_topics, screen_text
 
 SOURCES = {
     'bmf': ('BMF – Steuern', 'https://www.bundesfinanzministerium.de/SiteGlobals/Functions/RSSFeed/DE/Steuern/RSSSteuern.xml', 'rss'),
-    'bfh': ('BFH – Entscheidungen', 'https://www.bundesfinanzhof.de/de/precedent.rss', 'rss'),
-    'bgbl': ('Bundesgesetzblatt – Veröffentlichungen', 'https://recht.bund.de/', 'publication'),
+    'bfh': ('BFH – Pressemitteilungen', 'https://www.bundesfinanzhof.de/de/news.rss', 'rss'),
+    'bfh-urteile': ('BFH – Entscheidungen', 'https://www.bundesfinanzhof.de/de/entscheidungen/entscheidungen-online/', 'decisions'),
+    'bgbl': ('Bundesgesetzblatt', 'https://www.recht.bund.de/', 'publication'),
     **{f'estg-{p}': (f'EStG § {p}', f'https://www.gesetze-im-internet.de/estg/__{p}.html', 'statute') for p in ('4','6','7','7g','9','10','12','21','32a','35a','40')},
     **{f'ao-{p}': (f'AO § {p}', f'https://www.gesetze-im-internet.de/ao_1977/__{p}.html', 'statute') for p in ('157','164','165','355')},
     'ustg-15': ('UStG § 15', 'https://www.gesetze-im-internet.de/ustg_1980/__15.html','statute'),
     'gewstg-9': ('GewStG § 9','https://www.gesetze-im-internet.de/gewstg/__9.html','statute')
 }
 HOSTS={urlsplit(x[1]).hostname for x in SOURCES.values()}
-MAX_BYTES=2_000_000
+MAX_BYTES=5_000_000
+MAX_NEW=40 # je Quelle und Abruf; Quellen nennen die neuesten zuerst
 KINDS={'Ungeklärt','Entwurf','Verkündet','Gerichtsentscheidung','Verwaltungsinformation','Nicht relevant'}
 
-class NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self,*a,**kw): return None
-OPENER=build_opener(ProxyHandler({}),NoRedirect())
+class OfficialRedirect(HTTPRedirectHandler):
+    # Weiterleitungen nur innerhalb der festen amtlichen Adressen.
+    def redirect_request(self,req,fp,code,msg,headers,newurl):
+        target=urlsplit(newurl)
+        if target.scheme!='https' or target.hostname not in HOSTS or target.port not in (None,443):raise ValueError('Die Quelle leitet auf eine fremde Adresse weiter.')
+        return super().redirect_request(req,fp,code,msg,headers,newurl)
+OPENER=build_opener(ProxyHandler({}),OfficialRedirect())
 def now():return datetime.now(timezone.utc).isoformat()
 def digest(s):return hashlib.sha256(s.encode('utf-8')).hexdigest()
 def clean(s):return ' '.join((s or '').split())
@@ -33,58 +41,95 @@ def public_url(base,value):
     p=urlsplit(u)
     if p.scheme!='https' or p.hostname not in HOSTS or p.username or p.password or p.port not in (None,443):return base
     return u[:2000]
+def iso_date(value):
+    m=re.search(r'\b(\d{1,2})\.(\d{1,2})\.(\d{4})\b',value or '')
+    try:
+        if m:return datetime(int(m[3]),int(m[2]),int(m[1])).date().isoformat()
+        if re.match(r'\d{4}-\d{2}-\d{2}',value or ''):return datetime.fromisoformat(value[:10]).date().isoformat()
+        return parsedate_to_datetime(value).date().isoformat()
+    except (TypeError,ValueError,IndexError):return ''
+def failure_reason(error):
+    if isinstance(error,HTTPError):return f'Die Seite antwortet mit Fehler {error.code}.'
+    if isinstance(error,(TimeoutError,URLError,OSError)):return 'Keine Verbindung zur Seite.'
+    if isinstance(error,ET.ParseError):return 'Die Seite liefert kein lesbares Format.'
+    return str(error)[:200] if isinstance(error,ValueError) and str(error) else 'Die Seite ließ sich nicht lesen.'
 def fetch(url):
     if url not in {x[1] for x in SOURCES.values()}:raise ValueError('Quelle nicht freigegeben.')
     req=Request(url,headers={'User-Agent':'ImmoSteuer-Rechtsmonitor/1.0','Accept':'application/rss+xml, application/xml, text/html'})
-    with OPENER.open(req,timeout=12) as res:
+    with OPENER.open(req,timeout=20) as res:
         raw=res.read(MAX_BYTES+1)
         if len(raw)>MAX_BYTES:raise ValueError('Quelle zu groß.')
         return raw
 
 class VisibleText(HTMLParser):
     def __init__(self):
-        super().__init__(convert_charrefs=True);self.stack=[];self.statute=[];self.all=[];self.link=None;self.links=[]
+        super().__init__(convert_charrefs=True);self.stack=[];self.statute=[];self.all=[];self.link=None;self.links=[];self.rows=[];self.row=None
     def handle_starttag(self,tag,attrs):
         attrs=dict(attrs)
         if tag in ('area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr'):return
         self.stack.append((tag,attrs.get('class','')))
         if tag=='a':self.link=[attrs.get('href',''),[]]
+        if tag=='tr':self.row={'text':[],'links':[]};self.rows.append(self.row)
     def handle_endtag(self,tag):
         if tag=='a' and self.link:
-            self.links.append((self.link[0],clean(' '.join(self.link[1]))));self.link=None
+            found=(self.link[0],clean(' '.join(self.link[1])));self.links.append(found);self.link=None
+            if self.row:self.row['links'].append(found)
+        if tag=='tr':self.row=None
         for i in range(len(self.stack)-1,-1,-1):
             if self.stack[i][0]==tag:
                 self.stack=self.stack[:i];break
     def handle_data(self,text):
         if any(t in ('script','style','noscript') for t,c in self.stack):return
         self.all.append(text)
+        if self.row:self.row['text'].append(text)
         if any('jnhtml' in c.split() or 'jnnorm' in c.split() for t,c in self.stack):self.statute.append(text)
         if self.link:self.link[1].append(text)
+def local_name(node):return node.tag.rsplit('}',1)[-1] if isinstance(node.tag,str) else ''
+def entry(title,url,published,preview,version,reference=''):
+    return {'title':title,'url':url,'published':published,'version':version,'preview':preview,'reference':reference,'signals':screen_text(title+' '+preview,'preview')['signals']}
 def parse_source(kind,url,raw):
     if kind=='rss':
         if b'<!DOCTYPE' in raw.upper() or b'<!ENTITY' in raw.upper():raise ValueError('Unzulässiges XML.')
-        root=ET.fromstring(raw);out=[]
-        for item in root.findall('.//item')[:100]:
-            title=clean(item.findtext('title'))[:500];link=public_url(url,item.findtext('link') or '')
-            stamp=clean(item.findtext('pubDate'))[:150]
-            # Version includes the public description without storing HTML or executing it.
-            version=digest(title+'|'+link+'|'+stamp+'|'+clean(item.findtext('description'))[:16000])
-            if title:
-                plain=VisibleText();plain.feed(item.findtext('description') or '');preview=clean(' '.join(plain.all))[:2000];out.append({'title':title,'url':link,'published':stamp,'version':version,'preview':preview,'signals':screen_text(title+' '+preview,'preview')['signals']})
-        if not out:raise ValueError('RSS enthält keine lesbaren Einträge.')
-        return out
+        out=[];seen=set()
+        for item in ET.fromstring(raw).iter():
+            if local_name(item) not in ('item','entry'):continue
+            field=lambda *names:next((c for n in names for c in item if local_name(c)==n),None)
+            text=lambda *names:clean(getattr(field(*names),'text',''))
+            title=text('title')[:500];anchor=field('link');link=public_url(url,text('link') or (anchor.get('href','') if anchor is not None else ''))
+            if not title or link in seen:continue
+            seen.add(link);stamp=text('pubDate','date','updated','published')
+            body=text('encoded') or text('description','summary','content')
+            plain=VisibleText();plain.feed(body);preview=clean(' '.join(plain.all))[:6000]
+            out.append(entry(title,link,iso_date(stamp),preview,digest(title+'|'+link+'|'+stamp+'|'+body[:16000])))
+        if not out:raise ValueError('Die Quelle enthält gerade keine Meldungen.')
+        return out[:100]
     parser=VisibleText();parser.feed(raw.decode('utf-8','replace'))
     if kind=='statute':
         text=clean(' '.join(parser.statute))
         if len(text)<100:raise ValueError('Gesetzestext konnte nicht eindeutig erkannt werden.')
         return [{'title':'Gesetzestext – Änderung zur fachlichen Prüfung','url':url,'published':'','version':digest(text),'preview':text[:2000],'signals':screen_text(text[:120000],'preview')['signals']}]
-    out=[]
+    if kind=='decisions':
+        out=[]
+        for row in parser.rows:
+            links=[(public_url(url,href),title) for href,title in row['links'] if re.search(r'/entscheidungen-online/detail/STRE\d+',href)]
+            title=max((t for _,t in links),key=len,default='')
+            if not title:continue
+            text=clean(' '.join(row['text']));case=re.search(r'\b[IVX]+\s+[A-Z]{1,2}\s+\d+/\d{2}\b',text)
+            # Die Zeile nennt Entscheidung und Veröffentlichung. Die Veröffentlichung ist immer das spätere Datum.
+            published=max(map(iso_date,re.findall(r'\d{2}\.\d{2}\.\d{4}',text)),default='')
+            out.append(entry(title[:500],links[0][0],published,'',digest(links[0][0]),case.group(0) if case else ''))
+        if not out:raise ValueError('Die Liste der Entscheidungen ist anders aufgebaut als erwartet.')
+        return out[:100]
+    laws={};page=clean(' '.join(parser.all))
     for href,title in parser.links:
-        if re.search(r'BGBl\.?\s*20\d{2}\s+[IVX]+\s+Nr\.',title,re.I):
-            link=public_url(url,href)
-            if link==url:continue
-            out.append({'title':title[:500],'url':link,'published':'','version':digest(link+'|'+title),'preview':'','signals':screen_text(title,'preview')['signals']})
-    if not out:raise ValueError('Veröffentlichungen im Seitenformat nicht erkannt.')
+        m=re.search(r'/bgbl/([12])/(\d{4})/(\d+[a-z]?)(?:/|$)',urlsplit(public_url(url,href)).path)
+        if m and not title.startswith('BGBl') and len(title)>len(laws.get(m.groups(),('',''))[1]):laws[m.groups()]=(public_url(url,href),title)
+    out=[]
+    for (part,year,number),(link,title) in laws.items():
+        reference=f"BGBl. {year} {'I' if part=='1' else 'II'} Nr. {number}"
+        date=re.search(re.escape(reference)+r'\s+vom\s+(\d{1,2}\.\d{1,2}\.\d{4})',page)
+        out.append(entry(title[:500],link,iso_date(date.group(1)) if date else '','',digest(link),reference))
+    if not out:raise ValueError('Die Liste der Gesetze ist anders aufgebaut als erwartet.')
     return out[:100]
 
 class LegalMonitor:
@@ -105,17 +150,20 @@ class LegalMonitor:
         with self.lock:
             state=json.loads(json.dumps(self.state))
             state['running']=self.running
+            # Bei jedem Abruf neu bestimmt, damit bessere Suchwörter auch für ältere Meldungen gelten.
+            for item in state['items']:item['topics']=rental_topics(item['title'],item.get('preview',''))
             state['catalogue']=[{'id':k,'name':v[0],'url':v[1],'kind':v[2]} for k,v in SOURCES.items()]
             return state
     def configure(self,body):
-        if set(body)!={'enabled','days'} or type(body['enabled']) is not bool or type(body['days']) is not int or not 1<=body['days']<=30:raise ValueError('Intervall 1–30 Tage; Online-Abruf ausdrücklich aktivieren.')
+        if set(body)!={'enabled','days'} or type(body['enabled']) is not bool or type(body['days']) is not int or not 1<=body['days']<=30:raise ValueError('Abstand von 1 bis 30 Tagen erforderlich.')
         with self.lock:
+            switched_on=body['enabled'] and not self.state['enabled']
             self.state.update(body);self.persist()
-        if body['enabled']:self.request_check()
+        if switched_on:self.request_check()
         return self.status()
     def request_check(self):
         with self.lock:
-            if not self.state['enabled']:raise ValueError('Öffentlichen Online-Abruf zuerst aktivieren.')
+            if not self.state['enabled']:raise ValueError('Bitte zuerst die Suche nach neuen Meldungen einschalten.')
             if self.running:return self.status()
             self.running=True
             self.state['last_attempt']=now()
@@ -129,21 +177,21 @@ class LegalMonitor:
                 with self.lock:
                     if not self.state['enabled'] or self.stop_event.is_set():break
                 try:entries=parse_source(kind,url,self.fetcher(url))
-                except Exception:
+                except Exception as error:
                     with self.lock:
                         row=self.state['sources'].setdefault(sid,{})
-                        row.update({'status':'Abruf oder Format fehlgeschlagen','attempt':now()});self.persist()
+                        row.update({'status':'Fehlgeschlagen','reason':failure_reason(error),'attempt':now()});self.persist()
                     continue
                 with self.lock:
                     row=self.state['sources'].setdefault(sid,{})
                     versions=list(row.get('versions',[]))
                     known=set(versions);baseline=not row.get('last_success')
-                    for e in entries:
+                    for e in entries[:MAX_NEW]:
                         if e['version'] not in known and not(kind=='statute' and baseline):
                             key=digest(sid+'|'+e['version'])
                             self.state['items'].append({**e,'id':key,'source':sid,'source_name':name,'kind':kind,'found':now(),'review':'Offen','classification':'Ungeklärt','valid_from':'','valid_to':''})
                         if e['version'] not in known:versions.append(e['version']);known.add(e['version'])
-                    row.update({'status':'Erfolgreich','attempt':now(),'last_success':now(),'versions':versions[-500:]})
+                    row.update({'status':'Erfolgreich','reason':'','attempt':now(),'last_success':now(),'versions':versions[-500:]})
                     self.state['items']=self.state['items'][-500:]
                     self.persist()
         finally:
@@ -165,16 +213,25 @@ class LegalMonitor:
             if not entry:raise ValueError('Unbekannter Eintrag.')
             entry.update({'classification':code,'valid_from':a,'valid_to':b,'review':'Manuell eingeordnet','reviewed_at':now()})
             self.persist();return self.status()
+    def mark_seen(self,body):
+        if set(body)!={'ids'} or not isinstance(body['ids'],list) or len(body['ids'])>500:raise ValueError('Ungültige Meldungen.')
+        with self.lock:
+            for item in self.state['items']:
+                if item['id'] in body['ids']:item['seen']=item.get('seen') or now()
+            self.persist();return self.status()
+    def due(self):
+        with self.lock:
+            last,sources=self.state.get('last_attempt'),self.state['sources']
+            if not self.state['enabled']:return False
+            if not last or not set(SOURCES)<=set(sources):return True
+            # Nach einem Fehler am nächsten Tag noch einmal versuchen, sonst im gewählten Abstand.
+            days=1 if any(sources[k].get('status')!='Erfolgreich' for k in SOURCES) else self.state['days']
+            try:return (datetime.now(timezone.utc)-datetime.fromisoformat(last)).total_seconds()>=days*86400
+            except ValueError:return True
     def start(self):
         def loop():
             while not self.stop_event.is_set():
-                with self.lock:
-                    last=self.state.get('last_attempt');due=not last
-                    if last:
-                        try:due=(datetime.now(timezone.utc)-datetime.fromisoformat(last)).total_seconds()>=self.state['days']*86400
-                        except ValueError:due=True
-                    enabled=self.state['enabled']
-                if enabled and due:
+                if self.due():
                     try:self.request_check()
                     except Exception:pass
                 self.stop_event.wait(60)

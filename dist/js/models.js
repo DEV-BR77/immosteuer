@@ -25,7 +25,7 @@ async function modelManager(){
  const container=$('#modelManager'),owner=data;if(!container)return;
  clearTimeout(modelPoll);
  const request=Symbol();container.modelRequest=request;
- const valid=()=>page==='Einstellungen'&&owner===data&&$('#modelManager')===container&&container.modelRequest===request;
+ const valid=()=>page==='Assistent & Sprache'&&owner===data&&$('#modelManager')===container&&container.modelRequest===request;
  try{
   const r=await localApi('/api/models');if(!valid())return;
   const pref=data.voicePrefs||{},semantic=typeof assistantPrefs==='function'&&assistantPrefs().semantic,busy=r.job.status==='running';
@@ -36,7 +36,7 @@ async function modelManager(){
    container.innerHTML=modelManagerMarkup(r,pref,semantic,opened);container.modelSignature=signature;
    const device=container.querySelector('#managerDevice');if(device)device.onchange=async e=>{if(owner!==data)return;data.voicePrefs||={};data.voicePrefs.device=e.target.value;await save();modelManager()};
    container.querySelectorAll('[data-model-install]').forEach(b=>b.onclick=async()=>{if(owner!==data)return;const [kind,name]=b.dataset.modelInstall.split('|');if(!confirm(name+' jetzt aus dem Internet herunterladen? Je nach Modell werden mehrere GB benötigt.'))return;b.disabled=true;try{await localApi('/api/models/install',{kind,name,confirm:true});if(owner===data)modelManager()}catch(e){if(owner===data){b.disabled=false;notice(e.message)}}});
-   container.querySelectorAll('[data-model-select]').forEach(b=>b.onclick=async()=>{if(owner!==data)return;const [kind,name]=b.dataset.modelSelect.split('|');b.disabled=true;try{if(kind==='llm'){await localApi('/api/models/select',{name})}else if(kind==='embedding'&&typeof assistantPrefs==='function'){data.assistantPrefs={...assistantPrefs(),semantic:true};await save();if($('#prefSemantic'))$('#prefSemantic').checked=true}else{data.voicePrefs||={};data.voicePrefs[kind]=name;await save()}if(owner===data){notice('Modell ausgewählt.');modelManager()}}catch(e){if(owner===data){b.disabled=false;notice(e.message)}}});
+   container.querySelectorAll('[data-model-select]').forEach(b=>b.onclick=async()=>{if(owner!==data)return;const [kind,name]=b.dataset.modelSelect.split('|');b.disabled=true;try{if(kind==='llm'){await localApi('/api/models/select',{name})}else if(kind==='embedding'&&typeof assistantPrefs==='function'){data.assistantPrefs={...assistantPrefs(),semantic:true};await save();const box=C.querySelector('[data-pref=semantic]');if(box)box.checked=true}else{data.voicePrefs||={};data.voicePrefs[kind]=name;await save()}if(owner===data){notice('Modell ausgewählt.');modelManager()}}catch(e){if(owner===data){b.disabled=false;notice(e.message)}}});
    if(focusWithin){const controls=[...container.querySelectorAll('[data-model-select],[data-model-install]')];const target=(focusedId&&document.getElementById(focusedId))||controls.find(e=>!e.disabled&&(e.dataset.modelSelect||e.dataset.modelInstall)===focusedModel)||(focusedGroup&&container.querySelector('[data-model-group="'+focusedGroup+'"] summary'));target?.focus({preventScroll:true})}
   }
   if(busy)modelPoll=setTimeout(modelManager,2500);

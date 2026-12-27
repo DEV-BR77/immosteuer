@@ -1,24 +1,90 @@
 'use strict';
 // Rechtsquellen und Steuerbescheide.
 
-let legalState=null,legalBusy=false;
-function legalPending(){return (legalState?.items||[]).filter(x=>x.review==='Offen')}
+let legalState=null,legalBusy=false,legalError='',legalTimer=0;
+const LEGAL_KINDS={
+ bmf:['Finanzverwaltung','So wenden die Finanzämter die Regeln an.'],
+ bfh:['Bundesfinanzhof erklärt','Das oberste Steuergericht fasst eine Entscheidung zusammen.'],
+ 'bfh-urteile':['Urteil','Das oberste Steuergericht hat einen Einzelfall entschieden. Ob das auch für dich gilt, hängt von deinem Fall ab.'],
+ bgbl:['Neues Gesetz','Verkündet im Bundesgesetzblatt. Ab wann es gilt, steht am Ende des Gesetzes.'],
+ statute:['Gesetzestext geändert','Dieser Paragraf lautet anders als beim letzten Nachsehen.']
+};
+const legalKind=x=>x.source==='bgbl'&&/verordnung/i.test(x.title)&&!/gesetz/i.test(x.title)?['Neue Verordnung',LEGAL_KINDS.bgbl[1]]:LEGAL_KINDS[x.kind==='statute'?'statute':x.source]||['Meldung',''];
+const legalTitle=x=>x.kind==='statute'?x.source_name:x.title;
+const legalRelevant=x=>x.kind==='statute'||!!x.topics?.length;
+const legalUnread=x=>x.review==='Offen'&&!x.seen;
+const legalDate=x=>/^\d{4}-/.test(x.published||'')?x.published:String(x.found||'').slice(0,10);
+function legalPending(){return (legalState?.items||[]).filter(x=>legalRelevant(x)&&legalUnread(x))}
 function legalReviewSnapshot(){return {pending:legalPending().length,topics:[...new Set(legalPending().flatMap(x=>(x.signals||[]).map(t=>t.topic)))].sort()}}
-function legalSafeLink(url){try{const u=new URL(url);return u.protocol==='https:'&&['www.bundesfinanzministerium.de','www.bundesfinanzhof.de','recht.bund.de','www.gesetze-im-internet.de'].includes(u.hostname)?esc(u.href):'#'}catch{return '#'}}
-function renderLegalMonitor(){
- const settings=$('#legalSettings');if(settings&&legalState){const s=legalState;settings.innerHTML=`<p class="muted">Nur öffentliche Quellen. Keine Dokumente, Fragen, Buchungen oder Stammdaten werden übertragen. Der lokale Server prüft auch bei geschlossenem Browser, solange er läuft.</p><div class="formrow"><label><input id="legalEnabled" type="checkbox" ${s.enabled?'checked':''}> Online-Abruf aktivieren</label><label>Intervall (Tage)</label><input id="legalDays" type="number" min="1" max="30" value="${s.days}" style="max-width:90px"><button id="legalSave">Speichern</button><button id="legalCheck" ${!s.enabled||s.running?'disabled':''}>Jetzt prüfen</button></div><div class="muted">${s.running?'Abruf läuft …':s.last_attempt?'Letzter Abrufversuch: '+esc(new Date(s.last_attempt).toLocaleString('de-DE')):'Noch kein Abruf.'} · ${legalPending().length} offene Hinweise</div><details><summary>Quellen und Abrufstatus</summary><div class="tablewrap"><table><thead><tr><th>Quelle</th><th>Status</th><th>Letzter Erfolg</th></tr></thead><tbody>${s.catalogue.map(x=>{const r=s.sources[x.id];return `<tr><td><a href="${legalSafeLink(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.name)}</a></td><td>${esc(r?.status||'Noch nicht geprüft')}</td><td>${r?.last_success?esc(new Date(r.last_success).toLocaleString('de-DE')):'–'}</td></tr>`}).join('')}</tbody></table></div></details><div id="legalFeedback" class="muted"></div>`;
- $('#legalSave').onclick=async()=>{const enabled=$('#legalEnabled').checked,days=Number($('#legalDays').value);if(enabled&&!s.enabled&&!confirm('Öffentlichen Quellenabruf aktivieren? Es werden nur feste amtliche URLs abgerufen.'))return;await performLegalCall('/api/legal-monitor/config',{enabled,days})};
- $('#legalCheck').onclick=()=>performLegalCall('/api/legal-monitor/check',{});
- }
- const rows=$('#legalReviewRows');if(rows&&legalState){const items=[...legalState.items].reverse();rows.innerHTML=`<p class="muted">Automatische Hinweise, keine bestätigten Regeländerungen. Veröffentlichungsdatum ist nicht zwingend Inkrafttreten. Rechtsstand anhand Originalquelle fachlich prüfen; Rechenregeln werden nicht selbstständig geändert.</p><div class="muted">${legalPending().length} offen · ${items.length} gespeichert</div><div class="tablewrap"><table><thead><tr><th>Quelle / Hinweis</th><th>Prüfstatus</th><th>Gültigkeit</th><th></th></tr></thead><tbody>${items.slice(0,100).map(x=>`<tr><td><a href="${legalSafeLink(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a><small>${esc(x.source_name)} · ${esc(x.published||new Date(x.found).toLocaleDateString('de-DE'))}</small>${x.signals?.length?'<small>'+esc(x.signals.map(t=>t.topic).join(' · '))+' (Textsignale)</small>':''}</td><td>${esc(x.classification)}<small>${esc(x.review)}</small></td><td>${esc(x.valid_from||'–')}${x.valid_to?' – '+esc(x.valid_to):''}</td><td>${btn('legalInspect:'+x.id,'Inhalt prüfen')} ${btn('legalReview:'+x.id,'Einordnen')}</td></tr>`).join('')}</tbody></table></div>${!items.length?'<div class="empty">Noch keine Quellenhinweise. Abruf in Einstellungen aktivieren.</div>':''}`}
+function legalSafeLink(url){try{const u=new URL(url);return u.protocol==='https:'&&['www.bundesfinanzministerium.de','www.bundesfinanzhof.de','www.recht.bund.de','recht.bund.de','www.gesetze-im-internet.de'].includes(u.hostname)?esc(u.href):'#'}catch{return '#'}}
+const legalFailed=()=>(legalState?.catalogue||[]).filter(c=>{const r=legalState.sources[c.id];return r&&r.status!=='Erfolgreich'});
+function legalStatusText(){
+ const s=legalState;if(!s)return '';
+ if(!s.enabled)return 'Die App sieht zurzeit nicht nach.';
+ if(s.running)return `Die amtlichen Seiten werden gelesen: ${s.catalogue.filter(c=>s.sources[c.id]?.attempt>=s.last_attempt).length} von ${s.catalogue.length}.`;
+ return s.last_attempt?`Zuletzt nachgesehen: ${shortTime(s.last_attempt)}.`:'Noch nicht nachgesehen.';
+}
+function legalUI(){C.innerHTML='<div class="setup" id="legalPage"></div>';renderLegalPage();refreshLegalMonitor(true)}
+function legalNews(x){
+ const [kind]=legalKind(x),unread=legalUnread(x);
+ return `<li class="news ${unread?'unread':''}"><div><small>${esc([kind,showDate(legalDate(x)),x.reference].filter(Boolean).join(' · '))}${unread?' <span class="pill">Neu</span>':''}</small><strong>${esc(legalTitle(x))}</strong>${x.topics?.length?`<small>Thema: ${esc(x.topics.join(', '))}</small>`:''}</div>${btn('legalMore:'+x.id,'Mehr')}</li>`;
+}
+function renderLegalPage(){
+ const box=$('#legalPage');if(!box||page!=='Gesetze & Urteile')return;
+ const s=legalState;if(!s){box.innerHTML=`<p class="muted">${esc(legalError||'Wird geladen …')}</p>`;return}
+ const items=[...s.items].sort((a,b)=>legalDate(b).localeCompare(legalDate(a))),mine=items.filter(legalRelevant),other=items.filter(x=>!legalRelevant(x)),failed=legalFailed(),opened=new Set([...box.querySelectorAll('details[open]')].map(d=>d.id));
+ const head=!s.enabled?`<div class="card"><h2>${items.length?'Es kommen keine neuen Meldungen dazu':'Hier ist noch nichts, weil die Suche ausgeschaltet ist'}</h2><p>Die App kann regelmäßig bei Bundesfinanzministerium, Bundesfinanzhof und Bundesgesetzblatt nachsehen und zeigt dir, was Vermieter betrifft. Deine Daten werden dabei nicht übertragen.</p>${btn('legalOn','Jetzt einschalten und prüfen',true)}</div>`
+  :`<div class="toolbar"><p class="muted" role="status">${esc(legalStatusText())}</p><div class="actions">${legalPending().length?btn('legalSeenAll','Alle als gelesen markieren'):''}<button type="button" data-act="legalCheck" ${s.running?'disabled':''}>Jetzt nachsehen</button></div></div>${!s.running&&failed.length?`<p class="note caution">${esc(failed.map(c=>c.name).join(', '))}: nicht erreichbar. Die App versucht es morgen noch einmal.</p>`:''}`;
+ const empty=s.running?'Die ersten Meldungen erscheinen gleich hier.':'Im Moment gibt es nichts Neues, was Vermieter betrifft.';
+ box.innerHTML=`${head}${s.enabled||items.length?`<div class="card"><h2>Wichtig für Vermieter</h2>${mine.length?`<ol>${mine.slice(0,30).map(legalNews).join('')}</ol>`:`<p class="muted">${empty}</p>`}</div>`:''}
+ ${other.length?`<details id="legalOther"><summary>Weitere Meldungen (${other.length})</summary><div class="card"><ol>${other.slice(0,60).map(legalNews).join('')}</ol></div></details>`:''}
+ <details id="legalSources"><summary>Wo die App nachsieht</summary><div class="card tablewrap"><table><thead><tr><th>Quelle</th><th>Stand</th></tr></thead><tbody>${s.catalogue.map(c=>{const r=s.sources[c.id];return `<tr><td><a href="${legalSafeLink(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.name)}</a></td><td>${!r?'Noch nicht gelesen':r.status==='Erfolgreich'?'Gelesen am '+esc(shortTime(r.last_success)):esc(r.reason||'Die Seite ließ sich nicht lesen.')}</td></tr>`}).join('')}</tbody></table></div></details>
+ <p class="muted">Die App ordnet nach Stichworten im Text. Eine Meldung ändert nie von selbst, wie die App rechnet.</p>`;
+ for(const d of box.querySelectorAll('details'))if(opened.has(d.id))d.open=true;
+}
+function legalChanged(){
+ if(JSON.stringify(data.publicLegalReview||{pending:0,topics:[]})!==JSON.stringify(legalReviewSnapshot())){data.publicLegalReview=legalReviewSnapshot();save('Öffentliche Rechtsquellen geändert')}
+ renderLegalPage();if(page==='Übersicht')render();
 }
 async function refreshLegalMonitor(visible=false){
- if(!document.documentElement||!vaultKey||!apiAvailable()||legalBusy)return;const epoch=vaultSession;legalBusy=true;
- try{const before=legalState?.items?.filter(x=>x.review==='Offen').map(x=>x.id).sort().join(',')||'';legalState=await localApi('/api/legal-monitor',undefined,5000);if(!vaultKey||epoch!==vaultSession)return;const after=legalPending().map(x=>x.id).sort().join(',');if(before!==after||JSON.stringify(data.publicLegalReview||{pending:0,topics:[]})!==JSON.stringify(legalReviewSnapshot())){data.publicLegalReview=legalReviewSnapshot();save('Öffentliche Rechtsquellen geändert')}if(visible||before!==after||page==='Übersicht')renderLegalMonitor()}catch(e){if(visible)for(const selector of ['#legalSettings','#legalReviewRows']){const el=$(selector);if(el)el.textContent='Quellenmonitor nicht erreichbar. Lokalen Server neu starten.'}}finally{legalBusy=false}
+ if(!document.documentElement||!vaultKey||!apiAvailable()||legalBusy)return;const epoch=vaultSession;legalBusy=true;clearTimeout(legalTimer);
+ try{
+  const before=JSON.stringify(legalState),fresh=await localApi('/api/legal-monitor',undefined,5000);if(!vaultKey||epoch!==vaultSession)return;
+  legalState=fresh;legalError='';if(visible||before!==JSON.stringify(fresh)){legalChanged();if(visible)renderLegalSettings()}
+  if(fresh.running)legalTimer=setTimeout(()=>refreshLegalMonitor(),1500);
+ }catch{legalError='Der lokale Server antwortet nicht. Bitte start.cmd noch einmal öffnen.';renderLegalPage()}finally{legalBusy=false}
 }
-async function performLegalCall(path,body){try{legalState=await localApi(path,body,15000);data.publicLegalReview=legalReviewSnapshot();save('Öffentliche Rechtsquellen geändert');renderLegalMonitor();notice(legalState.running?'Öffentliche Quellen werden geprüft.':'Quellenstatus gespeichert.')}catch(e){notice(e.message)}}
+async function performLegalCall(path,body){
+ try{legalState=await localApi('/api/legal-monitor/'+path,body,15000);legalChanged();if(legalState.running)legalTimer=setTimeout(()=>refreshLegalMonitor(),1000);return true}catch(e){notice(e.message);return false}
+}
+async function setLegalMonitor(body){const before=legalState?.enabled;if(await performLegalCall('config',body))notice(body.enabled&&!before?'Gespeichert. Die App sieht jetzt nach.':'Gespeichert.')}
+// true, wenn der Knopf zu den Meldungen gehört.
+function legalAction(key,value){
+ const actions={
+  legalOn:async()=>{const setup=page!=='Gesetze & Urteile';if(!await performLegalCall('config',{enabled:true,days:legalState?.days||7}))return;if(setup){notice('Die App sieht jetzt nach. Meldungen findest du unter Steuern.');render()}},
+  legalNo:async()=>{setupStore().legalAsked=true;await save('Einrichtung geändert');render();notice('Gespeichert. Einschalten kannst du es jederzeit in den Einstellungen.')},
+  legalCheck:()=>performLegalCall('check',{}),
+  legalSeenAll:()=>performLegalCall('seen',{ids:legalPending().map(x=>x.id)}),
+  legalMore:()=>legalMoreUI(value)
+ };
+ if(!actions[key])return false;
+ actions[key]();return true;
+}
+function legalMoreUI(key){
+ const x=legalState?.items?.find(i=>i.id===key);if(!x)return;
+ const m=$('#modal'),[kind,meaning]=legalKind(x),long=(x.preview||'').length>=300;m.classList.add('wide-dialog');
+ $('#modalcontent').innerHTML=`<p class="muted">${esc([kind,showDate(legalDate(x)),x.reference].filter(Boolean).join(' · '))}</p><h2>${esc(legalTitle(x))}</h2><p>${esc(meaning)}</p>${x.topics?.length?`<p>Thema: ${esc(x.topics.join(', '))}</p>`:''}${long?`<div id="legalPlain" aria-live="polite"><button type="button" id="legalPlainAsk">In einfachen Worten erklären</button></div>`:''}${x.preview?`<details ${long?'':'open'}><summary>Text der Meldung</summary><p>${esc(x.preview)}</p></details>`:''}<div class="actions"><a class="button primary" href="${legalSafeLink(x.url)}" target="_blank" rel="noopener noreferrer">Original lesen</a><button type="button" id="legalMoreClose">Schließen</button></div><details><summary>Für Fortgeschrittene</summary><div class="actions">${btn('legalInspect:'+x.id,'Text prüfen und archivieren')}${btn('legalReview:'+x.id,'Rechtsstand einordnen')}</div></details>`;
+ $('#modalform').onsubmit=e=>e.preventDefault();$('#legalMoreClose').onclick=()=>m.close();
+ if(long)$('#legalPlainAsk').onclick=async()=>{
+  const box=$('#legalPlain');box.innerHTML='<p class="muted">Die KI auf deinem Rechner liest den Text. Das kann ein bis zwei Minuten dauern …</p>';
+  try{const r=await localApi('/api/legal-analysis/explain',{title:x.title.slice(0,300),text:x.preview},160000);if(box===$('#legalPlain')&&m.open)box.innerHTML=`<div class="note" style="white-space:pre-wrap">${esc(r.answer)}</div><p class="muted">Von der KI zusammengefasst und nicht geprüft. Es gilt das Original.</p>`}
+  catch(e){if(box===$('#legalPlain'))box.textContent=e.name==='AbortError'?'Das hat zu lange gedauert. Bitte versuche es später noch einmal.':e.message}
+ };
+ if(!m.open)m.showModal();
+ if(legalUnread(x))performLegalCall('seen',{ids:[x.id]});
+}
 async function legalReviewUI(id){const x=legalState?.items?.find(i=>i.id===id);if(!x)return notice('Quellenhinweis nicht verfügbar.');const m=$('#modal');m.classList.add('wide-dialog');$('#modalcontent').innerHTML=`<h2>Rechtsquellenhinweis einordnen</h2><p><a href="${legalSafeLink(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a></p><p class="muted">Nur nach Prüfung der Originalquelle. Die Einordnung ändert keine Berechnungsregel.</p><div class="fields"><div><label>Rechtsstatus</label><select id="legalClass">${opts(['Ungeklärt','Entwurf','Verkündet','Gerichtsentscheidung','Verwaltungsinformation','Nicht relevant'],x.classification)}</select></div><div><label>Gültig ab</label><input type="date" id="legalFrom" value="${esc(x.valid_from)}"></div><div><label>Gültig bis (optional)</label><input type="date" id="legalTo" value="${esc(x.valid_to)}"></div></div><label><input type="checkbox" id="legalConfirm"> Originalquelle und Gültigkeit geprüft</label><div class="actions"><button type="button" id="legalCancel">Abbrechen</button><button type="button" class="primary" id="legalApply">Einordnung speichern</button></div>`;
- $('#modalform').onsubmit=e=>e.preventDefault();$('#legalCancel').onclick=()=>m.close();$('#legalApply').onclick=async()=>{try{legalState=await localApi('/api/legal-monitor/review',{id,classification:$('#legalClass').value,valid_from:$('#legalFrom').value,valid_to:$('#legalTo').value,confirm:$('#legalConfirm').checked});data.publicLegalReview=legalReviewSnapshot();save('Rechtsquellen eingeordnet');m.close();renderLegalMonitor();notice('Einordnung gespeichert.')}catch(e){notice(e.message)}};m.showModal()}
+ $('#modalform').onsubmit=e=>e.preventDefault();$('#legalCancel').onclick=()=>m.close();$('#legalApply').onclick=async()=>{try{legalState=await localApi('/api/legal-monitor/review',{id,classification:$('#legalClass').value,valid_from:$('#legalFrom').value,valid_to:$('#legalTo').value,confirm:$('#legalConfirm').checked});data.publicLegalReview=legalReviewSnapshot();save('Rechtsquellen eingeordnet');m.close();renderLegalPage();notice('Gespeichert.')}catch(e){notice(e.message)}};m.showModal()}
 const assessmentFields=[['rental','Einkünfte Vermietung/Verpachtung'],['trade','Einkünfte Gewerbebetrieb'],['employment','Einkünfte nichtselbstständige Arbeit'],['afa','Gebäude-AfA'],['interest','Schuldzinsen'],['special','Sonderausgaben'],['taxable','Zu versteuerndes Einkommen'],['tariff','Tarifliche Einkommensteuer'],['assessed','Festgesetzte Einkommensteuer'],['prepaid','Angerechnete Zahlungen'],['balance','Abrechnung (Nachzahlung + / Erstattung −)']];
 function isAssessment(d){return d.type==='Steuerbescheid'||/steuerbescheid/i.test(d.name||'')}
 function assessmentFingerprint(d){const text=JSON.stringify([d.id,d.type,d.name,d.date,d.fields,d.extractedText]);let hash=2166136261;for(let i=0;i<text.length;i++)hash=Math.imul(hash^text.charCodeAt(i),16777619);return (hash>>>0).toString(16)+':'+text.length}
