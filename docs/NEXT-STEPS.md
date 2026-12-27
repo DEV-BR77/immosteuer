@@ -29,6 +29,9 @@ Alle bereits vereinbarten Funktionen gehören zum Umsetzungsumfang. Diese Liste 
 - Gesetzesänderungen je Steuerjahr versionieren, Quellen und fachkundige Prüfung; keine pauschalen garantierten Einsparungen.
 - Zusammengefasste, priorisierte Steuerempfehlungen mit Nachweisen, Steuer-/Liquiditätswirkung und ohne doppelte Anrechnung.
 
+## Gesamtabnahme – Design und Seitenkonzept
+- Buchung erfassen (Hinweis vom 27.12.2026): Beim manuellen Erfassen gehört der Beleg dazu. Beleg direkt im Dialog hinzufügen oder auswählen, statt ihn vorher getrennt zu archivieren. Einnahme/Ausgabe und Kategorien übersichtlicher führen.
+
 ## Backlog für neue Ideen
 Nur nach der aktuellen Umfangsabgrenzung zusätzlich vereinbarte Erweiterungen hier eintragen.
 
