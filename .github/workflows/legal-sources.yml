@@ -1,6 +1,6 @@
 name: Official legal sources
 on:
-  push:
+  pull_request:
     paths: ['server/legal_monitor.py', 'tests/legal_sources_check.py', '.github/workflows/legal-sources.yml']
 permissions:
   contents: read
