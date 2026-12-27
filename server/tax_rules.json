@@ -71,7 +71,12 @@
       "trips": "https://www.gesetze-im-internet.de/estg/__9.html",
       "relatives": "https://www.gesetze-im-internet.de/estg/__21.html",
       "repair_spread": "https://www.gesetze-im-internet.de/estdv_1955/__82b.html",
-      "planned_purchase": "https://www.gesetze-im-internet.de/estg/__7g.html"
+      "planned_purchase": "https://www.gesetze-im-internet.de/estg/__7g.html",
+      "rental_costs": "https://www.gesetze-im-internet.de/estg/__9.html",
+      "small_assets": "https://www.gesetze-im-internet.de/estg/__6.html",
+      "home_day": "https://www.gesetze-im-internet.de/estg/__4.html",
+      "property_tax_relief": "https://www.gesetze-im-internet.de/grstg_1973/__34.html",
+      "reserve": "https://www.bundesfinanzhof.de/de/presse/pressemeldungen/detail/noch-kein-steuerabzug-fuer-hausgeldzahlungen-in-die-erhaltungsruecklage"
     },
     "depreciation": [
       {"built_until": 1924, "percent": 2.5},
@@ -83,7 +88,11 @@
     "trip_rate": 0.3,
     "repair_spread_years": [2, 5],
     "relatives": {"full_from": 0.66, "split_below": 0.5},
-    "planned_purchase": {"share": 0.5, "profit_limit": 200000, "business_use": 0.9, "years": 3}
+    "planned_purchase": {"share": 0.5, "profit_limit": 200000, "business_use": 0.9, "years": 3},
+    "small_asset_net": 800,
+    "home_day": {"day": 6, "year": 1260},
+    "meal_day": 14,
+    "property_tax_relief": {"half": 0.25, "full": 0.5}
   },
   "formulas": {
     "difference": [

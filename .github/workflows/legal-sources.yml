@@ -15,3 +15,5 @@ jobs:
           python-version: '3.12'
       - name: Read every source once
         run: python tests/legal_sources_check.py
+      - name: Fetch a root certificate that Windows has not loaded yet
+        run: ./tests/windows-certificate-test.ps1

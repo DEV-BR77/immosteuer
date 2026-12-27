@@ -50,7 +50,7 @@ function entryUI(key,preset={}){
   const next={...Object.fromEntries(f),amount:Number(f.get('amount'))};
   // Die Liste ist nach dem Speichern neu gezeichnet.
   const saved=old||{id:id()};queueMicrotask(()=>{if(page==='Buchungen'&&!listStates.bookings.shown.includes(saved))notice('Gespeichert. Die gesetzten Filter blenden diese Buchung gerade aus.')});
-  if(!old){data.entries.push(Object.assign(saved,next));if(preset.bankRow){const row=(data.bankRows||[]).find(r=>r.id===preset.bankRow);if(row&&row.cents===Math.round(next.amount*100)*(next.kind==='Ausgabe'?-1:1))row.entryId=saved.id}return}
+  if(!old){if(preset.costCheck)next.costCheck=preset.costCheck;data.entries.push(Object.assign(saved,next));if(preset.bankRow){const row=(data.bankRows||[]).find(r=>r.id===preset.bankRow);if(row&&row.cents===Math.round(next.amount*100)*(next.kind==='Ausgabe'?-1:1))row.entryId=saved.id}return}
   if(['date','kind','amount'].some(k=>String(old[k])!==String(next[k])))releaseBankRow(old);
   Object.assign(old,next);
  },more);

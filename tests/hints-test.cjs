@@ -64,4 +64,16 @@ for(const action of ['spreadOpen','staffOpen','investOpen','structureOpen'])run(
 run(`masterRows('Vermieter').push({'Vermieter-ID':'tmp','Name / Firma':'Ohne Haus'});data.vehicles=[...(data.vehicles||[]),{id:'v-tmp',ownerId:'tmp'}];deleteOwner('tmp')`);assert(run(`owners().some(o=>o.id==='tmp')`));
 run(`data.vehicles.pop();data.entries.push({id:'e-tmp',object:'',ownerId:'tmp',date:'2026-01-01',amount:1,kind:'Ausgabe',label:'Test'});deleteOwner('tmp')`);assert(run(`owners().some(o=>o.id==='tmp')`));
 run(`data.entries.pop();deleteOwner('tmp')`);assert(!run(`owners().some(o=>o.id==='tmp')`));
+// Reparaturgrenze mit Zahlen, Fahrtenrechner und Prüfliste.
+run(`data=makeDemo({landlord:true});data.audience={landlord:true};go('Spielraum')`);
+assert(content().includes('30.000 €')&&content().includes('15 % vom Wert'));
+assert(run(`COST_CHECKS.every(c=>rentalRules.sources[c.source]&&(!c.category||CATEGORIES.Ausgabe.includes(c.category)))`));
+const state=key=>run(`checkState(COST_CHECKS.find(c=>c.key==='${key}'))`);
+run(`act('checkNone:club')`);assert.strictEqual(state('club'),'none');run(`year='2025'`);assert.strictEqual(state('club'),'none');run(`year='2026'`);
+run(`act('checkHave:tools')`);assert.strictEqual(state('tools'),'have');run(`year='2025'`);assert.strictEqual(state('tools'),'open','next year asks again');run(`year='2026'`);
+const costs=()=>run(`taxTips().find(t=>t.key==='costs').amount`),before=costs();
+run(`act('checkBook:tools')`);submit({date:'2026-05-01',kind:'Ausgabe',amount:'200',category:'Arbeitsmittel und Ausstattung',object:'',label:'Bohrmaschine'});
+assert.strictEqual(state('tools'),'booked');assert.strictEqual(Math.round(costs()-before),200);
+run(`data.entries.push({id:'big',date:'2026-05-02',object:'a',kind:'Ausgabe',category:'Arbeitsmittel und Ausstattung',label:'Einbauküche',amount:4000})`);
+assert.strictEqual(Math.round(costs()-before),200,'expensive items are spread over years');assert(run(`taxTips().find(t=>t.key==='costs').note`).includes('Einbauküche'));
 console.log('owner taxes, tariff cross-check, hints, news matching and margin checks passed');

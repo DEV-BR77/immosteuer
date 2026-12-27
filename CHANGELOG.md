@@ -8,6 +8,15 @@ Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheite
 
 **Kurz gesagt:** Beim ersten Start wählst du Demo oder eigene Daten, und die App führt dich durch die Einrichtung. Das Menü ist aufgeräumt, der Assistent ist auf jeder Seite da, und deine Daten liegen verschlüsselt auf deinem Rechner.
 
+### Mehr Spielraum, Fahrtenrechner und kleine Hilfen (2026-12-27)
+
+- **Fahrten zum Haus:** Entfernung und Zahl der Fahrten eintragen, die App zeigt Kilometer, Abzug und Ersparnis.
+- **Wird oft vergessen:** Prüfliste mit 15 Punkten, zum Beispiel Mietkonto, Telefon, Werkzeug, Darlehensgebühren oder Leerstand, jeweils mit Quelle. Was zu deinen Daten passt, steht oben. **Habe ich** führt zur Buchung, **Trifft nicht zu** räumt den Punkt weg.
+- **Reparaturgrenze** steht jetzt mit Zahlen und Beispiel da, auch bevor der Kauf eingetragen ist.
+- **Werkzeug und Möbel** bis 800 € ohne Umsatzsteuer zählen bei Steuern sparen mit. Teurere Anschaffungen nennt die App als nicht enthalten.
+- **Fenster schließen:** Jedes Fenster hat oben rechts ein ×, das beim Scrollen sichtbar bleibt.
+- **Bundesfinanzministerium:** Fehlt Windows ein Zertifikat, lädt Windows es bei der Prüfung jetzt selbst nach. Lässt die Seite keine automatischen Abfragen zu, steht das verständlich dabei.
+
 ### Kontoauszüge deiner Bank (2026-12-27)
 
 - **CSV-Dateien vieler Banken** liest die App jetzt so, wie sie aus dem Online-Banking kommen. Das Format erkennt sie selbst, auch bei getrennten Spalten für Soll und Haben. Welche Banken das sind, steht im [Handbuch](docs/HANDBUCH.md#kontoauszüge).

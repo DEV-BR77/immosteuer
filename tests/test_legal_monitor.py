@@ -16,6 +16,25 @@ def finish(monitor):
     while monitor.status()['running']:time.sleep(.02)
     return monitor.status()
 class MonitorTests(unittest.TestCase):
+    def test_missing_root_certificate_is_checked_by_windows(self):
+        import legal_monitor
+        url=SOURCES['bmf'][1];asked=[]
+        class Distrusts:
+            def open(self,req,timeout=0):raise URLError(ssl.SSLCertVerificationError('unable to get local issuer certificate'))
+        class Works:
+            def open(self,req,timeout=0):
+                import io;return io.BytesIO(RSS)
+        saved=legal_monitor.OPENER,legal_monitor.new_opener,legal_monitor.windows_trusts
+        try:
+            for trusted in (False,True):
+                legal_monitor.OPENER=Distrusts();legal_monitor.new_opener=Works
+                legal_monitor.windows_trusts=lambda checked:asked.append(checked) or trusted
+                if trusted:self.assertEqual(fetch(url),RSS)
+                else:
+                    with self.assertRaises(URLError) as caught:fetch(url)
+                    self.assertIn('Sicherheitszertifikat',failure_reason(caught.exception))
+            self.assertEqual(asked,[url,url])
+        finally:legal_monitor.OPENER,legal_monitor.new_opener,legal_monitor.windows_trusts=saved
     def test_parser(self):
         self.assertEqual(len(parse_source('rss',SOURCES['bfh'][1],RSS)),1)
         self.assertEqual(len(parse_source('statute',SOURCES['estg-6'][1],STATUTE)),1)
@@ -76,7 +95,7 @@ class MonitorTests(unittest.TestCase):
             def open(self,req,timeout):raise HTTPError(req.full_url,503,'x',{},io.BytesIO(b'<title>Security Check</title>'))
         before,legal_monitor.OPENER=legal_monitor.OPENER,Blocked()
         try:
-            with self.assertRaisesRegex(ValueError,'mit dem Browser'):fetch(SOURCES['bmf'][1])
+            with self.assertRaisesRegex(ValueError,'keine automatischen Abfragen'):fetch(SOURCES['bmf'][1])
         finally:legal_monitor.OPENER=before
     def test_silent_host_is_asked_once(self):
         import urllib.error

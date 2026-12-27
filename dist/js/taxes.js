@@ -6,6 +6,9 @@ const rentalRules=globalThis.ImmoTaxRental;
 // Laufende Kosten eines vermieteten Hauses. Tilgung, Kauf, Modernisierung und Kautionen gehören nicht dazu.
 const RUNNING_COSTS=['Grundsteuer','Gebäudebetrieb','Heizung','Versicherung','Reparatur','Hausverwaltung','Personal','Beratung und Büro'];
 const REPAIRS=['Reparatur','Modernisierung'];
+// Möbel und Werkzeug bis zur Preisgrenze zählen sofort. Gebucht wird mit Umsatzsteuer, die Grenze gilt ohne. Teurere Sachen müssten verteilt werden und fehlen deshalb in der Summe.
+const ASSET_COSTS='Arbeitsmittel und Ausstattung';
+const smallAsset=e=>e.category===ASSET_COSTS&&Number(e.amount)<=rentalRules.small_asset_net*1.19;
 // Diese Zahlungen sind keine laufenden Ausgaben oder Einnahmen.
 const NOT_RUNNING=['Schuldzinsen','Tilgung','Gebäudekauf','Fahrzeuganschaffung','Kaution erhalten','Kaution zurückgezahlt'];
 
@@ -51,9 +54,10 @@ function taxTips(owner=currentOwner(),y=year){
  add('interest','Zinsen für das Darlehen','Nur die Zinsen zählen, nicht die Tilgung.',interest,{entries:interest.flatMap(l=>l[3]||[]),action:'stepOpen:loan',label:'Zinsen ändern'});
  if(letsProperty()){
   // Über der Reparaturgrenze zählen Reparaturen nicht als laufende Kosten, sondern werden über viele Jahre verteilt.
-  const over=houses.filter(h=>repairWatch(h,y)?.over),costs=view.filter(e=>!e.vehicleId&&RUNNING_COSTS.includes(e.category)&&!(e.category==='Reparatur'&&over.some(h=>h.id===e.object)));
-  const groups=RUNNING_COSTS.map(category=>[category,costs.filter(e=>e.category===category)]).filter(([,list])=>list.length).map(([category,list])=>[category,list.length===1?`${list[0].label}, ${showDate(list[0].date)}`:list.length+' Buchungen',sums(list).cost]).sort((a,b)=>b[2]-a[2]);
-  add('costs','Laufende Kosten',`Alles, was du ${y} für ${houses.length===1?'dein Haus':'deine Häuser'} bezahlt und gebucht hast.`,groups,{entries:costs,note:over.length?`Reparaturen für ${over.map(h=>h.name).join(' und ')} sind nicht dabei: Dort ist die Grenze der ersten drei Jahre überschritten.`:''});
+  const over=houses.filter(h=>repairWatch(h,y)?.over),costs=view.filter(e=>!e.vehicleId&&(RUNNING_COSTS.includes(e.category)||smallAsset(e))&&!(e.category==='Reparatur'&&over.some(h=>h.id===e.object)));
+  const large=view.filter(e=>!e.vehicleId&&e.category===ASSET_COSTS&&!smallAsset(e)),notes=[over.length?`Reparaturen für ${over.map(h=>h.name).join(' und ')} sind nicht dabei: Dort ist die Grenze der ersten drei Jahre überschritten.`:'',large.length?`Nicht dabei: ${listNames(large.map(e=>e.label))}. Anschaffungen über ${roundEuro(rentalRules.small_asset_net)} ohne Umsatzsteuer verteilst du auf mehrere Jahre.`:''].filter(Boolean);
+  const groups=[...RUNNING_COSTS,ASSET_COSTS].map(category=>[category,costs.filter(e=>e.category===category)]).filter(([,list])=>list.length).map(([category,list])=>[category,list.length===1?`${list[0].label}, ${showDate(list[0].date)}`:list.length+' Buchungen',sums(list).cost]).sort((a,b)=>b[2]-a[2]);
+  add('costs','Laufende Kosten',`Alles, was du ${y} für ${houses.length===1?'dein Haus':'deine Häuser'} bezahlt und gebucht hast.`,groups,{entries:costs,note:notes.join(' ')});
  }
  const trips=houses.filter(house=>stepReady('trips',house)).map(house=>{const count=amountOf(houseYear(house,y).trips),km=amountOf(houseRow(house)['Entfernung km']);return [house.name,`${countOf(count,'Fahrt','Fahrten')}, je ${km.toLocaleString('de-DE')} km hin und zurück, ${rentalRules.trip_rate.toFixed(2).replace('.',',')} € je Kilometer`,coreFormula('km_cost',{km:count*km*2,rate:rentalRules.trip_rate})]}).filter(l=>l[2]>0);
  add('trips','Fahrten zum Haus','Mit dem privaten Auto, zum Beispiel zur Wohnungsübergabe. Notiere Datum und Anlass. Bist du fast täglich dort, gilt weniger.',trips,{action:'stepOpen:trips',label:'Fahrten ändern'});
