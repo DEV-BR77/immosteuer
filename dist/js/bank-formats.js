@@ -88,6 +88,9 @@ function readBankFile(bytes) {
         if (has('Buchungsdatum', 'Transaktionstyp', 'Zahlungsempfänger', 'Verwendungszweck', 'Betrag')) return 'C24';
         // https://github.com/lastunicorn/revolut-toolkit#readme
         if (has('Completed Date', 'Description', 'Amount', 'Fee', 'Currency', 'State')) return 'Revolut';
+        // https://gist.github.com/floli/6df567d6f08993ddebe07662842c1d47
+        // In dieser Variante enthält Soll/Haben den signierten Eurobetrag.
+        if (has('Buchungstag', 'Soll/Haben', 'Empfänger/Auftraggeber Name', 'Vwz.1') && !has('Betrag')) return '1822direkt';
 
         // Volksbank/Raiffeisenbank, Sparda-West, GLS, Postbank, Vivid und Finom:
         // https://github.com/nicolettas-muggelbude/RechnungsFee/blob/main/vorlagen/bank-csv/README.md
@@ -172,11 +175,12 @@ function readBankFile(bytes) {
 
     try {
         const date = column('Buchungstag', 'Buchungsdatum', 'Buchung', 'Datum', 'Booking Date', 'Completed Date', 'Date');
-        const amount = column('Betrag', 'Betrag (€)', 'Betrag (EUR)', 'Betrag EUR', 'Betrag in EUR', 'Umsatz in EUR', 'Umsatz',
+        const amount = format === '1822direkt' ? column('Soll/Haben') :
+            column('Betrag', 'Betrag (€)', 'Betrag (EUR)', 'Betrag EUR', 'Betrag in EUR', 'Umsatz in EUR', 'Umsatz',
             'Amount (EUR)', 'Amount', 'Payment amount', 'Zahlungsbetrag');
         const debit = column('Soll', 'Soll (EUR)');
         const credit = column('Haben', 'Haben (EUR)');
-        const sign = column('Soll/Haben', 'S/H', 'Soll/Haben-Kennzeichen');
+        const sign = format === '1822direkt' ? undefined : column('Soll/Haben', 'S/H', 'Soll/Haben-Kennzeichen');
         const currencies = positions('Währung', 'Currency', 'Payment currency', 'Zahlungswährung');
         if (currencies.length > 1 && !(format === 'ING' && currencies.length === 2 &&
             currencies.includes(amount + 1) && currencies.includes(column('Saldo') + 1))) {
@@ -185,14 +189,15 @@ function readBankFile(bytes) {
         const currency = currencies.length === 2 ? amount + 1 : currencies[0];
         const party = column('Begünstigter/Zahlungspflichtiger', 'Name Zahlungsbeteiligter', 'Auftraggeber/Empfänger',
             'Partner Name', 'Payee', 'Begünstigter/Auftraggeber', 'Empfänger/Zahlungspflichtiger', 'Absender/Empfänger',
-            'Zahlungsempfänger', 'Counterparty name', 'Auftraggeber/Begünstigter', 'Name', 'Zahlungspartner');
+            'Zahlungsempfänger', 'Counterparty name', 'Auftraggeber/Begünstigter', 'Name', 'Zahlungspartner',
+            'Empfänger/Auftraggeber Name');
         const payer = column('Zahlungspflichtige*r', 'Auftraggeber');
         const recipient = column('Zahlungsempfänger*in', 'Empfänger');
         const reference = column('Bankreferenz', 'Buchungsreferenz', 'Transaktions-ID', 'TransaktionsID', 'Transaction ID', 'AccountServicerReference');
         const purpose = column('Verwendungszweck', 'Vorgang/Verwendungszweck', 'Payment Reference',
             'Reference', 'Description', 'Buchungsdetails', 'Umsatzinformation', 'Remittance Information');
         const description = column('Beschreibung');
-        const parts = headers.flatMap((name, i) => /^(verwendungszweck-?|vwz)\d+$/.test(name) ? [i] : []);
+        const parts = headers.flatMap((name, i) => /^(verwendungszweck-?|vwz\.?)\d+$/.test(name) ? [i] : []);
         const booking = column('Buchungstext');
         const status = positions('Status', 'Info', 'State', 'Umsatzart', 'Umsatztyp', 'Vorgang', 'Transaktionstyp', 'Buchungstext');
         const fee = column('Fee');

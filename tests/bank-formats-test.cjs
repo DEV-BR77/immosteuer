@@ -13,6 +13,7 @@ const expected = (party = 'TEST-A', label = 'Test', cents = -123456, reference =
     ({date: '2024-02-29', cents, label, party, reference});
 
 const samples = [
+    ['1822direkt', '1822direkt', expected('TEST-A', 'Test Teil 2')],
     ['sparkasse', 'Sparkasse', expected('TEST-A', 'Test; "A"\nTeil 2')],
     ['volksbank', 'Volksbank / Sparda-West / GLS', expected()],
     ['dkb', 'DKB', expected('TEST-A', 'Test', 123456), expected('TEST-B')],
