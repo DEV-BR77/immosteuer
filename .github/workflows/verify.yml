@@ -47,6 +47,8 @@ jobs:
           python-version: '3.12'
       - name: Python backend tests
         run: python -m unittest discover -s tests -p "test_*.py"
+      - name: Use a virtual environment like install.cmd
+        run: python -m venv .venv
       - name: Start, replace and stop the local server
         shell: powershell
         run: ./tests/windows-start-test.ps1

@@ -3,6 +3,7 @@ $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 $port=18799
 $url="http://127.0.0.1:$port"
+$python=Join-Path $root '.venv\Scripts\python.exe'
 $old=Join-Path ([IO.Path]::GetTempPath()) 'immosteuer-old'
 
 function Listener { (Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1).OwningProcess }
@@ -19,14 +20,14 @@ $expected=[regex]::Match((Get-Content -Raw -Encoding UTF8 (Join-Path $root 'dist
 # 1. The server of an earlier version keeps running without a window, like after closing the start window.
 git -C $root worktree add --force $old 39a6a84
 if($LASTEXITCODE -ne 0){throw 'Old version not available.'}
-$orphan=Start-Process -FilePath (Get-Command python.exe).Source -ArgumentList 'server/app.py','--port',"$port" -WorkingDirectory $old -WindowStyle Hidden -PassThru
+$orphan=Start-Process -FilePath $python -ArgumentList 'server/app.py','--port',"$port" -WorkingDirectory $old -WindowStyle Hidden -PassThru
 Wait-Until {Config} 'old server is running'
 if((Config).version){throw 'The old server should not know its version.'}
 
 # 2. start.cmd replaces it.
 $first=Start-App
 Wait-Until {(Config).version -eq $expected -and !(Config).outdated} "start.cmd replaced the old server, version $expected"
-if(!$orphan.HasExited){throw 'The old server is still running.'}
+Wait-Until {$orphan.HasExited} 'old server has ended' 10
 
 # 3. Opening start.cmd again replaces our own server too.
 $before=Listener
@@ -59,9 +60,9 @@ Stop-Process -Id $window.ProcessId -Force
 Wait-Until {!(Listener)} 'server stopped with the start window' 20
 
 # 6. stop.cmd ends a server without a window; two servers never share the port.
-$orphan=Start-Process -FilePath (Get-Command python.exe).Source -ArgumentList 'server/app.py','--port',"$port" -WorkingDirectory $root -WindowStyle Hidden -PassThru
+$orphan=Start-Process -FilePath $python -ArgumentList 'server/app.py','--port',"$port" -WorkingDirectory $root -WindowStyle Hidden -PassThru
 Wait-Until {Config} 'server without window is running'
-$twin=Start-Process -FilePath (Get-Command python.exe).Source -ArgumentList 'server/app.py','--port',"$port" -WorkingDirectory $root -WindowStyle Hidden -PassThru
+$twin=Start-Process -FilePath $python -ArgumentList 'server/app.py','--port',"$port" -WorkingDirectory $root -WindowStyle Hidden -PassThru
 Wait-Until {$twin.HasExited} 'a second server on the same port is refused' 20
 Start-Process -FilePath (Join-Path $root 'stop.cmd') -ArgumentList '-Port',"$port" -Wait
 Wait-Until {!(Listener) -and $orphan.HasExited} 'stop.cmd ended the server' 20

@@ -61,7 +61,7 @@ Auf jeder Seite unten rechts **Assistent** öffnen und eine Frage bzw. Aufgabe e
 Objekte, Buchungen, Einstellungen und Originaldateien liegen verschlüsselt in `data/vault.sqlite3` im Projektordner. Das Passwort bleibt im Browser; ohne Passwort sind die Daten nicht wiederherstellbar.
 
 - **Übernahme aus dem Browser:** Lag der Tresor bisher im Browser, einfach mit dem bisherigen Passwort entsperren. Die App übernimmt Daten und Belege. Danach alles prüfen, eine Sicherung erstellen und erst dann unter **Einstellungen → Frühere Tresor-Kopie im Browser** die alte Kopie löschen.
-- **Automatische Sicherung:** Unter **Einstellungen → Automatische Sicherung konfigurieren** oder über die Aufgabe auf **Start** auf **Ordner wählen …** klicken. Es öffnet sich das Auswahlfenster von Windows, dort kannst du auch einen neuen Ordner anlegen. Nach dem Speichern erstellt die App sofort die erste Sicherung.
+- **Automatische Sicherung:** Unter **Einstellungen → Automatische Sicherung konfigurieren** oder über die Aufgabe auf **Start** auf **Ordner wählen …** klicken. Es öffnet sich das Auswahlfenster von Windows, einen neuen Ordner legst du dort oben links mit **Neuer Ordner** an. Nach dem Speichern erstellt die App sofort die erste Sicherung.
 - **Projektordner:** Jeder Projektordner hat einen eigenen Tresor. Vor dem Löschen, Neuherunterladen oder Bereinigen des Ordners (`git clean -x`) eine Sicherung erstellen oder den Ordner `data/` mitnehmen.
 - **Mehrere Fenster:** Meldet die App eine Änderung in einem anderen Fenster, die Seite neu laden und die letzte Eingabe wiederholen.
 
