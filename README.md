@@ -118,10 +118,10 @@ immosteuer/
 
 ### Branch- und Release-Strategie
 
-- `main`: stabiler, getesteter Stand; derzeit 0.2.6.
+- `main`: stabiler, getesteter Stand; derzeit 0.2.7.
 - `feature/local-ollama`: historischer Arbeitsbranch, bereits per Merge in 0.2.0 enthalten; keine zweite separat gepflegte Hauptversion.
 - `release/0.3.0`: laufende Entwicklung, noch kein stabiles Release. Erst nach Integration und Tests mit einem echten Merge (kein Squash) nach `main` übernehmen.
-- Annotierte Tags `v0.1.0` bis `v0.2.6` markieren die jeweiligen Versionen. Neue Versionen erst nach entsprechender Abnahme taggen. Keine veröffentlichte Historie force-pushen oder überschreiben.
+- Annotierte Tags `v0.1.0` bis `v0.2.7` markieren die jeweiligen Versionen. Neue Versionen erst nach entsprechender Abnahme taggen. Keine veröffentlichte Historie force-pushen oder überschreiben.
 
 - [CHANGELOG.md](CHANGELOG.md) dokumentiert Releases, Funktionen und Einschränkungen.
 - [Git-Historie](docs/GIT-HISTORY.md) ist eine aus lokalen Git-Referenzen generierte Übersicht; siehe `python scripts/git_history.py`.

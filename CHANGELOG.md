@@ -8,6 +8,13 @@ Alle relevanten Änderungen werden hier verständlich beschrieben. Die technisch
 - Optionaler globaler Schnellzugriff, schliessbarer Dialog; Spracheingabe und automatisches Vorlesen zentral in Einstellungen konfigurierbar. Modelle und Wissensbasis nicht mehr auf der Frageseite.
 - Freigegebene Navigationsbefehle werden ueber dieselbe Senden-Schaltflaeche ausgefuehrt.
 
+## [0.2.7] - 2026-12-27 (Rechnungserkennung und Lieferantenauswertung)
+
+- Automatische Layout-Erkennung fuer HORNBACH und GLOBUS hitseller, inkl. Lieferant, Rechnungsdatum, Dokumentreferenzen, Brutto, Netto, Umsatzsteuer und ggf. Vorauszahlung/Restbetrag. Restbetrag ist nicht Rechnungsbetrag; vorhandene Feldwerte werden nicht ueberschrieben.
+- PDF-Textschicht bevorzugt; OCR kann fuer einen Test explizit erzwungen werden. Dokumentdaten bleiben lokale, pruefpflichtige Vorschlaege.
+- Lieferant als separates Buchungsfeld und aufklappbare Ist-Ausgabenstatistik nach Lieferant unter Buchungen; Export ergaenzt.
+- PDF-Textauswertung anhand der zwei bereitgestellten Testrechnungen geprueft. Originale, Kundendaten und reale Referenznummern werden nicht ins Repository uebernommen; Regressionstests verwenden fiktive Werte.
+
 ## [0.2.6] - 2026-12-27 (Sprachabfragen und Fehlerstatus)
 
 - Ersetzt den im Test erkannten Satzanfang "Hier hoch" im lokalen Abfrageparser durch "Wie hoch"; erkennt Strasse/Str. und exakte Adressen, statt unbekannte Adressen als Gesamtportfolio zu interpretieren.
