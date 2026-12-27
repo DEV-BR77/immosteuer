@@ -17,6 +17,7 @@ from urllib.parse import urlsplit
 
 from initial_import import parse_workbook
 from vault_backup import write_backup
+from vault_store import VaultStore, VaultConflict
 from legal_monitor import LegalMonitor
 from legal_review import screen_text, compare_assessment
 from tax_core import calculate as calculate_tax
@@ -29,7 +30,7 @@ DIST = ROOT / "dist"
 OLLAMA_URL = "http://127.0.0.1:11434"
 ALLOWED_MODELS = {"qwen3:4b", "qwen3:8b"}
 MAX_BODY = 13_000_000
-MAX_BACKUP_BODY = 251_000_000  # 250 MB Sicherung (MAX_BACKUP in dist/app.js) plus Umschlag
+MAX_BACKUP_BODY = 251_000_000  # 250 MB Sicherung (MAX_BACKUP in dist/js/vault.js) plus Umschlag
 STOP = set("der die das den dem des ein eine einer eines einem und oder mit für von zu zum zur auf im in am an ist sind was wie kann ich wir uns mir mein meine mich sich bei als auch werden soll bitte".split())
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -279,6 +280,8 @@ def explain_legal_text(model,body):
 
 class Handler(SimpleHTTPRequestHandler):
     server_version='ImmoSteuerLocal/0.2'
+    # Windows kann .js in der Registry als text/plain führen; mit nosniff würde der Browser die Skripte dann ablehnen.
+    extensions_map={**SimpleHTTPRequestHandler.extensions_map,'.js':'text/javascript','.mjs':'text/javascript'}
     def __init__(self,*args,**kwargs):
         super().__init__(*args,directory=str(DIST),**kwargs)
 
@@ -317,6 +320,9 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_json(200,{'backend':True,'ollama':True,'ready':ready,'model':self.server.model,'ocrLocal':local_ocr_ready()})
             except (OSError,ValueError,urllib.error.URLError):
                 self.send_json(200,{'backend':True,'ollama':False,'ready':False,'model':self.server.model,'ocrLocal':local_ocr_ready()})
+        elif path=='/api/vault':
+            try:self.send_json(200,self.server.vault.read())
+            except sqlite3.Error:self.send_json(500,{'error':'Datentresor nicht lesbar.'})
         elif path=='/api/legal-monitor':
             self.send_json(200,self.server.legal_monitor.status())
         elif path=='/api/knowledge':
@@ -330,7 +336,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_json(200,voice_status(self.server.db_path.parent))
         elif path=='/api/config':
             self.send_json(200,{'ocrLocal':local_ocr_ready()})
-        elif path=='/' or path in {'/index.html','/app.js','/style.css','/tax-year-rules.js'} or path.startswith('/vendor/'):
+        elif is_public(path):
             target=Path(self.translate_path(path)).resolve()
             if not target.is_relative_to(DIST.resolve()) or (path!='/' and not target.is_file()):
                 self.send_error(404);return
@@ -341,7 +347,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_HEAD(self):
         if not self.authorized():return
         path=urlsplit(self.path).path
-        if path=='/' or path in {'/index.html','/app.js','/style.css','/tax-year-rules.js'} or path.startswith('/vendor/'):
+        if is_public(path):
             target=Path(self.translate_path(path)).resolve()
             if target.is_relative_to(DIST.resolve()) and (path=='/' or target.is_file()):
                 return super().do_HEAD()
@@ -354,12 +360,22 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_json(415,{'error':'JSON erforderlich.'});return
             length=int(self.headers.get('Content-Length','0'))
             path=urlsplit(self.path).path
-            if not 0<length<=(MAX_BACKUP_BODY if path=='/api/vault/backup' else MAX_BODY):
+            if not 0<length<=(MAX_BACKUP_BODY if path.startswith('/api/vault/') else MAX_BODY):
                 self.send_json(413,{'error':'Anfrage zu groß oder leer.'});return
             body=json.loads(self.rfile.read(length))
             if not isinstance(body,dict):raise ValueError('JSON-Objekt erforderlich')
             if path=='/api/vault/backup':
                 self.send_json(200,write_backup(body))
+            elif path=='/api/vault/save':
+                self.send_json(200,self.server.vault.save(body))
+            elif path=='/api/vault/replace':
+                self.send_json(200,self.server.vault.replace(body))
+            elif path=='/api/vault/file/get':
+                self.send_json(200,self.server.vault.get_file(body))
+            elif path=='/api/vault/file/put':
+                self.send_json(200,self.server.vault.put_file(body))
+            elif path=='/api/vault/file/delete':
+                self.send_json(200,self.server.vault.delete_file(body))
             elif path=='/api/initial-import/preview':
                 result=parse_workbook(body.get('file'))
                 self.send_json(200,{'sheets':result,'counts':{k:len(v) for k,v in result.items()}})
@@ -400,10 +416,15 @@ class Handler(SimpleHTTPRequestHandler):
             elif path=='/api/chat':
                 self.send_json(200,process_chat(self.server.db_path,self.server.seed,self.server.model,body))
             else:self.send_json(404,{'error':'Nicht gefunden.'})
+        except VaultConflict as e:self.send_json(409,{'error':str(e)})
         except (ValueError,TypeError) as e:self.send_json(400,{'error':str(e)})
         except (urllib.error.URLError,TimeoutError,OSError):self.send_json(503,{'error':'Lokaler Ollama-Dienst nicht erreichbar oder Anfrage abgelaufen. Ollama starten und Modell prüfen.'})
         except RuntimeError as e:self.send_json(503,{'error':str(e)})
-        except sqlite3.Error:self.send_json(500,{'error':'Lokale Wissensdatenbank nicht verfügbar.'})
+        except sqlite3.Error:self.send_json(500,{'error':'Lokale Datenbank nicht verfügbar oder Datenträger voll.'})
+
+
+def is_public(path):
+    return path in {'/','/index.html','/style.css','/tax-year-rules.js'} or path.startswith('/vendor/') or re.fullmatch(r'/js/[a-z-]+\.js',path) is not None
 
 
 def local_ocr_ready():
@@ -419,7 +440,7 @@ def main():
     db_path=args.data_dir/'knowledge.sqlite3';init_db(db_path)
     seed=json.loads((ROOT/'server'/'knowledge_seed.json').read_text(encoding='utf-8-sig'))
     with ThreadingHTTPServer(('127.0.0.1',args.port),Handler) as server:
-        server.db_path=db_path;server.seed=seed;server.model=args.model;server.legal_monitor=LegalMonitor(db_path.parent/'legal-monitor.json');server.legal_monitor.start()
+        server.db_path=db_path;server.vault=VaultStore(args.data_dir/'vault.sqlite3');server.seed=seed;server.model=args.model;server.legal_monitor=LegalMonitor(db_path.parent/'legal-monitor.json');server.legal_monitor.start()
         print(f'ImmoSteuer: http://127.0.0.1:{server.server_port} | Modell: {args.model}',flush=True)
         try:server.serve_forever()
         except KeyboardInterrupt:pass

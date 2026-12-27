@@ -98,16 +98,20 @@ Das Modell lernt nicht automatisch durch neue Dokumente. Die Wissensbasis erweit
 
 - Lokaler Server bindet nur an `127.0.0.1`; kein Internet- oder Cloud-KI-Fallback (öffentliche Rechtsquellen separat optional), keine Schlüssel im Code. HTTPS-Webzugriff aus der KI ist nicht eingebaut.
 - Ohne initiale Downloads funktionieren Ollama/PDF/OCR/Sprachmodelle nicht. Im installierten lokalen Modus werden PDF/OCR-Assets aus `dist/vendor` geladen; die ältere, reine statische Demo kann CDNs verwenden.
-- **SQLite** (`data/knowledge.sqlite3`) speichert eigene Wissenseinträge. Modelle/Setup-Konfiguration liegen in `data/`, Dokumente und Buchungsmetadaten weiterhin in Browser-IndexedDB bzw. LocalStorage. In main kein verschlüsselter oder GoBD-konformer Datenbestand; 0.4 entwickelt einen separaten verschlüsselten Tresor, noch nicht produktiv freigegeben. Browserdaten können beim Wechsel des Browserprofils/Ports verloren erscheinen. Export enthält keine Originaldateien.
+- **SQLite**: Buchungen, Stammdaten und Belege liegen verschlüsselt in `data/vault.sqlite3`. Der Browser ver- und entschlüsselt, der lokale Server speichert nur verschlüsselte Werte und kennt das Passwort nicht. Eigene Wissenseinträge liegen unverschlüsselt in `data/knowledge.sqlite3`, Modelle und Konfiguration ebenfalls in `data/`. **Der Ordner `data/` gehört nicht zu Git: Wer den Projektordner löscht oder mit `git clean -x` bereinigt, löscht den Tresor.** Nicht GoBD-zertifiziert, noch nicht produktiv freigegeben. Der CSV-Export enthält keine Originaldateien.
 - Keine realen persönlichen Daten bis zur sicheren Datenhaltung, Backup-/Wiederherstellung, Zugriffskontrolle und Datenschutzprüfung verwenden. Eigene Daten und Modelldownloads sind in `.gitignore` ausgeschlossen.
 - Rechtsänderungen müssen weiterhin manuell geprüft und versioniert eingetragen werden. Die KI kann trotz Kontext falsche Aussagen machen. Keine autonome Anstellung, Umstrukturierung, Forderung oder Mietanpassung.
 
 ## 🧪 Entwicklung und Tests
 
+Die Oberfläche liegt nach Themen getrennt in `dist/js/`; `dist/index.html` legt die Ladereihenfolge fest, `start.js` kommt zuletzt. Ein Build ist nicht nötig.
+
 ```powershell
-node --check dist/app.js
+Get-ChildItem dist/js/*.js | ForEach-Object { node --check $_.FullName }
 node tests/model-test.cjs
 node tests/ui-test.cjs
+node tests/auto-analysis-test.cjs
+node tests/vault-test.cjs
 python -m unittest discover -s tests -p "test_*.py"
 ```
 

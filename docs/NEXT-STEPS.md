@@ -18,6 +18,7 @@ Alle bereits vereinbarten Funktionen gehören zum Umsetzungsumfang. Diese Liste 
 ## 0.4 – Stammdaten, Datentresor und Zahlungen (Entwicklung)
 - Entwickelt und Parser-/Krypto-Logiktests bestanden: XLSX-Import mit Vorschau und Referenz-/Dublettenprüfung; Vermieter, Mieter, Verträge/Vertragspartner; Zuordnung zu Wohnungen; Vorbefüllung von Mietdokumententwürfen.
 - Entwickelt: separater passwortgeschützter lokaler AES-GCM-Datentresor für Browser-Metadaten und Archivdateien, verschlüsselte Sicherung, Wiederherstellung in leeren Tresor, versionierte automatische Sicherung in einen gewählten Ordner bei geöffneter entsperrter App. Keine Freigabe für Echtdaten bis Browsertests, Sicherheitsprüfung, Sicherungs-/Wiederherstellungstest und Migration. Serverseitige Wissensdatenbank noch nicht verschlüsselt; keine serverseitigen persönlichen Daten verwenden.
+- Umgesetzt: Tresor in lokaler SQLite-Datenbank mit Übernahme aus dem Browser, feste Buchungskategorien, Oberfläche in Themen-Dateien. Offen: Abnahme unter Windows, Verschlüsselung der Wissensnotizen.
 - Offen: robuste Stammdatenpflege und Historisierung, Mieterdetail-/Objektverknüpfungen, Serienentwürfe mit Vorschau und Freigabe; kein automatischer Versand.
 - Implementiert und isolierter Browsertest bestanden: EUR-CSV und einfache camt.053-Kontoauszüge, Vorschau, Dublettenprüfung, getrennte verschlüsselte Bankbewegungen und manuelle Zuordnung zu vorhandenen Ist-Buchungen. Offen: weitere Bankformate/Sammelbuchungen, Originaldateiarchivierung, PDF-Kontoauszüge, Soll-/Ist-Abgleich auf Vertragsebene, optionale Bankanbindung nach Bank-/Anbieterprüfung. Kein automatischer Rückstand bei unvollständiger Kontoübersicht.
 
@@ -27,6 +28,14 @@ Alle bereits vereinbarten Funktionen gehören zum Umsetzungsumfang. Diese Liste 
 - Preisvergleiche und Lieferantenstatistik auf Artikelebene; aktuelle externe Preise nur optional mit ausdrücklicher Freigabe.
 - Gesetzesänderungen je Steuerjahr versionieren, Quellen und fachkundige Prüfung; keine pauschalen garantierten Einsparungen.
 - Zusammengefasste, priorisierte Steuerempfehlungen mit Nachweisen, Steuer-/Liquiditätswirkung und ohne doppelte Anrechnung.
+
+## Belege automatisch auslesen (Anforderung vom 27.12.2026)
+- Ziel: Belege werden beim Import ohne Auswahl einer Vorlage ausgelesen. Ein einmal angelernter Lieferant wird beim nächsten Beleg selbst erkannt; Korrekturen werden für diesen Lieferanten gemerkt, ebenso Kategorie, Haus und Fahrzeug als Vorschlag. Übernahme weiterhin erst nach Bestätigung.
+- Stand heute: Texterkennung läuft beim Import automatisch. HORNBACH und GLOBUS sind fest eingebaut, bei anderen Belegen werden nur übliche Bezeichnungen wie „Rechnungsbetrag“ gesucht. Angelernte Vorlagen müssen von Hand gewählt werden und merken sich keinen Lieferanten. Die Kategorie wird nicht vorgeschlagen.
+- Vorgeschlagene Einordnung: eigenes Paket nach Einstieg und Menü, vor Mieterverwaltung und Bankimport.
+
+## Gesamtabnahme – Design und Seitenkonzept
+- Buchung erfassen (Hinweis vom 27.12.2026): Beim manuellen Erfassen gehört der Beleg dazu. Beleg direkt im Dialog hinzufügen oder auswählen, statt ihn vorher getrennt zu archivieren. Einnahme/Ausgabe und Kategorien übersichtlicher führen.
 
 ## Backlog für neue Ideen
 Nur nach der aktuellen Umfangsabgrenzung zusätzlich vereinbarte Erweiterungen hier eintragen.

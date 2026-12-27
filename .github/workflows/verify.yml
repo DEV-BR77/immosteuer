@@ -19,10 +19,11 @@ jobs:
           node-version: '22'
       - name: JavaScript syntax and model tests
         run: |
-          node --check dist/app.js
+          for file in dist/js/*.js; do node --check "$file"; done
           node tests/model-test.cjs
           node tests/ui-test.cjs
           node tests/auto-analysis-test.cjs
+          node tests/vault-test.cjs
       - name: Python backend tests
         run: python -m unittest discover -s tests -p 'test_*.py'
       - name: Git history and event summary

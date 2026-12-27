@@ -1,0 +1,27 @@
+'use strict';
+// Fiktiver Musterbestand und leerer Bestand.
+
+const rentMatrix=[[450,475,500,525],[480,510,550,590],[460,490,530,570],[500,525,560,600],[455,495,540,585],[470,520,565,595],[485,515,545,575],[450,500,550,600]];
+const streetNames=['Lindenstraße 8','Parkweg 12','Gartenstraße 3','Birkenweg 4','Bergstraße 15','Eichenallee 7','Bachstraße 21','Rosenweg 9'];
+function makeDemo(){const d={objects:streetNames.map((name,i)=>({id:String.fromCharCode(97+i),name,units:['WE 01','WE 02','WE 03','WE 04']})),entries:[],docs:[],templates:[],reviews:{},profile:'offen',analysisFacts:{},demoVersion:2};for(let y of [2026,2027])for(let m=1;m<=12;m++)for(let [i,o] of d.objects.entries())for(let [j,u] of o.units.entries())d.entries.push({id:id(),date:`${y}-${String(m).padStart(2,'0')}-01`,object:o.id,unit:u,kind:'Einnahme',category:'Kaltmiete',label:y===2027?'Miete · Planung':'Miete · Muster',amount:rentMatrix[i][j],demo:true,planned:y===2027});addDemoCosts(d);return d}
+function addDemoCosts(d){
+ if(d.demoCostVersion===1)return;
+ d.vehicles=[{id:'demo-pkw',name:'Muster-Pkw',type:'Pkw',purchaseDate:'2025-12-01',price:40000,listPrice:40000,life:6,share:70,demo:true},{id:'demo-werkstatt',name:'Muster-Werkstattwagen',type:'Werkstattwagen (2 Sitze)',purchaseDate:'2025-12-01',price:25000,listPrice:25000,life:9,share:100,demo:true}];
+ function expense(y,m,object,category,label,amount,supplier,vehicleId=''){d.entries.push({id:id(),date:`${y}-${String(m).padStart(2,'0')}-15`,object,unit:'',kind:'Ausgabe',category,label,amount,supplier,vehicleId,demo:true,planned:y===2027})}
+ for(const v of d.vehicles)expense(2025,12,'','Fahrzeuganschaffung',v.name,v.price,'Muster-Autohaus',v.id);
+ for(const y of [2026,2027])for(let m=1;m<=12;m++){
+  for(const [i,o] of d.objects.entries()){
+   expense(y,m,o.id,'Gebäudebetrieb','Allgemeinstrom / Wasser',95+i*7,'Muster-Versorgung');
+   if(m%3===0){expense(y,m,o.id,'Grundsteuer','Grundsteuer',135+i*10,'Muster-Gemeinde');expense(y,m,o.id,'Reparatur','Material / Instandhaltung',180+i*35+m*8,'Muster-Baumarkt')}
+   if(m===1)expense(y,m,o.id,'Versicherung','Gebäudeversicherung',730+i*45,'Muster-Versicherung');
+  }
+  for(const [i,v] of d.vehicles.entries()){
+   expense(y,m,'','Fahrzeug – Kraftstoff','Tankquittung · '+v.name,i?210:180,'Muster-Tankstelle',v.id);
+   if(m===1){expense(y,m,'','Fahrzeug – Versicherung','Jahresversicherung · '+v.name,i?850:1100,'Muster-Versicherung',v.id);expense(y,m,'','Fahrzeug – Kfz-Steuer','Kfz-Steuer · '+v.name,i?220:190,'Muster-Finanzverwaltung',v.id)}
+   if(m===6||m===11)expense(y,m,'','Fahrzeug – Wartung / Reparatur','Werkstatt · '+v.name,i?480:390,'Muster-Werkstatt',v.id);
+  }
+ }
+ d.demoCostVersion=1;
+}
+function canEnrichDemo(d){return d.demoVersion===2&&!d.demoCostVersion&&d.objects.length===8&&d.objects.every((o,i)=>o.name===streetNames[i]&&o.id===String.fromCharCode(97+i)&&o.units.join(',')==='WE 01,WE 02,WE 03,WE 04')&&d.entries.length===768&&d.entries.every(e=>e.demo===true)&&!d.docs.length&&!d.templates.length&&!(d.vehicles||[]).length}
+function emptyPortfolio(){return {master:{},objects:[],entries:[],docs:[],templates:[],vehicles:[],reviews:{},profile:'offen',analysisFacts:{},demoVersion:0}}
