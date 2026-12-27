@@ -54,3 +54,6 @@ assert.strictEqual(glo.fields.Brutto,'59,50');assert.strictEqual(glo.fields.Nett
 const totals=JSON.parse(evalJS(`JSON.stringify(supplierTotals([{kind:'Ausgabe',amount:10,supplier:'Demo A'},{kind:'Ausgabe',amount:15,supplier:'demo a'},{kind:'Ausgabe',amount:600,supplier:'Demo A',planned:true},{kind:'Einnahme',amount:600,supplier:'Demo A'},{kind:'Ausgabe',amount:5}]))`));
 assert.strictEqual(totals[0].total,25);assert.strictEqual(totals[0].count,2);assert.strictEqual(totals[1].total,5);
 console.log('Vendor layouts, deposit vs invoice total, and confirmed supplier expense aggregation OK.');
+
+const supplied=JSON.parse(evalJS(`JSON.stringify(analyzeCSV(parseCSV('Datum;Art;Betrag;Lieferant\\n01.06.2026;Ausgabe;10,00;Demo A'),{date:0,kind:1,amount:2,supplier:3},false).valid[0])`));
+assert.strictEqual(supplied.supplier,'Demo A');

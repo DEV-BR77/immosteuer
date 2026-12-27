@@ -8,6 +8,10 @@ Alle relevanten Änderungen werden hier verständlich beschrieben. Die technisch
 - Optionaler globaler Schnellzugriff, schliessbarer Dialog; Spracheingabe und automatisches Vorlesen zentral in Einstellungen konfigurierbar. Modelle und Wissensbasis nicht mehr auf der Frageseite.
 - Freigegebene Navigationsbefehle werden ueber dieselbe Senden-Schaltflaeche ausgefuehrt.
 
+## [0.2.8] - 2026-12-27 (Lieferanten-CSV)
+
+- Lieferant bleibt optional bei manuellen und belegbasierten Buchungen; CSV-Import erhaelt Lieferantenfelder aus Exporten und anderen Dateien.
+
 ## [0.2.7] - 2026-12-27 (Rechnungserkennung und Lieferantenauswertung)
 
 - Automatische Layout-Erkennung fuer HORNBACH und GLOBUS hitseller, inkl. Lieferant, Rechnungsdatum, Dokumentreferenzen, Brutto, Netto, Umsatzsteuer und ggf. Vorauszahlung/Restbetrag. Restbetrag ist nicht Rechnungsbetrag; vorhandene Feldwerte werden nicht ueberschrieben.
