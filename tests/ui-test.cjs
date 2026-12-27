@@ -36,3 +36,12 @@ assert(unknown.clarification);assert(!unknown.answer.includes('201.120'));
 const spelling=ask('Wie hoch sind die Einnahmen in der Gartenstrasse 3?');assert(spelling.answer.includes('24.600'));
 evalJS(`aiState.answer=null;aiState.busy=true;renderAIAnswer()`);assert(get('#aiAnswer').textContent.includes('verarbeitet'));evalJS(`aiState.busy=false`);
 console.log('Transcription correction, exact address, unmatched address and new-request status OK.');
+
+// Fictitious fixtures based on public field labels only; no original customer data.
+const horn=JSON.parse(evalJS(`JSON.stringify(parseInvoiceFields('HORNBACH Baumarkt AG Auftragsdatum: 01.01.2020 Rechnungsdatum: 02.01.2020 Auslieferungs-Nr.: 1111122222 Lieferschein/Rechnung Auftrags Nr.: 3333344444 Summe EUR 119,00 geleistete Anzahlung EUR 119,00 Restbetrag EUR 0,00 Brutto Netto MwSt Betrag Summe Lieferschein EUR 119,00 100,00 19,00% 19,00 Verr. Zahlungen EUR -119,00 -100,00 19,00% -19,00'))`));
+assert.strictEqual(horn.fields.Brutto,'119,00');assert.strictEqual(horn.fields.Netto,'100,00');assert.strictEqual(horn.fields.Umsatzsteuer,'19,00');assert.strictEqual(horn.fields.Restbetrag,'0,00');assert(!horn.fields.Rechnungsnummer);
+const glo=JSON.parse(evalJS(`JSON.stringify(parseInvoiceFields('GLOBUS HITSELLER GMBH Beleg (399) ROS 5555555 Liefer-/Rechnungsdatum: 03.01.2020 Bestell-Nr.: X123456 Rechnungsbetrag Brutto 59,50 verrechnetes Guthaben / Vorabzahlung vom 02.01.2020 59,50 Rechnungsbetrag Netto 50,00 Im Endbetrag sind 19,00% Umsatzsteuer ( 9,50 EUR aus 59,50 EUR ) enthalten.'))`));
+assert.strictEqual(glo.fields.Brutto,'59,50');assert.strictEqual(glo.fields.Netto,'50,00');assert.strictEqual(glo.fields.Umsatzsteuer,'9,50');assert.strictEqual(glo.fields.Belegnummer,'ROS 5555555');assert.strictEqual(glo.fields.Vorauszahlungsdatum,'02.01.2020');
+const totals=JSON.parse(evalJS(`JSON.stringify(supplierTotals([{kind:'Ausgabe',amount:10,supplier:'Demo A'},{kind:'Ausgabe',amount:15,supplier:'demo a'},{kind:'Ausgabe',amount:600,supplier:'Demo A',planned:true},{kind:'Einnahme',amount:600,supplier:'Demo A'},{kind:'Ausgabe',amount:5}]))`));
+assert.strictEqual(totals[0].total,25);assert.strictEqual(totals[0].count,2);assert.strictEqual(totals[1].total,5);
+console.log('Vendor layouts, deposit vs invoice total, and confirmed supplier expense aggregation OK.');

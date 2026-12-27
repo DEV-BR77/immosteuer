@@ -2,6 +2,13 @@
 
 Alle relevanten Änderungen werden hier verständlich beschrieben. Die technische Historie und Branch-/Merge-Referenzen werden über `python scripts/git_history.py` aus Git generiert; GitHub Actions protokolliert die auslösenden Push-/PR-Ereignisse separat.
 
+## [0.2.7] - 2026-12-27 (Rechnungserkennung und Lieferantenauswertung)
+
+- Automatische Layout-Erkennung fuer HORNBACH und GLOBUS hitseller, inkl. Lieferant, Rechnungsdatum, Dokumentreferenzen, Brutto, Netto, Umsatzsteuer und ggf. Vorauszahlung/Restbetrag. Restbetrag ist nicht Rechnungsbetrag; vorhandene Feldwerte werden nicht ueberschrieben.
+- PDF-Textschicht bevorzugt; OCR kann fuer einen Test explizit erzwungen werden. Dokumentdaten bleiben lokale, pruefpflichtige Vorschlaege.
+- Lieferant als separates Buchungsfeld und aufklappbare Ist-Ausgabenstatistik nach Lieferant unter Buchungen; Export ergaenzt.
+- PDF-Textauswertung anhand der zwei bereitgestellten Testrechnungen geprueft. Originale, Kundendaten und reale Referenznummern werden nicht ins Repository uebernommen; Regressionstests verwenden fiktive Werte.
+
 ## [0.2.6] - 2026-12-27 (Sprachabfragen und Fehlerstatus)
 
 - Ersetzt den im Test erkannten Satzanfang "Hier hoch" im lokalen Abfrageparser durch "Wie hoch"; erkennt Strasse/Str. und exakte Adressen, statt unbekannte Adressen als Gesamtportfolio zu interpretieren.
