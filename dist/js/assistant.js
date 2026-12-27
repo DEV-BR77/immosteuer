@@ -23,6 +23,7 @@ function openQuickAssistant(){if(quickOpen||!assistantPrefs().quick)return;quick
 const PAGE_PROMPTS={
  'Dokument anlernen':['Welche Angaben fehlen bei diesem Beleg?','Welche Kategorie passt zu diesem Beleg?'],
  'Dokumente':['Welche Rechnungen sind noch nicht gebucht?'],
+ 'Mieteingänge':['Wer hat seine Miete noch nicht bezahlt?'],
  'Kontoauszüge':['Welche Buchung passt zu den offenen Bewegungen?'],
  'Buchungen':['Wie hoch sind die Einnahmen pro Haus?','Wie hoch sind die Ausgaben pro Haus?'],
  'Häuser':['Wie hoch sind die Einnahmen pro Haus?','Welche Angaben fehlen bei meinen Häusern?'],
@@ -35,7 +36,8 @@ const pagePrompts=()=>PAGE_PROMPTS[page]||[letsProperty()?'Wie hoch sind die Ein
 function pageFocus(){
  if(page==='Dokument anlernen')return current?{beleg:current.name,felder:Object.fromEntries(current.fields.filter(f=>f.value).map(f=>[f.name,f.value])),fehlende_felder:current.fields.filter(f=>!f.value).map(f=>f.name),moegliche_kategorien:CATEGORIES.Ausgabe,text:docText.slice(0,4000)}:{};
  if(page==='Dokumente')return{rechnungen_ohne_buchung:data.docs.filter(d=>!d.generated&&d.type==='Rechnung'&&!data.entries.some(e=>e.docId===d.id)).slice(0,20).map(d=>({name:d.name,datum:docDate(d)}))};
- if(page==='Kontoauszüge')return{offene_bewegungen:(data.bankRows||[]).filter(r=>!r.entryId&&r.date.startsWith(year)).slice(0,10).map(r=>({datum:r.date,text:r.label,partei:r.party,betrag:r.cents/100,moegliche_buchungen:bankCandidates(r).slice(0,3).map(e=>`${e.date} ${name(e.object)} ${e.unit||''} ${e.label} ${euro(e.amount)}`)}))};
+ if(page==='Mieteingänge')return{fehlende_mieten:lateRents(rentSafe()).slice(0,20).map(m=>({mieter:rentWho(rentContract(m.tenancyId)),monat:m.month,offen:m.openCents/100}))};
+ if(page==='Kontoauszüge')return{offene_bewegungen:(data.bankRows||[]).filter(r=>!bankRowDone(r)&&r.date.startsWith(year)).slice(0,10).map(r=>({datum:r.date,text:r.label,partei:r.party,betrag:r.cents/100,moegliche_buchungen:bankCandidates(r).slice(0,3).map(e=>`${e.date} ${name(e.object)} ${e.unit||''} ${e.label} ${euro(e.amount)}`)}))};
  if(page==='Häuser')return{haeuser_ohne_vermieter:data.objects.filter(o=>!o.ownerId).map(o=>o.name),haeuser_ohne_wohnungen:data.objects.filter(o=>!o.units.length).map(o=>o.name)};
  if(page==='Steuern sparen')return{empfehlungen:taxTips().map(t=>({titel:t.title,betrag:euro(t.amount),erklaerung:t.text})),abziehbar_geschaetzt:euro(deductible(taxTips())),fehlende_angaben:setupSteps().filter(s=>TAX_STEPS.includes(s.id)&&!stepSettled(s)).map(s=>`${s.title}: ${stepText(s)}`)};
  if(page==='Hinweise')return{hinweise:hints().slice(0,10).map(h=>`${h.title}: ${h.text}`)};

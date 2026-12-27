@@ -252,7 +252,9 @@ var {expectedRent, matchRent} = (() => {
     }
 
     const reversal = /\b(?:ruecklastschrift\w*|lastschriftrueckgabe\w*|rueckbuchung\w*|retoure|storno\w*|rueckgabe)\b/;
-    const excluded = /\b(?:\w*kaution\w*|mietsicherheit|nebenkosten\w*|betriebskosten\w*|nk|bk|heizkosten\w*|darlehen|lohn|gehalt|erstattung|rechnung|strom|geschenk|schadensersatz|moebel|reparatur\w*|urlaub|kaufpreis|zinsen|versicherung\w*|abschlag|nachzahlung)\b/;
+    // „Miete inkl. Nebenkosten“ ist die übliche Monatszahlung. Ohne das Wort Miete bleibt es eine andere Zahlung.
+    const sideCosts = /\b(?:nebenkosten(?:vorauszahlung\w*)?|betriebskosten(?:vorauszahlung\w*)?|nk|bk|heizkosten(?:vorauszahlung\w*)?|abschlag)\b/g;
+    const excluded = /\b(?:\w*kaution\w*|mietsicherheit|nebenkosten\w*|betriebskosten\w*|nk|bk|heizkosten\w*|\w*abrechnung|darlehen|lohn|gehalt|erstattung|rechnung|strom|geschenk|schadensersatz|moebel|reparatur\w*|urlaub|kaufpreis|zinsen|versicherung\w*|abschlag|nachzahlung)\b/;
     const rentWord = /\b(?:miete\w*|mietzahlung\w*|mietzins|monatsmiete\w*|hausmiete|wohnungsmiete|warmmiete|kaltmiete)\b/;
 
     function reconcile(input) {
@@ -319,8 +321,9 @@ var {expectedRent, matchRent} = (() => {
         function uncertain(row, cents, reason) {
             unclear.push({rowId: row.id, cents, reason});
         }
-        function suggest(row, item, cents, confidence, reason) {
+        function suggest(row, item, cents, confidence, reason, returnOf) {
             const proposal = {rowId: row.id, tenancyId: item.tenancyId, month: item.month, cents, confidence, reason};
+            if (returnOf) proposal.returnOf = returnOf;
             suggestions.push(proposal);
             item.suggestedCents = sum(item.suggestedCents, cents);
             if (cents < 0) item.reversalCents = sum(item.reversalCents, -cents);
@@ -329,17 +332,20 @@ var {expectedRent, matchRent} = (() => {
 
         function incoming(row, cents) {
             const label = normalize(row.label);
-            if (excluded.test(label) || reversal.test(label)) {
+            const rental = rentWord.test(label);
+            if (excluded.test(rental ? label.replace(sideCosts, ' ') : label) || reversal.test(label)) {
                 return uncertain(row, cents, 'Der Verwendungszweck weist auf eine andere Zahlung oder eine gemischte Buchung hin.');
             }
             const booking = monthOf(row.date);
             const explicit = purposeMonths(row.label, booking);
             if (!explicit) return uncertain(row, cents, 'Die Monatsangabe ist ungültig oder mehrdeutig.');
-            const {payer, names, units} = identify(row.party, label);
+            // Auch „Anna und Max Muster“ oder „Dr. Anna Muster“ als Zahler nennt den Mieter, bleibt aber zu prüfen.
+            const {payer, names, units} = identify(row.party, (normalize(row.party) + ' ' + label).trim());
             const all = new Set([...payer, ...names, ...units]);
-            const rental = rentWord.test(label);
             if (!all.size) return uncertain(row, cents, 'Es fehlt eine eindeutige Person oder Wohnung. Der Betrag allein reicht nicht.');
-            if (!rental && !explicit.length && !units.size && label) {
+            // Texte wie „Dauerauftrag“ reichen, wenn der Betrag genau der Monatsmiete entspricht.
+            const fullRent = [...payer].some(id => slots.get(slot(id, booking))?.expectedCents === cents);
+            if (!rental && !explicit.length && !units.size && label && !fullRent) {
                 return uncertain(row, cents, 'Der Verwendungszweck enthält keinen erkennbaren Mietbezug.');
             }
             // Bei einem frühen Zahlungseingang für den nächsten Fälligkeitstag
@@ -448,7 +454,7 @@ var {expectedRent, matchRent} = (() => {
                     part.proposal.reason = 'Zu dieser Zahlung liegt eine Rücklastschrift vor. Beide Buchungen zusammen prüfen.';
                 }
                 suggest(row, part.item, -part.cents, 'prüfen',
-                    'Rücklastschrift zur Buchung ' + credit.id + '. Nach Bestätigung wird der Mietbetrag wieder offen.');
+                    'Rücklastschrift zur Zahlung vom ' + credit.date.split('-').reverse().join('.') + '. Nach Bestätigung wird der Mietbetrag wieder offen.', credit.id);
             }
         }
 

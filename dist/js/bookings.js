@@ -42,7 +42,7 @@ const unitSelect=(objectId,value='')=>`<div><label>Wohnung</label><select name="
 const ownerField=value=>owners().length>1?`<div><label>Vermieter, wenn ohne Objekt</label><select name="ownerId">${opts([{value:'',label:'Nicht zugeordnet'},...owners().map(o=>({value:o.id,label:o.name}))],value||'')}</select></div>`:'';
 document.addEventListener('change',e=>{const unit=e.target?.name==='object'&&e.target.form?.elements.unit;if(unit)unit.innerHTML=unitOptions(e.target.value)});
 // Passt eine zugeordnete Kontobewegung nach der Änderung nicht mehr, wird sie wieder offen.
-const releaseBankRow=entry=>{for(const row of data.bankRows||[])if(row.entryId===entry.id)delete row.entryId};
+const releaseBankRow=entry=>{for(const row of data.bankRows||[])if(row.entryId===entry.id||row.id===entry.bankRow)freeRow(row)};
 function entryUI(key,preset={}){
  const old=data.entries.find(e=>e.id===key),e=old||{date:today(),kind:'Einnahme',...preset};
  const more=old?plainButton('delentry:'+old.id,'Löschen','danger')+(old.docId?plainButton('unlinkdoc:'+old.id,'Beleg lösen'):'')+(old.kind==='Ausgabe'&&data.objects.length>1?plainButton('split:'+old.id,'Auf Häuser aufteilen'):''):plainButton('importDoc','Beleg einlesen');

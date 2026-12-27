@@ -27,31 +27,31 @@ assert(evalJS(`localDataAnswer('Zeige Einnahmen für Lindenstraße 8').answer`).
 assert.strictEqual(evalJS(`parseMoney('1.234,56 EUR')`),1234.56);console.log('CSV preview, duplicate prevention, direct data query and German amount conversion OK.');
 
 const rentAnswer=JSON.parse(evalJS(`JSON.stringify(localDataAnswer('Wie hoch sind die Mieteinnahmen?'))`));
-assert(rentAnswer.answer.includes('201.120'));assert(!rentAnswer.answer.includes('Ausgaben'));assert(!rentAnswer.answer.includes('Zahlungssaldo'));assert(!rentAnswer.speech.includes('Gewinn'));
+assert(rentAnswer.answer.includes('199.640'));assert(!rentAnswer.answer.includes('Ausgaben'));assert(!rentAnswer.answer.includes('Zahlungssaldo'));assert(!rentAnswer.speech.includes('Gewinn'));
 const balanceAnswer=JSON.parse(evalJS(`JSON.stringify(localDataAnswer('Wie hoch ist der Zahlungssaldo?'))`));
 assert(balanceAnswer.note.includes('Gewinn'));assert(!balanceAnswer.speech.includes('Gewinn'));
-const monthlyAnswer=evalJS(`localDataAnswer('Wie hoch sind die Mieteinnahmen pro Monat?').answer`);assert(monthlyAnswer.includes('16.760'));
+const monthlyAnswer=evalJS(`localDataAnswer('Wie hoch sind die Mieteinnahmen pro Monat?').answer`);assert(monthlyAnswer.includes('16.636,67'));
 console.log('Targeted rental income, monthly average and separate balance notes OK.');
 
 const ask=q=>JSON.parse(evalJS('JSON.stringify(localDataAnswer('+JSON.stringify(q)+'))'));
 const grouped=ask('Wie hoch sind die Einnahmen pro Haus?');
 assert.strictEqual(grouped.table.rows.length,8);
-assert.strictEqual(grouped.table.rows.reduce((sum,r)=>sum+r.values[0],0),201120);
+assert.strictEqual(grouped.table.rows.reduce((sum,r)=>sum+r.values[0],0),199640);
 const same=ask('Wie hoch sind die Einnahmen dieses Jahr der einzelnen H\u00e4user?');
 assert.deepStrictEqual(same.table.rows,grouped.table.rows);
 const units=ask('Wie hoch sind die Mieteinnahmen je Wohnung?');
-assert.strictEqual(units.table.rows.length,32);assert.strictEqual(units.table.rows.reduce((sum,r)=>sum+r.values[0],0),201120);
+assert.strictEqual(units.table.rows.length,32);assert.strictEqual(units.table.rows.reduce((sum,r)=>sum+r.values[0],0),199640);
 const monthlyGrouped=ask('Wie hoch sind die Mieteinnahmen pro Haus pro Monat?');
-assert.strictEqual(monthlyGrouped.table.rows.reduce((sum,r)=>sum+r.values[0],0),16760);
+assert(Math.abs(monthlyGrouped.table.rows.reduce((sum,r)=>sum+r.values[0],0)-199640/12)<.01);
 const one=ask('Wie hoch sind die Einnahmen je Wohnung f\u00fcr Lindenstra\u00dfe 8?');assert.strictEqual(one.table.rows.length,4);
 evalJS(`aiState.answer=localDataAnswer('Wie hoch sind die Einnahmen pro Haus?');renderAIAnswer()`);assert(get('#aiAnswer').innerHTML.includes('<table>'));assert(get('#aiAnswer').innerHTML.includes('Lindenstra'));assert(!get('#aiSources').innerHTML.includes('Keine passenden Quellenausz'));
 console.log('Eight houses, 32 units, monthly grouping, named object and grouped result markup OK.');
 
 const garden=ask('Hier hoch sind die Einnahmen in der Gartenstra\u00dfe 3.');
-assert(garden.answer.includes('24.600'));assert(!garden.answer.includes('201.120'));
+assert(garden.answer.includes('23.120'));assert(!garden.answer.includes('199.640'));
 const unknown=ask('Wie hoch sind die Einnahmen in der Gartenstra\u00dfe 30?');
-assert(unknown.clarification);assert(!unknown.answer.includes('201.120'));
-const spelling=ask('Wie hoch sind die Einnahmen in der Gartenstrasse 3?');assert(spelling.answer.includes('24.600'));
+assert(unknown.clarification);assert(!unknown.answer.includes('199.640'));
+const spelling=ask('Wie hoch sind die Einnahmen in der Gartenstrasse 3?');assert(spelling.answer.includes('23.120'));
 evalJS(`aiState.answer=null;aiState.busy=true;renderAIAnswer()`);assert(get('#aiAnswer').textContent.includes('verarbeitet'));evalJS(`aiState.busy=false`);
 console.log('Transcription correction, exact address, unmatched address and new-request status OK.');
 

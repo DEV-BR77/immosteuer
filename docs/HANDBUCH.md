@@ -159,6 +159,18 @@ Vorgemerkte Umsätze und Kontostände lässt die App weg. Zeilen, die nicht eind
 
 Vorschau prüfen; Bankreferenz-Dubletten sind gesperrt, mögliche Dubletten einzeln prüfen. Importierte Bewegungen werden als separate Daten im Tresor gespeichert, nicht als Buchungen. Über **Zuordnen** eine bereits erfasste Ist-Buchung mit gleicher Richtung, gleichem Betrag und Datum innerhalb von sieben Tagen bestätigen; Muster- und Planbuchungen sind ausgeschlossen. Zuordnung ist lösbar. Die Originaldatei bitte selbst aufbewahren.
 
+## Mieteingänge
+
+Unter **Finanzen → Mieteingänge** vergleicht die App deine Mietverträge mit den Kontoauszügen.
+
+1. Einen Kontoauszug einlesen und dabei den Zeitraum eintragen, den du bei der Bank ausgewählt hast.
+2. Oben stehen die erkannten Mieten. **Alle sicheren übernehmen** bucht jede Zahlung, bei der Name und Betrag genau passen. Die übrigen einzeln ansehen und **Übernehmen** oder **Passt nicht** wählen.
+3. Darunter steht je Mieter und Monat, ob die Miete da ist.
+
+„Fehlt“ steht nur bei Monaten, die der Kontoauszug vom ersten bis zum letzten Tag abdeckt. Sonst steht dort „Kontoauszug fehlt“. Eine Zahlung, die die App nicht erkennt, ordnest du unter **Kontoauszüge → Zuordnen → Als Miete buchen** selbst zu. Bei einem Ein- oder Auszug mitten im Monat rechnet die App die Miete nicht anteilig aus, dort steht „Prüfen“.
+
+Ändert sich die Miete, trage im Mietvertrag den neuen Betrag und bei **Neue Miete gilt ab** das Datum ein.
+
 ## Rechtsquellen und Bescheide speichern
 
 Unter **Dokumente → Gesetz oder Urteil ablegen** einen öffentlichen Originaltext oder Auszug mit HTTPS-Quellenlink eingeben. Thema, Fundstelle, Rechtsstatus, Gültigkeit und Prüfjahr kontrollieren. Die separate Regelübernahme erfordert bei dokumentiertem Status eine tatsächliche Regelversion und ein Datum; Änderungen werden protokolliert. Unter Dokumente nach Typ Rechtsquelle und per Textsuche nach Themen, Quelle oder Aktenzeichen suchen. Öffnen zeigt den gespeicherten Text; die HTML-Druckvorlage kann im Browser als PDF gespeichert werden. Kein automatischer Volltextabruf und kein amtlich beglaubigtes PDF.

@@ -135,6 +135,13 @@ for (const label of ['Kaution', 'Mietkaution', 'Nebenkosten-Nachzahlung', 'Betri
     assert.equal(result.suggestions.length, 0, label);
     assert.ok(result.unclear[0].reason);
 }
+for (const label of ['Miete + NK', 'Miete inkl. Nebenkosten März 2024', 'Miete und Betriebskosten']) {
+    assert.equal(single({label}).suggestions[0].confidence, 'sicher', label);
+}
+assert.equal(single({label: 'Miete Nebenkostenabrechnung 2023'}).suggestions.length, 0);
+assert.equal(single({label: 'Dauerauftrag'}).suggestions[0].confidence, 'prüfen');
+assert.equal(single({label: 'Dauerauftrag', cents: 5000}).suggestions.length, 0);
+assert.equal(single({party: 'Dr. Fiktiva und Max Prüfwölk', label: 'Miete'}).suggestions[0].confidence, 'prüfen');
 assert.equal(single({party: 'TEST-UNBEKANNT', label: 'Miete'}).suggestions.length, 0);
 const third = {party: 'Test-Jobcenter', label: 'Miete Fiktiva Prüfwölk März 2024'};
 assert.equal(single(third).suggestions[0].confidence, 'prüfen');
@@ -154,6 +161,7 @@ assert.equal(ok({...basic, rows: [row, {...reverse, account: 'ANDERES'}]}).uncle
 assert.equal(ok({...basic, rows: [row, {...row, id: '2'}, reverse]}).unclear.length, 1);
 const recurring = ok({...basic, rows: [row, {...row, label: 'Miete Februar', id: '2'}, reverse]});
 assert.equal(recurring.suggestions.find(s => s.rowId === 'R').month, '2024-03');
+assert.equal(recurring.suggestions.find(s => s.rowId === 'R').returnOf, '1');
 assert.equal(month(recurring, 'A', '2024-02').suggestedCents, 60000);
 const bundle = {...row, label: 'Miete Januar und Februar 2024', cents: 120000, reference: 'TEST-REF'};
 const bundleReturn = {...reverse, label: 'Rücklastschrift TEST-REF', party: '', cents: -120000};
