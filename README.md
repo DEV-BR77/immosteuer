@@ -134,3 +134,14 @@ Ollama, Qwen3 (Apache 2.0), faster-whisper, Piper (GPL-3.0; Lizenz der Stimme se
 
 ### Fehler bei der Offline-Spracherkennung (PyAV)
 Bei Installationen mit faster-whisper 1.2.1 und PyAV 19 kann die Audio-Dekodierung fehlschlagen. Server beenden (Strg+C), im Projektordner ` .\.venv\Scripts\python.exe -m pip install "av>=11,<19" ` ausfuehren und `start.cmd` erneut starten. Die Sprachmodelle muessen nicht erneut geladen werden.
+
+
+## Musterbestand, Fahrzeuge & Steuerempfehlungen (0.2.9)
+
+- **Übersicht:** 8 Musterhäuser mit 32 Wohnungen, 201.120 EUR Jahreskaltmieten und 44.392 EUR beispielhaften Jahresausgaben 2026; 2027 geplant. Kaufzahlungen der fiktiven Fahrzeuge liegen in Dezember 2025.
+- **Fahrzeuge:** Stammdaten, zugeordnete Buchungen und modellhafte lineare AfA/Nutzungsanteile. 40.000 EUR Pkw, 25.000 EUR Werkstattwagen. Bruttolistenpreis, Nutzungsdauer und Privatanteil sind Modellannahmen; keine pauschale Steuerfreiheit für Zweisitzer.
+- **Steuerempfehlungen:** direkt aus dem Cockpit. Prüfstatus, Datenlücken und Quellen; zusätzlich persönliche Sonderausgaben und Arbeitgeberleistungen.
+- **Einstellungen:** „Musterkosten & Fahrzeuge ergänzen“ erscheint nur bei unverändertem reinem Musterbestand ohne eigene Dokumente. „Initial-Reset“ löscht nach Eingabe von RESET lokale Browserdaten einschließlich archivierter Dateien. Kein vollständiges serverseitiges Backup, kein sicherer Löschstandard; bestehende Daten nicht ohne Sicherung löschen.
+- **Erstbefüllung:** [Excel-Stammdatenvorlage](docs/ImmoSteuer-Stammdatenimport.xlsx) lokal ausfüllen. Noch kein vollständiger XLSX-Import; vor produktiven personenbezogenen Daten sichere Speicherung fertigstellen.
+
+[Release-Abgrenzung und Next Steps](docs/NEXT-STEPS.md).
