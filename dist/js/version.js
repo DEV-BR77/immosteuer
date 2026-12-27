@@ -1,6 +1,6 @@
 'use strict';
 // Kennung dieses Stands. Bei jedem Teststand hochzählen; der Server liest dieselbe Datei beim Start.
-const APP_VERSION='0.4.0 · Teststand 6';
+const APP_VERSION='0.4.0 · Teststand 7';
 
 // Meldet, wenn der laufende Server nicht zu den Dateien dieser Oberfläche passt.
 async function checkVersion(){

@@ -20,6 +20,8 @@ Vorlage im Fenster **Aus Excel übernehmen** herunterladen, ausfüllen und dort 
 ## 2. Immobilien verwalten
 Unter **Immobilien → Objekte & Wohnungen** zeigt die Liste je Haus die Zahl der Wohnungen, Einnahmen, erfasste Kosten und Zahlungssaldo. Ein Klick auf eine Spaltenüberschrift sortiert auf- bzw. absteigend. Mit **Wohnungen** öffnet sich ein Detaildialog; mit **Schließen** oder Escape beenden. Häuser/Wohnungen über die jeweiligen Plus-Schaltflächen ergänzen. Hausübergreifende Kosten werden nicht automatisch auf Wohnungen verteilt.
 
+**Mieter** unter **Immobilien → Stammdaten** anlegen: Haus und Wohnung auswählen, Mietbeginn und Miete eintragen. Der Mietvertrag entsteht dabei von selbst. Gibt es für die Wohnung schon einen laufenden Vertrag, fragt die App, ob der neue Mieter dort mit aufgenommen werden soll. Bei einem Mieterwechsel zuerst im alten Vertrag das Mietende eintragen.
+
 ## 3. Dokumentenarchiv, PDF und OCR
 1. **Dokumentenarchiv → PDF / Scan importieren**: PDF oder Bild wählen. PDF-Text wird zuerst verwendet. Bei Bildern oder PDFs ohne Textschicht versucht das Modul OCR für die erste Seite; weitere Seiten können separat ausgelesen werden. Einfache Rechnungsmuster erzeugen Feldvorschläge, die nicht automatisch als korrekt gelten.
 2. Dokumenttyp, Datum, Objekt und erkannte Felder kontrollieren. Originaldatei mit **Beleg archivieren** speichern. Das Original wird verschlüsselt im Datentresor abgelegt; eine Verarbeitung komplexer Tabellen und eRechnungen ist noch nicht zuverlässig.

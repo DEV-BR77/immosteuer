@@ -21,6 +21,8 @@ Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheite
 - Nach dem Neuladen der Seite ist keine neue Passworteingabe nötig. Der Schlüssel liegt dafür nur verpackt im Arbeitsspeicher des lokalen Servers, das Gegenstück nur im geöffneten Browser-Tab. Sperren, Schließen des Tabs, Beenden des Servers oder acht Stunden ohne Neuladen verlangen wieder das Passwort.
 - Excel-Import ergänzt jetzt auch einen gefüllten Bestand. Vorhandene Einträge werden erkannt und nie überschrieben, widersprüchliche IDs gemeldet. Leere Vorlage und ausgefülltes Beispiel gibt es direkt in der App; Fehlermeldungen nennen Reiter und Eintrag.
 - Stammdaten zeigen Namen statt technischer IDs. Beim Mietvertrag wird der Mieter gleich mit ausgewählt.
+- Beim Mieter wählst du Haus und Wohnung direkt aus und trägst Beginn und Miete mit ein; die App legt den Mietvertrag an. Die Liste der Mieter zeigt die Wohnung. Weitere Mieter lassen sich in denselben Vertrag aufnehmen.
+- Beim Anlegen einer Wohnung lässt sich das Haus gleich mit anlegen.
 - Installation: `install.cmd` weist auf eine nicht entpackte ZIP-Datei hin. Der Python-Platzhalter von Windows bricht die Installation nicht mehr ab. Windows-Skripte haben im Download die passenden Zeilenenden.
 
 ### Behoben: Scans (2026-12-27)

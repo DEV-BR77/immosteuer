@@ -90,7 +90,7 @@ function setupSteps(){
   add('Vermieter','Wer vermietet? Name und Anschrift stehen später in deinen Schreiben.',masterRows('Vermieter').length>0,'stepOwner','Vermieter anlegen');
   add('Häuser','Jedes Haus einzeln, zum Beispiel „Lindenstraße 8“.',data.objects.length>0,'addobj','Haus anlegen');
   add('Wohnungen','Welche Wohnungen gibt es in den Häusern?',units>0&&data.objects.every(o=>o.units.length),'stepUnit','Wohnung anlegen');
-  add('Mieter','Wer wohnt in den Wohnungen?',masterRows('Mieter').length>0,'stepTenant','Mieter anlegen');
+  add('Mieter','Wer wohnt in welcher Wohnung? Beginn und Miete kannst du gleich mit eintragen.',masterRows('Mieter').length>0,'stepTenant','Mieter anlegen');
   add('Mietverträge','Wohnung, Mieter, Beginn und Miete. Leere Wohnungen brauchen keinen Vertrag.',units>0&&unitsWithoutContract()===0,'stepContract','Mietvertrag anlegen');
  }
  if(data.audience?.business)add('Fahrzeuge','Nur wenn du ein Fahrzeug für die Vermietung oder das Gewerbe nutzt.',data.vehicles.length>0,'addvehicle','Fahrzeug anlegen');
@@ -113,7 +113,7 @@ function onboardingAction(key){
  const actions={
   storeReal:()=>switchStore(false),demoReset:resetDemo,demoDelete:deleteDemo,demoSplit:moveToDemo,
   stepOwner:()=>editMaster('Vermieter',-1),stepTenant:()=>editMaster('Mieter',-1),stepContract:()=>editMaster('Mietverträge',-1),
-  stepUnit:()=>{const house=data.objects.find(o=>!o.units.length)||data.objects[0];return house?act('unit:'+house.id):notice('Bitte zuerst ein Haus anlegen.')},
+  stepUnit:()=>addUnit(),
   setupHide:()=>{data.setupHidden=true;save();render()},setupShow:()=>{delete data.setupHidden;save();go('Übersicht')}
  };
  if(!actions[key])return false;
