@@ -51,4 +51,9 @@ assert(get('#content').innerHTML.includes('Nächste Aufgaben'));
 assert(run('nextTasks()').some(t=>t.action==='contracts'));
 run('data=emptyPortfolio();data.audience={landlord:true}');assert.strictEqual(run('nextTasks()[0].action'),'objects');
 for(const p of all){run(`go(${JSON.stringify(p)})`);assert.doesNotThrow(()=>JSON.parse(run('aiContext()')),p)}
+// „Aufnehmen“ reagiert auch ohne eingerichtete Spracheingabe und nennt den Grund.
+context.navigator={mediaDevices:{}};
+run(`openQuickAssistant();aiState.voice={}`);run('toggleRecording()');assert(get('#voiceHint').textContent.includes('install.cmd'));
+run('aiState.voice=null');assert(run('recordProblem()').includes('start.cmd'));
+run(`aiState.voice={whisper:'small'}`);assert.strictEqual(run('recordProblem()'),'');
 console.log('menu, audience and task checks passed');

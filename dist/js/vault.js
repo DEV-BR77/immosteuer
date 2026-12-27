@@ -99,7 +99,19 @@ async function deleteLegacy(){
  if(prompt('Der alte unverschlüsselte Bestand samt Belegen wird endgültig gelöscht. Der Tresor bleibt unverändert. Zum Bestätigen LÖSCHEN eingeben.')!=='LÖSCHEN')return;
  try{await deleteBrowserFiles(LEGACY_FILES);localStorage.removeItem(LEGACY);render();notice('Alter unverschlüsselter Bestand gelöscht.')}catch(e){notice('Löschen fehlgeschlagen: '+e.message)}
 }
-function backupConfigUI(){const c=data.backupConfig||{};modal('Automatische verschlüsselte Sicherung',`<div class="fields">${input('directory','Absoluter vorhandener Ordner','text',c.directory||'')}${input('hours','Intervall in Stunden (0 = aus)','number',c.hours??24)}${input('keep','Anzahl Versionen','number',c.keep??7)}</div><p class="muted">Nur solange App und entsperrter Tresor laufen. Bis 100 Versionen; ältere ImmoSteuer-Sicherungen im ausgewählten Ordner werden rotiert. Getrennten Sicherungsordner verwenden.</p>`,f=>{data.backupConfig={directory:String(f.get('directory')),hours:Math.max(0,+f.get('hours')),keep:Math.min(100,Math.max(1,Math.floor(+f.get('keep'))))};backupLast=0;setTimeout(()=>runAutoBackup(true),300)})}
+function backupConfigUI(){
+ const c=data.backupConfig||{};
+ modal('Automatische Sicherung',`<p class="muted">Die App legt regelmäßig eine verschlüsselte Sicherung in diesem Ordner ab, solange sie geöffnet und entsperrt ist. Am besten einen eigenen Ordner auf einem anderen Laufwerk wählen.</p><label for="backupDirectory">Ordner für die Sicherung</label><div class="folder-field"><input id="backupDirectory" name="directory" readonly placeholder="Noch kein Ordner gewählt" value="${esc(c.directory||'')}"><button type="button" class="primary" id="backupChoose">Ordner wählen …</button></div><p class="muted" id="backupHint" aria-live="polite"></p><div class="fields">${input('hours','Alle … Stunden sichern (0 = aus)','number',c.hours??24)}${input('keep','So viele Sicherungen behalten','number',c.keep??7)}</div><p class="muted">Ältere ImmoSteuer-Sicherungen in diesem Ordner werden automatisch gelöscht, andere Dateien bleiben unberührt.</p>`,f=>{data.backupConfig={directory:String(f.get('directory')).trim(),hours:Math.max(0,+f.get('hours')),keep:Math.min(100,Math.max(1,Math.floor(+f.get('keep'))))};backupLast=0;setTimeout(()=>runAutoBackup(true),300)});
+ const field=$('#backupDirectory'),choose=$('#backupChoose'),hint=$('#backupHint'),submit=$('#modalform button[type=submit]');
+ const check=()=>submit.disabled=!field.value.trim();
+ field.oninput=check;check();
+ choose.onclick=async()=>{
+  choose.disabled=true;hint.textContent='Das Auswahlfenster ist geöffnet. Dort kannst du auch einen neuen Ordner anlegen.';
+  try{const result=await localApi('/api/folder/choose',{start:field.value},620000);if(result.directory)field.value=result.directory;hint.textContent=''}
+  catch(e){hint.textContent=e.message+(e.status===503?' Du kannst den Ordner hier eintragen, zum Beispiel D:\\Sicherung\\ImmoSteuer. Er muss schon vorhanden sein.':'');if(e.status===503)field.readOnly=false}
+  finally{choose.disabled=false;check()}
+ };
+}
 async function runAutoBackup(force=false){const c=data.backupConfig;if(!vaultKey||!c?.directory||backupBusy||(!force&&(!c.hours||Date.now()-backupLast<c.hours*3600000)))return;backupBusy=true;try{const result=await localApi('/api/vault/backup',{directory:c.directory,keep:c.keep,backup:await makeVaultBackup()},120000);backupLast=Date.now();notice('Sicherung gespeichert: '+result.filename)}catch(e){backupLast=Date.now();notice('Automatische Sicherung fehlgeschlagen: '+e.message)}finally{backupBusy=false}}
 async function restoreVaultUI(){
  if(!isInitialEmpty())return notice('Nur einen leeren Tresor wiederherstellen; vorher aktuelle Sicherung erstellen.');

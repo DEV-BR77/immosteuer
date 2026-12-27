@@ -2,10 +2,18 @@
 // Spracheingabe und Vorlesen.
 
 let recording=null,recordStream=null,recordTimer=null,voiceAudio=null;
-async function voiceControls(){try{const v=await localApi('/api/voice/status');if(!assistantActive()||!assistantPrefs().voice)return;const prefs=data.voicePrefs||{};aiState.voice={whisper:v.whisperModels.includes(prefs.whisper)?prefs.whisper:v.whisperModels[0],piper:v.piperVoices.includes(prefs.piper)?prefs.piper:v.piperVoices[0],device:prefs.device==='cuda'?'cuda':'cpu'};$('#voiceRecord').disabled=!aiState.voice.whisper||!navigator.mediaDevices;$('#voiceRead').disabled=!aiState.voice.piper;$('#voiceSummary').disabled=!aiState.voice.piper;$('#voiceHint').textContent=!v.stt?'Spracheingabe nicht installiert.':!v.tts?'Sprachausgabe nicht installiert.':''}catch(e){if(assistantActive())$('#voiceHint').textContent='Sprachmodule nicht erreichbar.'}}
+// Der Knopf bleibt anklickbar und nennt den Grund, wenn keine Aufnahme möglich ist.
+function recordProblem(){
+ if(!aiState.voice)return 'Die Sprachmodule sind nicht erreichbar. Bitte start.cmd beenden und neu starten.';
+ if(!aiState.voice.whisper)return 'Die Spracheingabe ist in diesem Ordner noch nicht eingerichtet. Bitte start.cmd beenden und einmal install.cmd ausführen. Fragen kannst du solange eintippen.';
+ if(!navigator.mediaDevices)return 'Dieser Browser gibt kein Mikrofon frei. Bitte Chrome oder Edge über http://127.0.0.1 verwenden.';
+ return '';
+}
+async function voiceControls(){aiState.voice=null;try{const v=await localApi('/api/voice/status');if(!assistantActive()||!assistantPrefs().voice)return;const prefs=data.voicePrefs||{};aiState.voice={whisper:v.whisperModels.includes(prefs.whisper)?prefs.whisper:v.whisperModels[0],piper:v.piperVoices.includes(prefs.piper)?prefs.piper:v.piperVoices[0],device:prefs.device==='cuda'?'cuda':'cpu'};$('#voiceRecord').disabled=false;$('#voiceRead').disabled=!aiState.voice.piper;$('#voiceSummary').disabled=!aiState.voice.piper;$('#voiceHint').textContent=recordProblem()||(v.tts?'Zum Sprechen auf „Aufnehmen“ klicken.':'Vorlesen ist noch nicht eingerichtet. Dafür einmal install.cmd ausführen.')}catch(e){if(assistantActive()){$('#voiceRecord').disabled=false;$('#voiceHint').textContent=recordProblem()}}}
 
 async function toggleRecording(){
- if(!assistantActive()||!assistantPrefs().voice||!aiState.voice?.whisper)return;
+ if(!assistantActive()||!assistantPrefs().voice)return;
+ const problem=recordProblem();if(problem){$('#voiceHint').textContent=problem;notice(problem);return}
  if(recording?.state==='recording'){recording.stop();return}
  const epoch=assistantEpoch,button=$('#voiceRecord');let stream;button.disabled=true;
  try{
@@ -16,7 +24,7 @@ async function toggleRecording(){
    catch(e){if(assistantActive()&&epoch===assistantEpoch)$('#voiceHint').textContent=e.message}
    finally{if(assistantActive()&&epoch===assistantEpoch)button.disabled=false}
   };rec.start();button.disabled=false;button.textContent='Aufnahme beenden';$('#voiceHint').textContent='Mikrofon aktiv · maximal 60 Sekunden';recordTimer=setTimeout(()=>{if(rec.state==='recording')rec.stop()},60000);
- }catch(e){stream?.getTracks().forEach(t=>t.stop());if(assistantActive()&&epoch===assistantEpoch){button.disabled=false;$('#voiceHint').textContent='Mikrofon nicht verfügbar oder Berechtigung verweigert.'}}
+ }catch(e){stream?.getTracks().forEach(t=>t.stop());if(assistantActive()&&epoch===assistantEpoch){button.disabled=false;$('#voiceHint').textContent='Mikrofon nicht verfügbar oder nicht erlaubt. Bitte in der Adresszeile des Browsers das Mikrofon freigeben und erneut klicken.'}}
 }
 
 async function speakLocal(text){if(!assistantActive()||!assistantPrefs().voice)return;if(!aiState.voice?.piper)return notice('Sprachausgabe nicht verfügbar.');const epoch=assistantEpoch;if(!text?.trim())return notice('Keine Antwort zum Vorlesen.');try{if(voiceAudio){voiceAudio.pause();voiceAudio=null}$('#voiceHint').textContent='Lokale Sprachausgabe wird vorbereitet …';let r=await localApi('/api/voice/speak',{text:text.slice(0,3500),voice:aiState.voice?.piper},180000);if(!assistantActive()||epoch!==assistantEpoch)return;const bytes=Uint8Array.from(atob(r.audio),c=>c.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:r.mime}));if($('#voicePlayer').dataset.blob)URL.revokeObjectURL($('#voicePlayer').dataset.blob);$('#voicePlayer').dataset.blob=url;$('#voicePlayer').onended=()=>{URL.revokeObjectURL(url);delete $('#voicePlayer').dataset.blob};$('#voicePlayer').src=url;$('#voicePlayer').hidden=false;try{await $('#voicePlayer').play();voiceAudio=$('#voicePlayer');}catch{notice('Drücke Play, um den Ton zu hören.')}$('#voiceHint').textContent='Sprachausgabe lokal erzeugt. Länge maximal 3.500 Zeichen.'}catch(e){if(assistantActive()&&epoch===assistantEpoch)$('#voiceHint').textContent=e.message}}

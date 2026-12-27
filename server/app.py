@@ -17,6 +17,7 @@ from urllib.parse import urlsplit
 
 from initial_import import parse_workbook
 from vault_backup import write_backup
+from folder_dialog import choose_folder
 from vault_store import VaultStore, VaultConflict
 from legal_monitor import LegalMonitor
 from legal_review import screen_text, compare_assessment
@@ -366,6 +367,8 @@ class Handler(SimpleHTTPRequestHandler):
             if not isinstance(body,dict):raise ValueError('JSON-Objekt erforderlich')
             if path=='/api/vault/backup':
                 self.send_json(200,write_backup(body))
+            elif path=='/api/folder/choose':
+                self.send_json(200,{'directory':choose_folder(body.get('start',''))})
             elif path=='/api/vault/save':
                 self.send_json(200,self.server.vault.save(body))
             elif path=='/api/vault/replace':

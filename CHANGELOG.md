@@ -16,6 +16,8 @@ Alle relevanten Änderungen werden hier verständlich beschrieben. Die technisch
 - Beim ersten Entsperren fragt die App, was zutrifft: angestellt, private Vermietung, gewerbliche Vermietung oder Gewerbe. Mehrere Antworten sind möglich, „Alles anzeigen“ blendet nichts aus. Änderbar unter Einstellungen → Mein Profil. Seiten mit vorhandenen Daten bleiben immer sichtbar.
 - Sechs Menüpunkte (Start, Immobilien, Geld, Belege, Steuern, Einstellungen) statt zwölf; die bisherigen Seiten sind Unterseiten.
 - Der Menüpunkt KI-Assistent entfällt. Der Assistent öffnet sich auf jeder Seite als Seitenfenster, bleibt beim Seitenwechsel offen, schlägt passende Fragen vor und erhält Angaben zur geöffneten Seite.
+- Automatische Sicherung: Der Ordner wird über das Auswahlfenster von Windows gewählt, dort lässt sich auch ein neuer Ordner anlegen.
+- „Aufnehmen“ erklärt beim Anklicken, warum keine Aufnahme möglich ist und was zu tun ist, statt gesperrt zu sein.
 - Startseite zeigt die nächsten Aufgaben, zum Beispiel fehlende Mietverträge, offene Kontobewegungen und fehlende Sicherung.
 - Steueranalyse zeigt zuerst die drei wichtigsten Prüfpunkte. Zum Profil unpassende Themen werden ausgeblendet und benannt; ein errechneter Vorteil bleibt immer sichtbar.
 
