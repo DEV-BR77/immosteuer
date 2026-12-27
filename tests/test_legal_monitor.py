@@ -18,23 +18,23 @@ def finish(monitor):
 class MonitorTests(unittest.TestCase):
     def test_missing_root_certificate_is_checked_by_windows(self):
         import legal_monitor
-        url=SOURCES['bmf'][1];asked=[]
+        import io
+        url=SOURCES['bmf'][1]
         class Distrusts:
             def open(self,req,timeout=0):raise URLError(ssl.SSLCertVerificationError('unable to get local issuer certificate'))
-        class Works:
-            def open(self,req,timeout=0):
-                import io;return io.BytesIO(RSS)
-        saved=legal_monitor.OPENER,legal_monitor.new_opener,legal_monitor.windows_trusts
+        def security_check(req):raise HTTPError(req.full_url,503,'',None,io.BytesIO(b'<title>Security Check</title>'))
+        saved=legal_monitor.OPENER,legal_monitor.windows_open
         try:
-            for trusted in (False,True):
-                legal_monitor.OPENER=Distrusts();legal_monitor.new_opener=Works
-                legal_monitor.windows_trusts=lambda checked:asked.append(checked) or trusted
-                if trusted:self.assertEqual(fetch(url),RSS)
-                else:
-                    with self.assertRaises(URLError) as caught:fetch(url)
-                    self.assertIn('Sicherheitszertifikat',failure_reason(caught.exception))
-            self.assertEqual(asked,[url,url])
-        finally:legal_monitor.OPENER,legal_monitor.new_opener,legal_monitor.windows_trusts=saved
+            legal_monitor.OPENER=Distrusts()
+            legal_monitor.windows_open=lambda req:io.BytesIO(RSS)
+            self.assertEqual(fetch(url),RSS)
+            legal_monitor.windows_open=lambda req:None
+            with self.assertRaises(URLError) as caught:fetch(url)
+            self.assertIn('Sicherheitszertifikat',failure_reason(caught.exception))
+            legal_monitor.windows_open=security_check
+            with self.assertRaises(ValueError) as caught:fetch(url)
+            self.assertEqual(str(caught.exception),legal_monitor.BROWSER_ONLY)
+        finally:legal_monitor.OPENER,legal_monitor.windows_open=saved
     def test_parser(self):
         self.assertEqual(len(parse_source('rss',SOURCES['bfh'][1],RSS)),1)
         self.assertEqual(len(parse_source('statute',SOURCES['estg-6'][1],STATUTE)),1)

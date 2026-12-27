@@ -15,7 +15,7 @@ Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheite
 - **Reparaturgrenze** steht jetzt mit Zahlen und Beispiel da, auch bevor der Kauf eingetragen ist.
 - **Werkzeug und Möbel** bis 800 € ohne Umsatzsteuer zählen bei Steuern sparen mit. Teurere Anschaffungen nennt die App als nicht enthalten.
 - **Fenster schließen:** Jedes Fenster hat oben rechts ein ×, das beim Scrollen sichtbar bleibt.
-- **Bundesfinanzministerium:** Fehlt Windows ein Zertifikat, lädt Windows es bei der Prüfung jetzt selbst nach. Lässt die Seite keine automatischen Abfragen zu, steht das verständlich dabei.
+- **Bundesfinanzministerium:** Kann die App das Zertifikat der Seite nicht selbst prüfen, übernimmt Windows die Prüfung. Lässt die Seite keine automatischen Abfragen zu, steht das verständlich dabei.
 
 ### Kontoauszüge deiner Bank (2026-12-27)
 

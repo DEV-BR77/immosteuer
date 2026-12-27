@@ -8,7 +8,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, build_opener, ProxyHandler, HTTPRedirectHandler
 from xml.etree import ElementTree as ET
-import hashlib, json, os, re, socket, ssl, subprocess, sys, threading, time
+import hashlib, io, json, os, re, socket, ssl, subprocess, sys, threading, time
 from legal_review import rental_topics, screen_text
 
 SOURCES = {
@@ -41,24 +41,30 @@ class OfficialRedirect(HTTPRedirectHandler):
         target=urlsplit(newurl)
         if target.scheme!='https' or target.hostname not in HOSTS or target.port not in (None,443):raise ValueError('Die Quelle leitet auf eine fremde Adresse weiter.')
         return super().redirect_request(req,fp,code,msg,headers,newurl)
-def new_opener():return build_opener(ProxyHandler({}),OfficialRedirect())
-OPENER=new_opener()
-def windows_trusts(url):
-    """Lässt Windows selbst das Zertifikat prüfen. Windows lädt ein fehlendes Stammzertifikat dabei von Microsoft nach, Python kann das nicht.
+OPENER=build_opener(ProxyHandler({}),OfficialRedirect())
+def windows_open(req):
+    """Holt die Seite über curl.exe aus Windows, das Zertifikate mit Windows selbst prüft.
 
-    Die Prüfung bleibt vollständig: Lehnt Windows die Seite ab, bleibt auch die App bei ihrer Ablehnung."""
+    Windows kennt mehr Stammzertifikate als Python, weil es fehlende bei Microsoft nachschlägt. Die Prüfung bleibt vollständig:
+    Lehnt Windows die Seite ab, liefert curl nichts und die Funktion gibt None zurück. Weiterleitungen folgt sie nicht."""
     curl=Path(os.environ.get('SystemRoot',r'C:\Windows'))/'System32'/'curl.exe'
-    if sys.platform!='win32' or not curl.is_file():return False
-    try:return subprocess.run([str(curl),'--silent','--head','--proto','=https','--noproxy','*','--max-time','20','--output','NUL',url],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=30,creationflags=subprocess.CREATE_NO_WINDOW).returncode==0
-    except (OSError,subprocess.SubprocessError):return False
+    if sys.platform!='win32' or not curl.is_file():return None
+    command=[str(curl),'--disable','--silent','--proto','=https','--noproxy','*','--max-time','20','--max-filesize',str(MAX_BYTES),'--write-out','%{stderr}%{http_code}']
+    for name,value in req.header_items():command+=['--header',f'{name}: {value}']
+    try:done=subprocess.run([*command,req.full_url],stdin=subprocess.DEVNULL,capture_output=True,timeout=30,creationflags=subprocess.CREATE_NO_WINDOW)
+    except (OSError,subprocess.SubprocessError):return None
+    if done.returncode:return None
+    code=int(done.stderr.strip() or 0);body=io.BytesIO(done.stdout)
+    if code!=200:raise HTTPError(req.full_url,code,'',None,body)
+    return body
 def open_checked(req):
-    global OPENER
     try:return OPENER.open(req,timeout=20)
     except HTTPError:raise
     except URLError as error:
-        if not isinstance(error.reason,ssl.SSLCertVerificationError) or not windows_trusts(req.full_url):raise
-    OPENER=new_opener() # liest die Stammzertifikate von Windows neu ein
-    return OPENER.open(req,timeout=20)
+        if not isinstance(error.reason,ssl.SSLCertVerificationError):raise
+        res=windows_open(req)
+        if res is None:raise
+        return res
 def now():return datetime.now(timezone.utc).isoformat()
 def digest(s):return hashlib.sha256(s.encode('utf-8')).hexdigest()
 def clean(s):return ' '.join((s or '').split())
