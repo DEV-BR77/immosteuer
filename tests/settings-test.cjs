@@ -23,7 +23,7 @@ const state=more=>({enabled:true,days:7,running:false,last_attempt:'2026-12-27T1
 const legal=more=>{context.fresh=state(more);run('legalState=fresh');show('Gesetze & Urteile');return get('#legalPage').innerHTML};
 html=legal({enabled:false,last_attempt:null,sources:{}});assert(html.includes('weil die Suche ausgeschaltet ist')&&html.includes('Jetzt einschalten und prüfen'));
 assert(legal({running:true}).includes('Die ersten Meldungen erscheinen gleich hier.'));
-html=legal({sources:{bmf:{status:'Fehlgeschlagen',reason:'Die Seite antwortet mit Fehler 404.'}}});assert(html.includes('BMF – Steuern: nicht erreichbar')&&html.includes('Fehler 404'));
+html=legal({sources:{bmf:{status:'Fehlgeschlagen',reason:'Die Seite antwortet mit Fehler 404.'}}});assert(html.includes('BMF – Steuern</a>: Die App konnte die Seite nicht lesen')&&html.includes('Fehler 404'));
 html=legal({items:[news('alt',{topics:['Grundsteuer'],published:'2026-01-02'}),news('neu',{topics:['Vermietung']}),news('fremd'),news('gelesen',{topics:['Vermietung'],seen:'x'})]});
 assert(html.indexOf('Titel neu')<html.indexOf('Titel alt')&&html.indexOf('Titel fremd')>html.indexOf('Weitere Meldungen (1)'));
 assert.strictEqual(run('legalPending().length'),2);assert(run('nextTasks().some(t=>t.text.startsWith("2 neue Meldungen"))'));
