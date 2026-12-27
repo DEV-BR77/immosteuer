@@ -38,6 +38,13 @@ assert(run('planImport(clash,first.data).conflicts').some(x=>x.includes('H-001')
 // Zwei gleiche Zahlungen innerhalb der Datei sind gewollt.
 run(`twice=copy(example);twice.Buchungen.push({...twice.Buchungen[0],'Buchungs-ID':'B-003'})`);assert.strictEqual(run('planImport(twice).data.entries.length'),3);
 
+// Gegen den Bestand: anderer Lieferant oder andere Belegnummer ist eine eigene Zahlung, ebenso die zweite gleiche Zeile.
+run(`base=planImport(example).data;other=copy(example);other.Buchungen=[{...example.Buchungen[1],'Buchungs-ID':'B-010','Belegreferenz (optional)':'RE-ANDERS'}]`);
+run(`base.entries[1].reference='RE-1'`);assert.strictEqual(run('planImport(other,base).summary.Buchungen.added'),1);
+run(`base.entries[1].reference=''`);assert.strictEqual(run('planImport(other,base).summary.Buchungen.known'),1);
+run(`twice.Buchungen[2]['Buchungs-ID']='B-011'`);assert.strictEqual(run('planImport(twice,planImport(example).data).summary.Buchungen.added'),1);
+assert.strictEqual(run('planImport(twice,planImport(twice).data).summary.Buchungen.added'),0);
+
 // Beispieldaten passen zum Profil.
 assert.strictEqual(run('makeDemo().vehicles.length'),2);assert.strictEqual(run('makeDemo({landlord:true}).vehicles.length'),0);assert.strictEqual(run('makeDemo({landlord:true}).objects.length'),8);
 assert.strictEqual(run('makeDemo({employed:true}).objects.length'),0);assert(run('makeDemo({employed:true}).entries.every(e=>resolveCategory(e.category,e.kind)||CATEGORIES[e.kind].includes(e.category))'));

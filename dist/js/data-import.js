@@ -15,6 +15,8 @@ const IMPORT_TABLES={
  'Buchungen':{id:'Buchungs-ID',refs:{'Haus-ID (optional)':'Häuser','Wohnungs-ID (optional)':'Wohnungen','Fahrzeug-ID (optional)':'Fahrzeuge','Lieferanten-ID (optional)':'Lieferanten'}}
 };
 const entryKey=e=>sameText(e.date,e.object,e.unit,e.kind,e.label,Number(e.amount).toFixed(2),e.vehicleId);
+// Verschiedene Lieferanten oder Belegnummern sind verschiedene Zahlungen. Fehlt die Angabe auf einer Seite, entscheidet der Rest.
+const sameDetail=(a,b)=>!a||!b||sameText(a)===sameText(b),sameEntry=(a,b)=>entryKey(a)===entryKey(b)&&sameDetail(a.supplier,b.supplier)&&sameDetail(a.reference,b.reference);
 const houseRecord=h=>({id:h['Haus-ID'],name:h.Bezeichnung,units:[],ownerId:h['Vermieter-ID']});
 const vehicleRecord=v=>({id:v['Fahrzeug-ID'],name:v.Bezeichnung,type:v.Fahrzeugart,purchaseDate:v.Anschaffungsdatum,price:v['Anschaffungskosten EUR'],listPrice:v['Bruttolistenpreis EUR']||0,life:v['Nutzungsdauer Jahre'],share:v['Einkünftebezogene Nutzung %'],ownerId:v['Vermieter-ID']});
 function entryRecord(b,units,suppliers){const u=units.find(u=>u['Wohnungs-ID']===b['Wohnungs-ID (optional)']);return {id:b['Buchungs-ID'],date:b.Zahlungsdatum,object:b['Haus-ID (optional)']||u?.['Haus-ID']||'',unit:u?.Bezeichnung||'',vehicleId:b['Fahrzeug-ID (optional)'],kind:b.Art,category:importedCategory(b.Kategorie,b.Art),label:b.Beschreibung,amount:b['Betrag EUR'],supplier:suppliers.find(x=>x['Lieferanten-ID']===b['Lieferanten-ID (optional)'])?.['Name / Firma']||'',reference:b['Belegreferenz (optional)']}}
@@ -48,11 +50,12 @@ function planImport(sheets,portfolio=emptyPortfolio()){
  for(const v of next.master['Fahrzeuge'])if(!next.vehicles.some(x=>x.id===v['Fahrzeug-ID']))next.vehicles.push(vehicleRecord(v));
  const names=sheets['Wohnungen'].map(u=>sameText(u['Haus-ID'],u.Bezeichnung));if(new Set(names).size!==names.length)conflicts.push('Wohnungen: Bezeichnungen müssen je Haus eindeutig sein.');
  // Nur gegen den bisherigen Bestand prüfen: Gleiche Zahlungen innerhalb der Datei haben eigene IDs und sind gewollt.
- const existing=new Set(portfolio.entries.map(entryKey)),entryIds=new Set(portfolio.entries.map(e=>e.id));let added=0,known=0;
+ // Jede vorhandene Buchung deckt genau eine Zeile ab.
+ const existing=[...portfolio.entries],entryIds=new Set(portfolio.entries.map(e=>e.id));let added=0,known=0;
  for(const source of sheets['Buchungen']){
   const row={...source};for(const [field,target] of Object.entries(IMPORT_TABLES['Buchungen'].refs))if(row[field])row[field]=ids[target].get(row[field])??row[field];
   const entry=entryRecord(row,next.master['Wohnungen'],next.master['Lieferanten']);
-  if(existing.has(entryKey(entry))){known++;continue}
+  const match=existing.findIndex(e=>sameEntry(e,entry));if(match>=0){existing.splice(match,1);known++;continue}
   if(entryIds.has(entry.id)){conflicts.push(`Buchungen: Die ID ${entry.id} ist schon für eine andere Buchung vergeben.`);continue}
   next.entries.push(entry);added++;
  }
