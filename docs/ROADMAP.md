@@ -4,7 +4,6 @@ Hier steht, was noch dazukommt. Was die App heute kann, beschreibt das [Handbuch
 
 - **Steuern:** Geerbte Häuser, Neubau und Denkmal
 - **Bank:** Sammelbuchungen und auf Wunsch eine direkte Anbindung, die nur lesen darf
-- **Fahrzeuge:** Fahrtenbuch und Vergleich der Abrechnungsarten
 - **Lieferanten und Preise:** Einzelne Rechnungspositionen, elektronische Rechnungen, Preisverlauf
 - **Version 2:** Steuererklärung für Angestellte und Abgabe über ELSTER
 - **Spätere Idee:** Ein eigenes Feintuning des Sprachmodells

@@ -139,3 +139,4 @@ td.num small{display:block;color:var(--muted)}#modalcontent h3{margin:18px 0 8px
 .recovery-code{font:600 19px/1.6 Consolas,ui-monospace,monospace;letter-spacing:.04em;text-align:center;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--subtle);overflow-wrap:anywhere;user-select:all}.stack{display:grid;gap:14px}.stack input{width:100%;max-width:420px}
 .assessment td{white-space:normal;vertical-align:top}.assessment input{min-width:110px;max-width:170px}.assessment small{display:block;color:var(--muted);margin-top:3px}.doc-text{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}
 .note.caution b{color:inherit}
+.tip.off strong,.tip.off small{color:var(--muted)}.setup .toolbar h2{margin:0}

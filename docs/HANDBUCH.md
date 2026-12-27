@@ -153,6 +153,21 @@ Die Seite zeigt, was in diesem Jahr noch möglich ist: Kosten, die im letzten Ja
 ### Vergleiche
 Hier rechnest du Fragen durch: Reparatur sofort oder verteilt abziehen, Hilfe einstellen oder beauftragen, geplante Anschaffung, privat oder gewerblich vermieten und persönliche Abzüge. Das Ergebnis ändert sich beim Tippen. Ein Wechsel der Rechtsform gehört vorher zur Steuerberatung.
 
+### Fahrzeuge
+Die Seite erscheint bei Gewerbe oder sobald ein Fahrzeug angelegt ist. Mit **+ Fahrzeug** trägst du Kauf, Listenpreis und die geschätzte betriebliche Nutzung ein. Kaufpreis, Tanken, Werkstatt, Steuer und Versicherung buchst du unter Finanzen und wählst dabei das Fahrzeug aus.
+
+Je Fahrzeug siehst du, was du auf welchem Weg abziehen kannst:
+
+| Weg | So rechnet die App |
+| --- | --- |
+| 1-%-Regel | Alle Kosten, minus 1 % vom Listenpreis je Monat für private Fahrten. Geht nur über 50 % betrieblicher Nutzung. |
+| Fahrtenbuch | Alle Kosten, minus der private Anteil nach Kilometern. Ohne Fahrten rechnet die App mit deiner Schätzung. |
+| Kilometerpauschale | 0,30 € je betrieblichem Kilometer, das Fahrzeug bleibt privat. Geht bis 50 % betrieblicher Nutzung. |
+
+Den Weg von zu Hause zum Betrieb zieht die App immer nur mit der Entfernungspauschale ab. Bei Elektroautos und Hybriden mit Stecker zählt für den privaten Teil je nach Kaufdatum, Listenpreis und Reichweite nur ein Viertel oder die Hälfte. Umsatzsteuer ist nicht enthalten. 1-%-Regel oder Fahrtenbuch gilt immer für ein ganzes Jahr.
+
+**Fahrtenbuch führen:** Auf **Fahrtenbuch** und dann **+ Fahrt** klicken. Bei betrieblichen Fahrten gehören Ziel und Grund mit dem Namen des Besuchten dazu, bei privaten reicht der Kilometerstand. Trag jede Fahrt spätestens nach sieben Tagen ein. Fehlen Kilometer zwischen zwei Fahrten, zeigt die App die Lücke. **Ändern** und **Streichen** löschen nichts, die alte Fassung bleibt erhalten und steht auch im Ausdruck. Ob das Finanzamt das Fahrtenbuch anerkennt, entscheidet es selbst.
+
 ### Gesetze & Urteile
 Unter **Steuern → Gesetze & Urteile** zeigt die App neue Meldungen von Bundesfinanzministerium, Bundesfinanzhof und Bundesgesetzblatt, dazu Änderungen an wichtigen Gesetzestexten. Mit **Jetzt einschalten und prüfen** geht es los. **Für Vermieter** zeigt nur, was Vermieter betrifft, **Alle Meldungen** den Rest. Passt eine Meldung zu deinen Daten, steht dort **Könnte dich betreffen**. **Lesen** öffnet eine Meldung mit Link zum Original; **In einfachen Worten erklären** fasst sie auf deinem Rechner zusammen. **Beobachtete Gesetzestexte → Ansehen** zeigt je Quelle, wann sie zuletzt gelesen wurde oder warum es nicht ging. Bei einer Entscheidung des Bundesfinanzhofs lädt **Text vom Bundesfinanzhof laden** den Wortlaut. Eine Meldung ändert nie von selbst, wie die App rechnet.
 

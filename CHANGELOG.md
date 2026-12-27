@@ -4,6 +4,18 @@ Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheite
 
 **Aktuell ist Version 0.4.0.** [Herunterladen](https://github.com/DEV-BR77/immosteuer/releases/latest). Vorabversionen zum Testen stehen in der [Liste aller Versionen](https://github.com/DEV-BR77/immosteuer/releases).
 
+## [0.7.0] - 2026-12-27, Vorabversion
+
+**Kurz gesagt:** Die App führt dein Fahrtenbuch und zeigt, auf welchem Weg du für dein Fahrzeug am meisten abziehst.
+
+- **Vergleich je Fahrzeug:** 1-%-Regel, Fahrtenbuch und Kilometerpauschale nebeneinander, jeweils mit Rechenweg. Geht ein Weg bei dir nicht, steht der Grund dabei.
+- **Fahrtenbuch** unter Steuern → Fahrzeuge: Datum, Kilometerstand, Ziel und Grund. Der letzte Kilometerstand steht schon da, frühere Ziele und deine Häuser stehen zur Auswahl. Fehlende Kilometer zeigt die App an.
+- **Änderungen bleiben sichtbar:** Eine geänderte oder gestrichene Fahrt bleibt im Fahrtenbuch erhalten. Das ganze Jahr lässt sich drucken oder als PDF speichern.
+- **Elektro und Hybrid mit Stecker:** Die App rechnet mit dem günstigeren Anteil am Listenpreis und auf Wunsch mit der schnellen Abschreibung für Elektroautos.
+- **Weg zum Betrieb** rechnet die App mit der Entfernungspauschale.
+- **Kauf und Verkauf:** Restwert am Jahresende und Gewinn oder Verlust beim Verkauf.
+- **Geändert:** Bei der 1-%-Regel zählen jetzt alle Monate, in denen du das Fahrzeug hattest, auch nach dem Ende der Abschreibung.
+
 ## [0.6.0] - 2026-12-27, Vorabversion
 
 **Kurz gesagt:** Die App prüft deinen Steuerbescheid und sagt dir, bis wann du Einspruch einlegen kannst.

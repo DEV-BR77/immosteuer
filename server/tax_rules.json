@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-27.7",
+  "version": "2026-12-27.8",
   "sources": {
     "tariff_2024_2025": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/Broschueren_Bestellservice/datensammlung-zur-steuerpolitik-2026.pdf?__blob=publicationFile&channel=MSN&v=8#page=33",
     "tariff_2026": "https://www.gesetze-im-internet.de/estg/__32a.html",
@@ -78,7 +78,10 @@
       "property_tax_relief": "https://www.gesetze-im-internet.de/grstg_1973/__34.html",
       "reserve": "https://www.bundesfinanzhof.de/de/presse/pressemeldungen/detail/noch-kein-steuerabzug-fuer-hausgeldzahlungen-in-die-erhaltungsruecklage",
       "joint_owners": "https://www.gesetze-im-internet.de/ao_1977/__180.html",
-      "payment_date": "https://www.gesetze-im-internet.de/estg/__11.html"
+      "payment_date": "https://www.gesetze-im-internet.de/estg/__11.html",
+      "vehicle_use": "https://www.gesetze-im-internet.de/estg/__6.html",
+      "vehicle_commute": "https://www.gesetze-im-internet.de/estg/__4.html",
+      "electric_depreciation": "https://www.gesetze-im-internet.de/estg/__7.html"
     },
     "depreciation": [
       {
@@ -171,6 +174,86 @@
           "reduced_rent": 87,
           "assets": 42
         }
+      }
+    },
+    "vehicles": {
+      "one_percent_above": 0.5,
+      "must_be_private_below": 0.1,
+      "commute_share": 0.0003,
+      "logbook_days": 7,
+      "commute_rates": [
+        {
+          "until": 2020,
+          "near": 0.3,
+          "far": 0.3
+        },
+        {
+          "until": 2021,
+          "near": 0.3,
+          "far": 0.35
+        },
+        {
+          "until": 2025,
+          "near": 0.3,
+          "far": 0.38
+        },
+        {
+          "until": 9999,
+          "near": 0.38,
+          "far": 0.38
+        }
+      ],
+      "electric": {
+        "from": "2019-01-01",
+        "until": "2030-12-31",
+        "small": 0.25,
+        "large": 0.5,
+        "limits": [
+          {
+            "bought_until": "2023-12-31",
+            "price": 60000
+          },
+          {
+            "bought_until": "2025-06-30",
+            "price": 70000
+          },
+          {
+            "bought_until": "2030-12-31",
+            "price": 100000
+          }
+        ]
+      },
+      "plug_in": {
+        "from": "2019-01-01",
+        "until": "2030-12-31",
+        "share": 0.5,
+        "max_co2": 50,
+        "ranges": [
+          {
+            "bought_until": "2021-12-31",
+            "km": 40
+          },
+          {
+            "bought_until": "2024-12-31",
+            "km": 60
+          },
+          {
+            "bought_until": "2030-12-31",
+            "km": 80
+          }
+        ]
+      },
+      "electric_depreciation": {
+        "from": "2025-07-01",
+        "until": "2027-12-31",
+        "percent": [
+          75,
+          10,
+          5,
+          5,
+          3,
+          2
+        ]
       }
     }
   },

@@ -6,7 +6,7 @@ const PAGES={
  'Häuser':()=>objectsUI(),'Mieter':()=>tenantsUI(),'Nebenkosten':()=>chargesUI(),'Schreiben':()=>lettersUI(),
  'Buchungen':()=>bookingsUI(),'Kontoauszüge':()=>bankUI(),'Mieteingänge':()=>rentUI(),'Auswertung':()=>reportsUI(),
  'Dokumente':()=>archiveUI(),'Dokument anlernen':()=>learnUI(),
- 'Steuern sparen':()=>taxUI(),'Anlage V':()=>formUI(),'Spielraum':()=>marginUI(),'Vergleiche':()=>comparisonsUI(),'Persönliche Abzüge':()=>personalUI(),'Bescheide':()=>assessmentsUI(),'Gesetze & Urteile':()=>legalUI(),'Fahrzeuge':()=>vehiclesUI(),
+ 'Steuern sparen':()=>taxUI(),'Anlage V':()=>formUI(),'Spielraum':()=>marginUI(),'Vergleiche':()=>comparisonsUI(),'Persönliche Abzüge':()=>personalUI(),'Bescheide':()=>assessmentsUI(),'Gesetze & Urteile':()=>legalUI(),'Fahrtenbuch':()=>logbookUI(),'Fahrzeuge':()=>vehiclesUI(),
  'Stammdaten':()=>masterDataUI()
 };
 // Unterseiten ohne eigenen Reiter nennen ihren Namen selbst, sonst steht oben der Menüpunkt.
@@ -33,7 +33,7 @@ const ACTIONS={
   try{await replaceVault(emptyPortfolio());current=null;letterDraft=null;go(startPage());notice('Alles gelöscht. Du kannst neu beginnen.')}catch(e){notice('Löschen fehlgeschlagen: '+e.message)}
  },
  addvehicle:()=>editVehicle(''),editvehicle:v=>editVehicle(v),
- delvehicle:v=>{if(data.entries.some(e=>e.vehicleId===v))return notice('Zu diesem Fahrzeug gibt es noch Buchungen. Entferne dort zuerst das Fahrzeug.');if(confirm('Fahrzeug löschen?')){data.vehicles=data.vehicles.filter(x=>x.id!==v);save();render()}},
+ delvehicle:v=>{if(logbookOf(v,true).length)return notice('Zu diesem Fahrzeug gibt es ein Fahrtenbuch. Hebe es auf und trag beim Fahrzeug das Verkaufsdatum ein.');if(data.entries.some(e=>e.vehicleId===v))return notice('Zu diesem Fahrzeug gibt es noch Buchungen. Entferne dort zuerst das Fahrzeug.');if(confirm('Fahrzeug löschen?')){data.vehicles=data.vehicles.filter(x=>x.id!==v);save();render()}},
  addobj:()=>addHouse(),unitNumbers:v=>unitNumbers(v),unit:v=>addUnit(v),categoryReview:()=>categoryReviewUI(),addentry:()=>entryUI(''),editentry:v=>entryUI(v),
  unlinkdoc:v=>{if(!confirm('Den Beleg von dieser Buchung lösen? Beide bleiben erhalten.'))return;const e=data.entries.find(x=>x.id===v);if(e)delete e.docId;closeModal();save();render()},
  delentry:v=>{const x=data.entries.find(e=>e.id===v);if(!x||!confirm(`Diese Buchung löschen? ${showDate(x.date)}, ${x.label}, ${euro(x.amount)}`))return;releaseBankRow(x);data.entries=data.entries.filter(e=>e!==x);closeModal();save();render()},
@@ -57,7 +57,7 @@ const ACTIONS={
 };
 async function act(action){
  const [key,...rest]=action.split(':'),value=rest.join(':');
- if([onboardingAction,setupAction,taxAction,formAction,assessmentAction,hintsAction,marginAction,legalAction,rentAction,letterAction,chargeAction,modelAction].some(handle=>handle(key,value)))return;
+ if([onboardingAction,setupAction,taxAction,formAction,assessmentAction,vehicleAction,logbookAction,hintsAction,marginAction,legalAction,rentAction,letterAction,chargeAction,modelAction].some(handle=>handle(key,value)))return;
  if(PAGE_ACTIONS[key])return go(PAGE_ACTIONS[key]);
  await ACTIONS[key]?.(value);
 }

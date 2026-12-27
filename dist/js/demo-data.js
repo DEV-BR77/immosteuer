@@ -63,7 +63,17 @@ function addDemoCosts(d){
    if(m===6||m===11)expense(y,m,'','Fahrzeug – Wartung / Reparatur','Werkstatt · '+v.name,i?480:390,'Muster-Werkstatt',v.id);
   }
  }
+ d.logbook=demoTrips('demo-pkw');
  d.demoCostVersion=1;
+}
+// Ein Jahr Fahrtenbuch: jede Woche eine geschäftliche Runde und ein paar private Kilometer.
+function demoTrips(vehicleId){
+ const trips=[];let km=1240;
+ for(let week=0;week<51;week++){
+  const day=new Date(Date.UTC(2026,0,5+week*7)).toISOString().slice(0,10),add=(kind,length,place='',reason='')=>{trips.push({id:id(),vehicleId,date:day,kind,startKm:km,endKm:km+length,place,reason,createdAt:day+'T18:00:00.000Z',demo:true});km+=length};
+  add('business',170+week%5*18,`${streetNames[week%streetNames.length]} und zurück`,week%3?'Mieter treffen, Haus kontrollieren':'Handwerker einweisen');add('private',55+week%4*12);
+ }
+ return trips;
 }
 function canEnrichDemo(d){return d.demoVersion===2&&!d.demoCostVersion&&d.objects.length===8&&d.objects.every((o,i)=>o.name===streetNames[i]&&o.id===String.fromCharCode(97+i)&&o.units.join(',')==='WE 01,WE 02,WE 03,WE 04')&&d.entries.length===768&&d.entries.every(e=>e.demo===true)&&!d.docs.length&&!d.templates.length&&!(d.vehicles||[]).length}
 function emptyPortfolio(){return {master:{},objects:[],entries:[],docs:[],templates:[],vehicles:[],reviews:{},profile:'offen',analysisFacts:{},demoVersion:0}}
