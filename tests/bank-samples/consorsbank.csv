@@ -1,0 +1,7 @@
+TEST;TEST-KONTO;01.03.2024
+
+
+
+0,00;EUR;01.03.2024
+Buchung ;Valuta;Sender / Empfänger;IBAN;BIC;Buchungstext;Verwendungszweck;Betrag;Währung
+29.02.2024;01.03.2024;TEST-A;;;Lastschrift;Test;-1.234,56;EUR

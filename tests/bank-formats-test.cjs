@@ -13,6 +13,9 @@ const expected = (party = 'TEST-A', label = 'Test', cents = -123456, reference =
     ({date: '2024-02-29', cents, label, party, reference});
 
 const samples = [
+    ['consorsbank', 'Consorsbank', expected()],
+    ['targobank', 'TARGOBANK', expected(''), expected('', 'Test', 123456)],
+    ['trade-republic', 'Trade Republic', expected('TEST-A', 'Test', -123456, 'TEST-REF')],
     ['1822direkt', '1822direkt', expected('TEST-A', 'Test Teil 2')],
     ['sparkasse', 'Sparkasse', expected('TEST-A', 'Test; "A"\nTeil 2')],
     ['volksbank', 'Volksbank / Sparda-West / GLS', expected()],
@@ -70,6 +73,23 @@ function rejects(input, reason) {
     assert.ok(result.errors.length);
     assert.match(result.errors[0], reason);
 }
+const tr = sample('trade-republic');
+assert.deepEqual(parse(tr.replace('-1234.56', '-1234.560000')), parse(tr));
+rejects(tr.replace('-1234.56', '-1234.560001'), /Betrag/);
+assert.deepEqual(parse(tr.replaceAll(';', ',').replace('value_date,', '').replaceAll('2024-03-01,', '')), parse(tr));
+rejects(tr.replace('-1234.56;;;EUR', '-1234.56;;-2;EUR'), /Zeile 2: .*Steuer/);
+rejects(tr.replace('-1234.56;;;EUR', '-1234.56;-1;;EUR'), /Gebühren/);
+rejects(tr.replace('CASH', 'UNBEKANNT'), /Kategorie/i);
+rejects(tr.replace('payment_reference', ''), /Überschriften/);
+rejects(tr.replace('EUR;;;;', 'EUR;;USD;;'), /EUR/);
+rejects(sample('consorsbank').replace('-1.234,56;EUR', '-1.234,56;CHF'), /Zeile 7: .*EUR/);
+const targo = sample('targobank').split(/\r?\n/)[0];
+rejects(targo.replace('-1234,56;', '-1234,56;2'), /Soll und Haben/);
+rejects(targo.replace('-1234,56', '1.234'), /eindeutig/);
+rejects(targo.replace('29.02.2024', '31.02.2024'), /Buchungstag/);
+rejects(targo.replace('DE00000000000000000000', 'TEST'), /Überschriften/);
+assert.deepEqual(parse(targo.replace(';;;;', ';;;')).rows, [expected('')]);
+assert.deepEqual(parse(targo.replace(';;;;', ';;;;;')).rows, [expected('')]);
 for (const amount of ['1.234', '1,234', '12.34,56', '1,234.56', '', '1e3', '--1', '0', '90071992547409.92']) {
     rejects(header + '29.02.24;Test;' + amount + ';EUR', /^Zeile 2: .*betrag/i);
 }

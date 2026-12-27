@@ -72,6 +72,14 @@ function readBankFile(bytes) {
     // Die Signaturen verwenden nur dokumentierte Spalten. Gleiche Layouts
     // identifizieren ein Exportformat, nicht zwingend das kontoführende Institut.
     function identify(has) {
+        // https://github.com/Ralphovi/ofxstatement-consorsbank/blob/master/src/ofxstatement_consorsbank/plugin.py
+        if (has('Buchung', 'Valuta', 'Sender / Empfänger', 'Verwendungszweck', 'Betrag', 'Währung')) return 'Consorsbank';
+        // https://planfolio.io/blog/trade-republic-export-transactions-csv
+        // https://github.com/portfolio-performance/portfolio/tree/master/name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/traderepublic
+        if (has('datetime', 'date', 'category', 'type', 'amount', 'currency', 'transaction_id',
+            'payment_reference', 'counterparty_name', 'fee', 'tax')) return 'Trade Republic';
+        // Unvollständige Depotexporte dürfen nicht als allgemeine Bank-CSV durchlaufen.
+        if (has('datetime', 'category', 'type', 'amount')) return '';
         // https://smartkontoauszug.de/blog/sparkasse-csv-export
         if (has('Buchungstag', 'Begünstigter/Zahlungspflichtiger', 'Betrag', 'Verwendungszweck')) return 'Sparkasse';
         // https://smartkontoauszug.de/blog/dkb-csv-export
@@ -133,8 +141,40 @@ function readBankFile(bytes) {
         }
     }
 
+    // https://github.com/nicolettas-muggelbude/RechnungsFee/tree/main/vorlagen/bank-csv
+    // targobank-duesseldorf.csv und -variation.csv zeigen sieben Felder.
+    // https://github.com/Notausstieg0309/MoneyWatch/blob/master/src/moneywatch/import_plugins/targobank.py
+    // Auch sechs Felder mit signiertem Betrag. Das eigene Konto dient nur als Strukturmerkmal.
+    function readTargo() {
+        let width;
+        for (const {fields, start, invalid} of records(';')) {
+            const [day, label, amount] = fields;
+            const account = fields[fields.length - 1];
+            const structure = [6, 7, 8].includes(fields.length) &&
+                /^(?:DE\d{20}|'DE\d{20}')$/.test(account) &&
+                fields.slice(fields.length === 7 ? 4 : 3, -1).every(field => !field);
+            if (!width) {
+                if (!structure || !/^\d{2}\.\d{2}\.\d{4}$/.test(day)) return;
+                width = fields.length;
+            }
+            try {
+                if (invalid || !structure || width !== fields.length) throw Error('Abweichender TARGOBANK-Zeilenaufbau.');
+                if (/^(?:RESERV|VORGEMERKT|SALDO\b|KONTOSTAND\b)/i.test(label)) continue;
+                const credit = width === 7 ? fields[3] : '';
+                if (amount && credit) throw Error('Soll und Haben sind gleichzeitig belegt.');
+                const cents = money(amount || credit);
+                if (width === 7 && (credit ? cents < 0 : cents > 0)) throw Error('Betragsvorzeichen passt nicht zu Soll oder Haben.');
+                if (!cents) throw Error('Der Buchungsbetrag darf nicht null sein.');
+                rows.push({date: bookingDate(day), cents, label, party: '', reference: ''});
+            } catch (error) {
+                errors.push('Zeile ' + start + ': ' + error.message);
+            }
+        }
+        if (width) return {format: 'TARGOBANK', rows, errors};
+    }
+
     const table = findTable();
-    if (!table) return unknown('Keine passende Überschriftenzeile gefunden. Bitte CSV-Format und Anführungszeichen prüfen.');
+    if (!table) return readTargo() || unknown('Keine passende Überschriftenzeile gefunden. Bitte CSV-Format und Anführungszeichen prüfen.');
     const {format, headers, iterator} = table;
     function positions(...names) {
         const keys = names.map(key);
@@ -147,7 +187,6 @@ function readBankFile(bytes) {
     }
 
     function bookingDate(value) {
-        if (format === 'Revolut') value = value.replace(/ [0-2]\d:[0-5]\d:[0-5]\d$/, '');
         const match = /^(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})$/.exec(value);
         if (match) {
             const [, day, month, year] = match;
@@ -187,13 +226,18 @@ function readBankFile(bytes) {
             throw Error('Die Währung ist nicht eindeutig zugeordnet.');
         }
         const currency = currencies.length === 2 ? amount + 1 : currencies[0];
-        const party = column('Begünstigter/Zahlungspflichtiger', 'Name Zahlungsbeteiligter', 'Auftraggeber/Empfänger',
+        const tradeRepublic = format === 'Trade Republic';
+        const party = tradeRepublic ? column('counterparty_name') :
+            column('Begünstigter/Zahlungspflichtiger', 'Name Zahlungsbeteiligter', 'Auftraggeber/Empfänger', 'Sender / Empfänger',
             'Partner Name', 'Payee', 'Begünstigter/Auftraggeber', 'Empfänger/Zahlungspflichtiger', 'Absender/Empfänger',
             'Zahlungsempfänger', 'Counterparty name', 'Auftraggeber/Begünstigter', 'Name', 'Zahlungspartner',
             'Empfänger/Auftraggeber Name');
         const payer = column('Zahlungspflichtige*r', 'Auftraggeber');
         const recipient = column('Zahlungsempfänger*in', 'Empfänger');
-        const reference = column('Bankreferenz', 'Buchungsreferenz', 'Transaktions-ID', 'TransaktionsID', 'Transaction ID', 'AccountServicerReference');
+        const reference = column('Bankreferenz', 'Buchungsreferenz', 'Transaktions-ID', 'TransaktionsID', 'Transaction ID', 'AccountServicerReference', 'transaction_id');
+        const category = tradeRepublic ? column('category') : undefined;
+        const payment = tradeRepublic ? column('payment_reference') : undefined;
+        const tax = tradeRepublic ? column('tax') : undefined;
         const purpose = column('Verwendungszweck', 'Vorgang/Verwendungszweck', 'Payment Reference',
             'Reference', 'Description', 'Buchungsdetails', 'Umsatzinformation', 'Remittance Information');
         const description = column('Beschreibung');
@@ -202,7 +246,7 @@ function readBankFile(bytes) {
         const status = positions('Status', 'Info', 'State', 'Umsatzart', 'Umsatztyp', 'Vorgang', 'Transaktionstyp', 'Buchungstext');
         const fee = column('Fee');
         const state = column('State');
-        const original = column('Original Currency', 'Ursprungswährung');
+        const original = column('Original Currency', 'Ursprungswährung', 'original_currency');
         const hvbParty = positions('Empfänger 1', 'Empfänger 2');
         const split = debit !== undefined || credit !== undefined;
         if (split && (debit === undefined || credit === undefined || sign !== undefined)) {
@@ -220,7 +264,9 @@ function readBankFile(bytes) {
                 if (row[amount] && money(row[amount]) !== value) throw Error('Betrag widerspricht Soll oder Haben.');
                 return value;
             }
-            const value = money(row[amount]);
+            // Trade Republic schreibt sechs Nachkommastellen. Nur vollständige Cent übernehmen.
+            const raw = tradeRepublic ? row[amount].replace(/(\.\d{2})0000$/, '$1') : row[amount];
+            const value = money(raw);
             if (sign === undefined) return value;
             const code = row[sign].toUpperCase();
             if (!['S', 'H'].includes(code)) throw Error('Für Soll/Haben muss S oder H eingetragen sein.');
@@ -241,18 +287,25 @@ function readBankFile(bytes) {
                 if (markers.some(v => pending.test(v) || balance.test(v))) continue;
                 if (balance.test(row[purpose]) && !row[party]) continue;
                 if (row.length !== headers.length) throw Error('Die Spaltenzahl stimmt nicht mit der Überschrift überein.');
+                if (tradeRepublic) {
+                    if (['TRADING', 'CORPORATE_ACTION'].includes(row[category])) continue;
+                    if (row[category] !== 'CASH') throw Error('Unbekannte Transaktionskategorie bei Trade Republic.');
+                    if (row[tax] && money(row[tax]) !== 0) throw Error('Gesonderte Steuer bitte vor dem Import prüfen.');
+                }
                 if (format === 'Revolut' && row[state].toUpperCase() !== 'COMPLETED') throw Error('Unbekannter Buchungsstatus.');
                 if ((currency !== undefined && row[currency].toUpperCase() !== 'EUR') ||
                     (row[original] && row[original].toUpperCase() !== 'EUR')) throw Error('Nur Umsätze in EUR sind zulässig.');
-                if (fee !== undefined && money(row[fee]) !== 0) throw Error('Gesonderte Gebühren bitte vor dem Import prüfen.');
-                const day = bookingDate(row[date]);
+                if (fee !== undefined && (!tradeRepublic || row[fee]) && money(row[fee]) !== 0) {
+                    throw Error('Gesonderte Gebühren bitte vor dem Import prüfen.');
+                }
+                const day = bookingDate(format === 'Revolut' ? row[date].replace(/ [0-2]\d:[0-5]\d:[0-5]\d$/, '') : row[date]);
                 const cents = readAmount(row);
                 if (!cents) throw Error('Der Buchungsbetrag darf nicht null sein.');
                 const join = indices => indices.map(i => row[i]).filter(Boolean).join(' ');
                 const directional = payer !== undefined && recipient !== undefined;
                 const other = directional ? (cents < 0 ? recipient : payer) : (payer ?? recipient);
                 const name = row[party] || join(hvbParty) || row[other] || '';
-                const label = row[purpose] || join(parts) || row[description] || row[booking] || '';
+                const label = row[payment] || row[purpose] || join(parts) || row[description] || row[booking] || '';
                 rows.push({date: day, cents, label, party: name, reference: row[reference] || ''});
             } catch (error) {
                 errors.push('Zeile ' + start + ': ' + error.message);
