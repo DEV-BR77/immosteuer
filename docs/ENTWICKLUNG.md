@@ -6,14 +6,14 @@ Technische Angaben für alle, die an ImmoSteuer mitarbeiten. Für die Nutzung re
 
 | Branch | Zweck |
 |---|---|
-| `main` | Freigegebener Stand, derzeit 0.2.10. Der grüne Knopf **Code → Download ZIP** liefert immer diesen Branch. |
-| `release/0.4.0` | Laufende Entwicklung. Enthält alles aus 0.3.0. Geht erst nach der gemeinsamen Freigabe nach `main`. |
+| `main` | Freigegebener Stand, derzeit 0.4.0 |
+| `release/0.4.0` | Entwicklungsbranch von 0.4.0, in `main` enthalten |
 | `claude/…` | Arbeitsbranch für den jeweils offenen Pull Request |
 | `release/0.3.0`, `feature/local-ollama` | Vollständig in `release/0.4.0` enthalten, werden nicht mehr weitergeführt |
 
 - Jedes Paket bekommt einen eigenen Pull Request gegen den Entwicklungsbranch, mit Tests und einem Eintrag in [CHANGELOG.md](../CHANGELOG.md). README und Handbuch werden im selben Pull Request angepasst.
-- Tags `v0.1.0` bis `v0.2.10` markieren die Versionen. Neue Tags erst nach der Freigabe. Veröffentlichte Historie nicht überschreiben.
-- `dist/js/version.js` enthält die sichtbare Version und wird bei jedem Teststand erhöht.
+- **Veröffentlichen:** Version in `dist/js/version.js` ohne Zusatz eintragen (z. B. `0.4.1`), Text unter `.github/release-notes/v0.4.1.md` anlegen, nach `main` mergen. `release.yml` baut `ImmoSteuer.zip`, installiert und bedient genau diese Datei auf einem frischen Windows und veröffentlicht sie nur, wenn alles klappt. Dabei entsteht auch der Tag.
+- Stände zum Testen tragen einen Zusatz, z. B. `0.4.1 · Teststand 1`, und werden nicht veröffentlicht. Veröffentlichte Historie nicht überschreiben.
 - [GIT-HISTORY.md](GIT-HISTORY.md) ist ein Auszug aus Git (`python scripts/git_history.py`).
 
 ## Aufbau
@@ -41,7 +41,7 @@ Get-ChildItem tests/*-test.cjs | ForEach-Object { node $_.FullName }
 python -m unittest discover -s tests -p "test_*.py"
 ```
 
-GitHub Actions führt diese Tests bei jedem Push aus. Unter Windows prüft es zusätzlich Start, Ersetzen und Beenden des Servers (`tests/windows-start-test.ps1`) und bei Änderungen an der Einrichtung eine frische Installation samt Sprache und Ollama (`tests/windows-ollama-test.ps1`). Mikrofon, NVIDIA-GPU und Live-Abrufe amtlicher Quellen müssen auf einem echten Rechner geprüft werden.
+GitHub Actions führt diese Tests bei jedem Push aus. Unter Windows prüft es zusätzlich Start, Ersetzen und Beenden des Servers (`tests/windows-start-test.ps1`) und bei Änderungen an der Einrichtung eine frische Installation samt Sprache und Ollama (`tests/windows-ollama-test.ps1`). `release.yml` bedient die fertige ZIP-Datei zusätzlich im Browser (`tests/first-use-check.cjs`). Mikrofon, NVIDIA-GPU und Live-Abrufe amtlicher Quellen müssen auf einem echten Rechner geprüft werden.
 
 ## Optionen für Installation und Start
 

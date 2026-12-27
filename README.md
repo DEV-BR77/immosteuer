@@ -26,11 +26,11 @@ Beim ersten Start wählst du aus, was auf dich zutrifft. Die App zeigt dann nur,
 
 **Du brauchst:** Windows 10 oder 11 (64 Bit), Edge, Chrome oder Firefox, etwa 10 GB freien Speicherplatz und für die Einrichtung Internet. Empfohlen sind 16 GB Arbeitsspeicher. Programmieren musst du nicht.
 
-1. Auf dieser Seite oben auf den grünen Knopf **Code** klicken, dann auf **Download ZIP**.
+1. Die [neueste Version](https://github.com/DEV-BR77/immosteuer/releases/latest) öffnen und unten auf **ImmoSteuer.zip** klicken. Oder gleich hier: [ImmoSteuer.zip herunterladen](https://github.com/DEV-BR77/immosteuer/releases/latest/download/ImmoSteuer.zip).
 2. Rechtsklick auf die heruntergeladene Datei, dann **Alle extrahieren …**. Bitte nicht direkt aus der ZIP-Datei starten.
 3. Im neuen Ordner **`install.cmd`** doppelklicken. Zeigt Windows einen blauen Schutzhinweis, auf **Weitere Informationen** und dann **Trotzdem ausführen** klicken.
 4. Warten. Die Einrichtung lädt mehrere GB, je nach Internetverbindung dauert das eine Weile. Danach öffnet sich die App im Browser.
-5. **Demo ansehen** oder **Mit meinen Daten starten** wählen. Die App führt dich weiter.
+5. **Demo ansehen** oder **Mit meinen Daten starten** wählen. Bei eigenen Daten legst du ein Passwort fest und bekommst einen Wiederherstellungsschlüssel. Bitte ausdrucken oder speichern. Danach führt dich die App durch die Einrichtung.
 
 **Ab dem zweiten Mal:** `start.cmd` doppelklicken und das Startfenster offen lassen. Zum Beenden das Fenster schließen oder `stop.cmd` doppelklicken.
 
@@ -50,11 +50,13 @@ Python, [Ollama](https://ollama.com/download/windows) mit dem Sprachmodell Qwen3
 |---|---|
 | **Start** | Die Zahlen des Jahres, der nächste Schritt und die wichtigsten Hinweise |
 | **Hinweise** | Was du beachten solltest, wo du sparen kannst und welche neuen Urteile zu deinen Häusern passen |
-| **Immobilien** | Häuser mit Kaufdaten und Darlehen, Wohnungen, Mieter und Mietverträge, dazu Entwürfe für Mahnung, Mietanpassung und Zahlungsvereinbarung |
-| **Finanzen** | Einnahmen und Ausgaben suchen, filtern und sortieren, Import aus CSV, Kontoauszüge vieler Banken zum Abgleichen, Auswertung je Haus und Kostenart |
+| **Immobilien** | Häuser mit Kaufdaten und Darlehen, Wohnungen, Mieter und Mietverträge. Nebenkostenabrechnung und fertige Schreiben: Zahlungserinnerung, Mieterhöhung, Ratenzahlung |
+| **Finanzen** | Einnahmen und Ausgaben suchen, filtern und sortieren, Import aus CSV, Kontoauszüge vieler Banken einlesen. Die App erkennt Mieteingänge und zeigt, welche Miete fehlt. Auswertung je Haus und Kostenart |
 | **Dokumente** | Rechnungen, Bescheide und Verträge als PDF oder Scan einlesen. Die App erkennt Lieferanten wieder und schlägt die Buchung vor. |
 | **Steuern** | Was du dieses Jahr abziehst und dadurch sparst, mit Rechenweg. Was noch möglich ist, Vergleichsrechnungen, Steuerbescheide, neue Gesetze und Urteile |
-| **Einstellungen** | Vermieter und Profil, Sicherung, Daten, Assistent und Sprache, Rechtsquellen |
+| **Einstellungen** | Vermieter und Profil, Sicherung, Daten, Passwort, Assistent, Sprache und KI-Modelle, Rechtsquellen, Aktualisierung |
+
+![Erkannte Mieteingänge aus dem Kontoauszug](docs/bilder/mieteingaenge.png)
 
 - **Demo und eigene Daten** sind getrennt. Links über dem Menü schaltest du um.
 - **Excel-Import:** Stammdaten in eine [Vorlage](docs/ImmoSteuer-Stammdatenimport.xlsx) eintragen und auf einmal übernehmen. Ein [ausgefülltes Beispiel](docs/ImmoSteuer-Stammdatenimport-Beispiel.xlsx) liegt bei.
@@ -87,7 +89,7 @@ Welche Version läuft, steht in der App links oben unter dem Namen.
 ## 🔐 Daten und Sicherheit
 
 - Deine Daten bleiben auf deinem Rechner. Internet braucht die App nur für die Einrichtung, für zusätzliche Modelle und, wenn du es einschaltest, für amtliche Rechtsquellen.
-- Buchungen, Stammdaten und Belege sind mit deinem Passwort verschlüsselt. **Ohne Passwort lassen sie sich nicht wiederherstellen.** Bewahre es sicher auf.
+- Buchungen, Stammdaten und Belege sind mit deinem Passwort verschlüsselt. Vergisst du es, hilft dein Wiederherstellungsschlüssel. **Ohne Passwort und ohne Schlüssel sind die Daten verloren.** Bewahre beides sicher und getrennt vom Rechner auf.
 - Die Demo und eigene Wissensnotizen sind nicht durch dein Passwort geschützt. Dort bitte nichts Persönliches eintragen.
 - **Wer den Projektordner löscht, löscht auch seine Daten.** Richte deshalb die automatische Sicherung auf einem anderen Laufwerk ein.
 - Die App verschickt nichts und ändert keine Buchung von selbst. Steuerliche Hinweise und KI-Antworten können falsch sein und müssen geprüft werden.
@@ -99,6 +101,7 @@ Welche Version läuft, steht in der App links oben unter dem Namen.
 | Problem | Lösung |
 |---|---|
 | Die Installation bricht ab | Meldung lesen und `install.cmd` noch einmal starten. Fehlt `winget`, zuerst den [App-Installer](https://apps.microsoft.com/detail/9nblggh4nns1) aus dem Microsoft Store installieren. |
+| Passwort vergessen | Auf der Anmeldeseite **Passwort vergessen?** anklicken und den Wiederherstellungsschlüssel eingeben. |
 | Die App öffnet sich nicht | `stop.cmd`, danach `start.cmd` doppelklicken. |
 | „Port ist belegt“ | Eingabeaufforderung im Ordner öffnen und `start.cmd -Port 18765 -RememberPort` eingeben. |
 | Der Assistent ist nicht bereit | Im Assistenten auf **Prüfen** klicken. Ein Ollama-Fenster ist nicht nötig, die App startet Ollama selbst. |
@@ -110,13 +113,13 @@ Mehr dazu im [Handbuch](docs/HANDBUCH.md#fehlerbehebung).
 
 ## 🗺️ Geplante Ausbaustufen
 
-- **Mieterverwaltung:** Erwartete und bezahlte Miete je Vertrag. Fehlt etwas, liegt die Zahlungserinnerung fertig ausgefüllt bereit.
+- **Steuererklärung:** Werte fertig sortiert zum Übertragen in die Anlage V
+- **Steuerbescheide:** Den Bescheid mit einer eigenen Rechnung vergleichen
+- **Steuern:** Geerbte Häuser, Häuser mit mehreren Eigentümern, Neubau und Denkmal
 - **Bank:** Sammelbuchungen und auf Wunsch eine direkte Anbindung, die nur lesen darf
-- **Steuern:** Geerbte Häuser, Häuser mit mehreren Eigentümern, Neubau und Denkmal, Prüfung von Steuerbescheiden
 - **Fahrzeuge:** Fahrtenbuch und Vergleich der Abrechnungsarten
 - **Lieferanten und Preise:** Einzelne Rechnungspositionen, elektronische Rechnungen, Preisverlauf
-- **Zugang:** Schlüssel für ein vergessenes Passwort
-- **Version 2:** Steuererklärung für Angestellte
+- **Version 2:** Steuererklärung für Angestellte und Abgabe über ELSTER
 - **Spätere Idee:** Ein eigenes Feintuning des Sprachmodells
 
 ---
