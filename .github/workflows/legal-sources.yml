@@ -1,0 +1,17 @@
+name: Official legal sources
+on:
+  pull_request:
+    paths: ['server/legal_monitor.py', 'tests/legal_sources_check.py', '.github/workflows/legal-sources.yml']
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Read every source once
+        run: python tests/legal_sources_check.py

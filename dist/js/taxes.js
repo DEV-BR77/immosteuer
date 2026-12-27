@@ -71,7 +71,7 @@ function taxUI(){
  C.innerHTML=`<div class="setup">${head}${data.objects.length>1?`<div class="actions">${objfilter()}</div>`:''}${tips.length?`<div class="card">${tips.map(tipRow).join('')}</div>`:''}
  ${gaps.length?`<div class="card"><h2>Dafür fehlt noch etwas</h2><ol>${gaps.map(s=>stepRow(s)).join('')}</ol></div>`:''}
  ${tips.length?`<label class="step-choice">Was spart das an Steuern?<small>Dein persönlicher Steuersatz auf den letzten verdienten Euro. Die Ersparnis ist eine grobe Schätzung.</small><select id="taxRate">${opts(choices,rate||'')}</select></label>`:''}
- <details class="advanced"><summary>Für Fortgeschrittene${unreadAnalysis()?` (${unreadAnalysis()} neue Hinweise)`:''}</summary><div class="advanced-links"><p>${btn('scenario','Szenarien vergleichen')}<small>Verschiedene Annahmen nebeneinander durchrechnen</small></p><p>${btn('analysisOpen','Ausführliche Steueranalyse')}<small>Alle Prüfpunkte, Steuerbescheid abgleichen, neue Gesetze und Urteile</small></p></div></details></div>`;
+ <details class="advanced"><summary>Für Fortgeschrittene${unreadAnalysis()?` (${unreadAnalysis()} neue Hinweise)`:''}</summary><div class="advanced-links"><p>${btn('scenario','Szenarien vergleichen')}<small>Verschiedene Annahmen nebeneinander durchrechnen</small></p><p>${btn('analysisOpen','Ausführliche Steueranalyse')}<small>Alle Prüfpunkte, Steuerbescheid abgleichen</small></p></div></details></div>`;
  const select=$('#taxRate');if(select)select.onchange=()=>{data.analysisFacts[year]={...facts(),taxRate:select.value};save('Steuersatz geändert');render()};
 }
 

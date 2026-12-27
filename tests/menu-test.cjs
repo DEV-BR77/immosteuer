@@ -10,7 +10,8 @@ const run=code=>vm.runInContext(code,context),same=(a,b)=>assert.deepStrictEqual
 const pages=()=>run('MENU.flatMap(s=>visiblePages(s).map(p=>p.page))');
 
 same(run('MENU.map(s=>s.name)'),['Start','Immobilien','Geld','Belege','Steuern','Einstellungen']);
-const all=['Übersicht','Objekte & Wohnungen','Stammdaten','Mietdokumente','Buchungen','Kontoauszüge','Dokumentenarchiv','Steuern sparen','Fahrzeuge','Einstellungen'];
+const settings=['Mein Profil','Sicherung','Daten','Assistent & Sprache','Rechtsquellen'];
+const all=['Übersicht','Objekte & Wohnungen','Stammdaten','Mietdokumente','Buchungen','Kontoauszüge','Dokumentenarchiv','Steuern sparen','Gesetze & Urteile','Fahrzeuge',...settings];
 
 // Ohne Auswahl und mit „Alles anzeigen“ bleibt jede Seite erreichbar.
 const guided=[all[0],'Einrichtung',...all.slice(1)];
@@ -20,7 +21,7 @@ same(run('analysisFindings().map(x=>x.title)'),JSON.parse(JSON.stringify(run('an
 
 // Angestellte sehen keine leeren Vermieterseiten, vorhandene Daten bleiben immer sichtbar.
 run('data.audience={employed:true}');
-same(pages(),['Übersicht','Buchungen','Kontoauszüge','Dokumentenarchiv','Steuern sparen','Einstellungen']);
+same(pages(),['Übersicht','Buchungen','Kontoauszüge','Dokumentenarchiv','Steuern sparen',...settings]);
 assert(!run('navMarkup()').includes('Immobilien'));
 assert(!run('analysisFindings().map(x=>x.title)').includes('Gewerbesteuer & Strukturwechsel'));
 assert(run('analysisFindings().map(x=>x.title)').includes('Ausgaben & Belegabdeckung'));
@@ -47,7 +48,7 @@ run(`page='Dokument anlernen';renderNavigation()`);assert.strictEqual(get('#sect
 same(run(`['Öffne Geld','Zeige Stammdaten','Öffne Unbekanntes'].map(assistantNavigation)`),['Buchungen','Stammdaten',null]);
 
 // Rechenmodelle erscheinen erst, wenn sie geöffnet sind; das Menü führt zurück.
-run(`go('Steueranalyse')`);same(run('visiblePages(sectionOf(page)).map(p=>p.page)'),['Steuern sparen','Steueranalyse','Szenariorechner','Fahrzeuge']);
+run(`go('Steueranalyse')`);same(run('visiblePages(sectionOf(page)).map(p=>p.page)'),['Steuern sparen','Gesetze & Urteile','Steueranalyse','Szenariorechner','Fahrzeuge']);
 
 // Beispieldaten laden behält die Auswahl; Aufgaben auf der Startseite führen auf vorhandene Seiten.
 run(`data.audience={landlord:true};data.objects[0].units.push('Neu');go('Übersicht')`);

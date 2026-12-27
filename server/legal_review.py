@@ -16,6 +16,19 @@ TOPICS={
  'Gewerbesteuer & Strukturwechsel':r'gewerbesteuer|gewerbesteuerkürzung|rechtsformwechsel|gewstg',
  'Steuerbescheide & Verfahren':r'steuerbescheid|rechtsbehelf|einspruch|nachprüfung|vorläufig|festsetzungsfrist',
 }
+# Woran eine Meldung für Vermieter erkennbar ist. Nur ein Suchwort, keine Aussage zur Rechtslage.
+RENTAL_TOPICS={
+ 'Vermietung':r'vermiet|verpacht|einkunftserzielungsabsicht|§\s*21\b[^.]{0,20}estg',
+ 'Mieter und Mietrecht':r'mietrecht|mietpreis|mieterhöh|mietspiegel|mietverh|wohnraum|betriebskosten|heizkosten|kündigungsschutz',
+ 'Haus und Grundstück':r'grundstück|immobili|gebäude|wohnung|eigenheim',
+ 'Grundsteuer':r'grundsteuer',
+ 'Kauf und Verkauf':r'grunderwerb|privates veräußerungsgeschäft|private veräußerungsgeschäfte|spekulationsfrist|gewerbliche[rn]? grundstückshandel',
+ 'Abschreibung und Reparaturen':r'gebäude-?afa|absetzung(?:en)? für abnutzung|restnutzungsdauer|anschaffungsnah|erhaltungsaufw|denkmal|§\s*7b\b|§\s*7[hi]\b',
+}
+def rental_topics(title,text=''):
+    # Im Titel reicht ein Treffer. Im Text braucht es zwei, sonst zählt jede beiläufige Erwähnung.
+    return [name for name,pattern in RENTAL_TOPICS.items() if re.search(pattern,title,re.I) or len(re.findall(pattern,text,re.I))>1]
+
 ASSESSMENT_FIELDS={
  'rental':'Einkünfte Vermietung/Verpachtung','trade':'Einkünfte Gewerbebetrieb','employment':'Einkünfte nichtselbstständige Arbeit','afa':'Gebäude-AfA','interest':'Schuldzinsen','special':'Sonderausgaben','taxable':'Zu versteuerndes Einkommen','tariff':'Tarifliche Einkommensteuer','assessed':'Festgesetzte Einkommensteuer','prepaid':'Angerechnete Zahlungen','balance':'Abrechnung (Nachzahlung + / Erstattung −)'}
 FLAGS={'Rechtsbehelfsbelehrung':r'rechtsbehelfsbelehrung|einspruch','Vorbehalt der Nachprüfung':r'vorbehalt.{0,30}nachprüfung|§\s*164\b','Vorläufigkeit':r'vorläufig|§\s*165\b','Erläuterungen / Abweichungen':r'erläuterung|abweichung|nicht berücksichtigt','Änderung / Aufhebung':r'änderungsbescheid|geändert|aufgehoben'}

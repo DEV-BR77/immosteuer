@@ -20,8 +20,8 @@ const MENU=[
  {name:'Immobilien',icon:'⌂',pages:[{page:'Objekte & Wohnungen',also:['Haus'],show:letsProperty},{page:'Stammdaten',show:()=>letsProperty()||hasMasterData()},{page:'Mietdokumente',show:letsProperty}]},
  {name:'Geld',icon:'▤',pages:[{page:'Buchungen'},{page:'Kontoauszüge'}]},
  {name:'Belege',icon:'▧',pages:[{page:'Dokumentenarchiv',also:['Dokument anlernen']}]},
- {name:'Steuern',icon:'◈',pages:[{page:'Steuern sparen'},{page:'Steueranalyse',show:advancedTax},{page:'Szenariorechner',show:advancedTax},{page:'Fahrzeuge',show:()=>isAudience('business')||data.vehicles.length>0}]},
- {name:'Einstellungen',icon:'⚙',pages:[{page:'Einstellungen'}]}
+ {name:'Steuern',icon:'◈',pages:[{page:'Steuern sparen'},{page:'Gesetze & Urteile',show:letsProperty},{page:'Steueranalyse',show:advancedTax},{page:'Szenariorechner',show:advancedTax},{page:'Fahrzeuge',show:()=>isAudience('business')||data.vehicles.length>0}]},
+ {name:'Einstellungen',icon:'⚙',pages:['Mein Profil','Sicherung','Daten','Assistent & Sprache','Rechtsquellen'].map(page=>({page}))}
 ];
 const visiblePages=section=>section.pages.filter(p=>!p.show||p.show());
 const isPage=(entry,name)=>entry.page===name||!!entry.also?.includes(name);
@@ -43,8 +43,8 @@ function welcomeUI(){
  };
  next.onclick=()=>finish(readAudience(fields));$('#audienceAll').onclick=()=>finish({});
 }
-const audienceSettings=()=>`<div class="card" id="audienceCard" style="margin-bottom:17px"><h2>Mein Profil</h2><p class="muted">Ohne Auswahl zeigt die App alles. Bereiche mit vorhandenen Daten bleiben immer sichtbar.</p><div id="audienceFields">${audienceFields()}</div></div>`;
-function bindAudienceSettings(){$('#audienceFields').querySelectorAll('[data-audience]').forEach(x=>x.onchange=()=>{data.audience=readAudience($('#audienceFields'));save('Auswahl geändert');renderNavigation()})}
+const audienceSettings=()=>`<div class="card" id="audienceCard"><h2>Dafür nutze ich die App</h2><p class="muted">Die App zeigt dann nur, was dazu passt. Wo schon Daten liegen, bleibt alles sichtbar.</p><div id="audienceFields">${audienceFields()}</div></div>`;
+function bindAudienceSettings(){$('#audienceFields').querySelectorAll('[data-audience]').forEach(x=>x.onchange=()=>{data.audience=readAudience($('#audienceFields'));saveSetting('Auswahl geändert');renderNavigation()})}
 
 // Prüfpunkte, die nur für bestimmte Zielgruppen gelten. Ein errechneter Vorteil wird immer gezeigt.
 const FINDING_AUDIENCE={
@@ -68,6 +68,7 @@ function nextTasks(){
  if(categories)add(plural(categories,'Buchung braucht','Buchungen brauchen')+' eine feste Kategorie.','categoryReview','Kategorien zuordnen');
  if(bank)add(plural(bank,'Kontobewegung ist','Kontobewegungen sind')+' noch nicht zugeordnet.','bankOpen','Kontoauszüge öffnen');
  if(invoices)add(plural(invoices,'Rechnung ist','Rechnungen sind')+' noch nicht gebucht.','archiveOpen','Belege öffnen');
+ const news=legalPending().length;if(news)add(plural(news,'neue Meldung','neue Meldungen')+' zu Gesetzen und Urteilen für Vermieter.','legalOpen','Ansehen');
  if(!guided&&!demoMode&&!backupActive())add('Es läuft keine automatische Sicherung.','vaultBackupConfig','Sicherung einrichten');
  return tasks;
 }
