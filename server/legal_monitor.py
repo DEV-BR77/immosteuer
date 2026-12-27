@@ -8,7 +8,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, build_opener, ProxyHandler, HTTPRedirectHandler
 from xml.etree import ElementTree as ET
-import hashlib, json, os, re, threading, time
+import hashlib, json, os, re, socket, ssl, threading, time
 from legal_review import rental_topics, screen_text
 
 SOURCES = {
@@ -16,10 +16,16 @@ SOURCES = {
     'bfh': ('BFH – Pressemitteilungen', 'https://www.bundesfinanzhof.de/de/news.rss', 'rss'),
     'bfh-urteile': ('BFH – Entscheidungen', 'https://www.bundesfinanzhof.de/de/entscheidungen/entscheidungen-online/', 'decisions'),
     'bgbl': ('Bundesgesetzblatt', 'https://www.recht.bund.de/', 'publication'),
-    **{f'estg-{p}': (f'EStG § {p}', f'https://www.gesetze-im-internet.de/estg/__{p}.html', 'statute') for p in ('4','6','7','7g','9','10','12','21','32a','35a','40')},
+    **{f'estg-{p}': (f'EStG § {p}', f'https://www.gesetze-im-internet.de/estg/__{p}.html', 'statute') for p in ('4','6','7','7b','7g','7h','7i','9','10','11','11a','11b','12','15','21','23','32a','35a','40')},
     **{f'ao-{p}': (f'AO § {p}', f'https://www.gesetze-im-internet.de/ao_1977/__{p}.html', 'statute') for p in ('157','164','165','355')},
-    'ustg-15': ('UStG § 15', 'https://www.gesetze-im-internet.de/ustg_1980/__15.html','statute'),
-    'gewstg-9': ('GewStG § 9','https://www.gesetze-im-internet.de/gewstg/__9.html','statute')
+    'estdv-82b': ('EStDV § 82b', 'https://www.gesetze-im-internet.de/estdv_1955/__82b.html', 'statute'),
+    **{f'ustg-{p}': (f'UStG § {p}', f'https://www.gesetze-im-internet.de/ustg_1980/__{p}.html', 'statute') for p in ('4','9','15','19')},
+    'gewstg-9': ('GewStG § 9','https://www.gesetze-im-internet.de/gewstg/__9.html','statute'),
+    **{f'grstg-{p}': (f'GrStG § {p}', f'https://www.gesetze-im-internet.de/grstg_1973/__{p}.html', 'statute') for p in ('33','34')},
+    'grestg-1': ('GrEStG § 1', 'https://www.gesetze-im-internet.de/grestg_1983/__1.html', 'statute'),
+    **{f'bgb-{p}': (f'BGB § {p}', f'https://www.gesetze-im-internet.de/bgb/__{p}.html', 'statute') for p in ('558','559')},
+    'betrkv-2': ('BetrKV § 2', 'https://www.gesetze-im-internet.de/betrkv/__2.html', 'statute'),
+    'heizkostenv-7': ('HeizkostenV § 7', 'https://www.gesetze-im-internet.de/heizkostenv/__7.html', 'statute')
 }
 # Für Menschen lesbare Seite, wenn die Quelle selbst eine Datei für Programme ist.
 PAGES={'bmf':'https://www.bundesfinanzministerium.de/Web/DE/Themen/Steuern/_VollstaendigeListe/vollstaendige-liste.html','bfh':'https://www.bundesfinanzhof.de/'}
@@ -54,6 +60,11 @@ def iso_date(value):
 def failure_reason(error):
     if isinstance(error,HTTPError) and error.code in (403,429,503):return f'Die Seite nimmt gerade keine Abfragen an (Fehler {error.code}).'
     if isinstance(error,HTTPError):return f'Die Seite antwortet mit Fehler {error.code}.'
+    cause=error.reason if isinstance(error,URLError) else error
+    if isinstance(cause,ssl.SSLCertVerificationError):return 'Das Sicherheitszertifikat der Seite ließ sich auf diesem Rechner nicht prüfen.'
+    if isinstance(cause,TimeoutError):return 'Die Seite hat nicht rechtzeitig geantwortet.'
+    if isinstance(cause,socket.gaierror):return 'Die Adresse der Seite wurde nicht gefunden. Besteht eine Internetverbindung?'
+    if isinstance(cause,ConnectionError):return 'Die Seite hat die Verbindung abgebrochen.'
     if isinstance(error,(TimeoutError,URLError,OSError)):return 'Keine Verbindung zur Seite.'
     if isinstance(error,ET.ParseError):return 'Die Seite liefert kein lesbares Format.'
     return str(error)[:200] if isinstance(error,ValueError) and str(error) else 'Die Seite ließ sich nicht lesen.'
