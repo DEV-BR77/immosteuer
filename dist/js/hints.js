@@ -60,7 +60,7 @@ function newsMatch(x){
 }
 
 // Zinsen vom Konto, die noch nicht gebucht sind. Hat jemand die Jahressumme eingetragen, sind sie darin schon enthalten.
-const unbookedInterest=()=>{const y=today().slice(0,4);return data.objects.some(o=>amountOf(houseYear(o,y).interest))?[]:(data.bankRows||[]).filter(r=>!r.entryId&&r.date.startsWith(y)&&isInterest(r))};
+const unbookedInterest=()=>{const y=today().slice(0,4);return data.objects.some(o=>amountOf(houseYear(o,y).interest))?[]:(data.bankRows||[]).filter(r=>!bankRowDone(r)&&r.date.startsWith(y)&&isInterest(r))};
 function allHints(){
  const list=[],y=today().slice(0,4),add=(group,key,title,text,action,label,more={})=>list.push({group,key,title,text,action,label,...more});
  if(letsProperty()){
@@ -86,7 +86,11 @@ function allHints(){
  }
  const plural=countOf,missingState=letsProperty()&&!setupVisible()?housesWith(o=>!houseRow(o).Bundesland):[];
  const open=openCategories().reduce((n,g)=>n+g.count,0);if(open)add('todo','categories',plural(open,'Buchung braucht','Buchungen brauchen')+' eine feste Kategorie','Erst dann weiß die App, ob eine Ausgabe abziehbar ist.','categoryReview','Zuordnen');
- const interest=new Set(unbookedInterest().map(r=>r.id)),bank=(data.bankRows||[]).filter(r=>!r.entryId&&!interest.has(r.id)).length;if(bank)add('todo','bank',plural(bank,'Kontobewegung ist','Kontobewegungen sind')+' noch offen','Ordne sie einer Buchung zu oder lege eine neue an.','bankOpen','Öffnen');
+ const interest=new Set(unbookedInterest().map(r=>r.id)),rents=letsProperty()&&data.bankRows?.length?rentSafe():{groups:[],months:[]},rentRows=new Set(rents.groups.map(g=>g.row.id)),bank=(data.bankRows||[]).filter(r=>!bankRowDone(r)&&!interest.has(r.id)&&!rentRows.has(r.id)).length;
+ const late=lateRents(rents);
+ for(const tenancy of new Set(late.map(m=>m.tenancyId))){const months=late.filter(m=>m.tenancyId===tenancy),c=rentContract(tenancy);add('watch',`rent:${tenancy}:${months.at(-1).month}`,`${rentWho(c)}: ${euro(months.reduce((n,m)=>n+m.openCents,0)/100)} Miete fehlen`,`Offen für ${listNames(months.map(m=>monthName(m.month)))}.`,'rentOpen','Ansehen',{found:'Mietvertrag und Kontoauszug'})}
+ if(rentRows.size)add('todo','rents',plural(rentRows.size,'Mieteingang ist','Mieteingänge sind')+' erkannt','Mit einem Klick werden sie als Miete gebucht.','rentOpen','Ansehen');
+ if(bank)add('todo','bank',plural(bank,'Kontobewegung ist','Kontobewegungen sind')+' noch offen','Ordne sie einer Buchung zu oder lege eine neue an.','bankOpen','Öffnen');
  const invoices=data.docs.filter(openInvoice);if(invoices.length)add('todo','invoices',plural(invoices.length,'Rechnung ist','Rechnungen sind')+' nicht gebucht',listNames(invoices.map(d=>d.name)),invoices.length===1?'bookdoc:'+invoices[0].id:'invoicesOpen',invoices.length===1?'Buchen':'Ansehen');
  if(letsProperty()&&!setupVisible()){
   if(!data.objects.length)add('todo','house','Es ist noch kein Haus eingetragen','','addobj','Haus anlegen');

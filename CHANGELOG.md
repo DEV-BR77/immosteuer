@@ -8,6 +8,15 @@ Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheite
 
 **Kurz gesagt:** Beim ersten Start wählst du Demo oder eigene Daten, und die App führt dich durch die Einrichtung. Das Menü ist aufgeräumt, der Assistent ist auf jeder Seite da, und deine Daten liegen verschlüsselt auf deinem Rechner.
 
+### Mieteingänge (2026-12-27)
+
+- **Finanzen → Mieteingänge:** Nach dem Einlesen eines Kontoauszugs erkennt die App, welche Zahlung zu welchem Mieter und Monat gehört. Mit einem Klick wird sie als Kaltmiete und Nebenkosten gebucht.
+- Zahlt jemand anderes, zum Beispiel ein Amt oder die Eltern, fragt die App einmal nach und merkt sich den Zahler.
+- **Fehlende Mieten** stehen auf der Seite und in den Hinweisen, aber nur für Monate, die der Kontoauszug ganz abdeckt. Beim Einlesen fragt die App deshalb nach dem Zeitraum.
+- Zurückgebuchte Lastschriften erkennt die App und stellt die Miete wieder auf offen.
+- Im Mietvertrag gibt es den Zahltag und bei einer Mieterhöhung das Datum, ab dem die neue Miete gilt. Frühere Monate behalten die alte Miete.
+- Schon von Hand gebuchte Mieten zählen mit und werden nicht doppelt gebucht.
+
 ### Mehr Spielraum, Fahrtenrechner und kleine Hilfen (2026-12-27)
 
 - **Fahrten zum Haus:** Entfernung und Zahl der Fahrten eintragen, die App zeigt Kilometer, Abzug und Ersparnis.

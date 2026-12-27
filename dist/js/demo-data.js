@@ -7,7 +7,7 @@ const streetNames=['Lindenstraße 8','Parkweg 12','Gartenstraße 3','Birkenweg 4
 function makeDemo(audience){
  const d=fullDemo();if(!audience||audience.business||!Object.values(audience).some(Boolean))return d;
  d.vehicles=[];d.entries=d.entries.filter(e=>!e.vehicleId);if(audience.landlord)return d;
- d.objects=[];d.entries=[];d.master={};d.houseYears={};d.ownerTax={};
+ d.objects=[];d.entries=[];d.master={};d.bankRows=[];d.bankCoverage=[];d.houseYears={};d.ownerTax={};
  const add=(date,kind,category,label,amount,supplier='')=>d.entries.push({id:id(),date,object:'',unit:'',kind,category,label,amount,supplier,demo:true,planned:false});
  for(let m=1;m<=12;m++)add(`2026-${String(m).padStart(2,'0')}-28`,'Einnahme','Sonstige Einnahme','Nettogehalt · Muster',2850);
  add('2026-02-10','Ausgabe','Arbeitsmittel und Ausstattung','Bürostuhl · Muster',249,'Muster-Möbelhaus');add('2026-05-19','Ausgabe','Arbeitsmittel und Ausstattung','Fachbuch · Muster',59.9,'Muster-Buchhandlung');add('2026-09-03','Ausgabe','Beratung und Büro','Fortbildung · Muster',420,'Muster-Akademie');
@@ -31,7 +31,14 @@ function addDemoTenants(d){
  // Eine Wohnung ist günstig an die Familie vermietet, damit die Demo auch dazu einen Hinweis zeigt.
  Object.assign(table['Mietverträge'][3],{Angehörige:true,'Übliche Miete EUR':840});
 }
-function fullDemo(){const d={ownerTax:{'V-001':{income:140000,filing:'single'}},master:{},vehicles:[],objects:streetNames.map((name,i)=>({id:String.fromCharCode(97+i),name,units:['WE 01','WE 02','WE 03','WE 04']})),entries:[],docs:[],templates:[],reviews:{},profile:'offen',analysisFacts:{},demoVersion:2};for(let y of [2026,2027])for(let m=1;m<=12;m++)for(let [i,o] of d.objects.entries())for(let [j,u] of o.units.entries())d.entries.push({id:id(),date:`${y}-${String(m).padStart(2,'0')}-01`,object:o.id,unit:u,kind:'Einnahme',category:'Kaltmiete',label:y===2027?'Miete · Planung':'Miete · Muster',amount:rentMatrix[i][j],demo:true,planned:y===2027});addDemoTenants(d);addDemoCosts(d);return d}
+function fullDemo(){const d={ownerTax:{'V-001':{income:140000,filing:'single'}},master:{},vehicles:[],objects:streetNames.map((name,i)=>({id:String.fromCharCode(97+i),name,units:['WE 01','WE 02','WE 03','WE 04']})),entries:[],docs:[],templates:[],reviews:{},profile:'offen',analysisFacts:{},demoVersion:2};for(let y of [2026,2027])for(let m=1;m<=12;m++)for(let [i,o] of d.objects.entries())for(let [j,u] of o.units.entries())d.entries.push({id:id(),date:`${y}-${String(m).padStart(2,'0')}-01`,object:o.id,unit:u,kind:'Einnahme',category:'Kaltmiete',label:y===2027?'Miete · Planung':'Miete · Muster',amount:rentMatrix[i][j],demo:true,planned:y===2027});addDemoTenants(d);addDemoCosts(d);addDemoBank(d);return d}
+// Im Dezember 2026 kommen drei Mieten vom Konto: Eine passt sicher, eine zahlt jemand anderes, und eine fehlt.
+function addDemoBank(d){
+ d.entries=d.entries.filter(e=>!(e.object==='c'&&e.date==='2026-12-01'&&['WE 01','WE 02','WE 03'].includes(e.unit)));
+ const row=(day,cents,party,label)=>({id:id(),account:'Mietkonto',date:`2026-12-${day}`,cents,party,label,reference:''});
+ d.bankRows=[row('02',rentMatrix[2][0]*100,'Clara Musterfrau','Miete Dezember'),row('03',rentMatrix[2][1]*100,'Jobcenter Musterstadt','Miete Clara Beispiel 12/2026')];
+ d.bankCoverage=[{account:'Mietkonto',from:'2026-12-01',to:'2026-12-31'}];
+}
 function addDemoCosts(d){
  if(d.demoCostVersion===1)return;
  d.vehicles=[{id:'demo-pkw',name:'Muster-Pkw',type:'Pkw',purchaseDate:'2025-12-01',price:40000,listPrice:40000,life:6,share:70,demo:true},{id:'demo-werkstatt',name:'Muster-Werkstattwagen',type:'Werkstattwagen (2 Sitze)',purchaseDate:'2025-12-01',price:25000,listPrice:25000,life:9,share:100,demo:true}];
