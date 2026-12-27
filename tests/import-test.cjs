@@ -48,7 +48,7 @@ assert.strictEqual(run('planImport(twice,planImport(twice).data).summary.Buchung
 // Beispieldaten passen zum Profil.
 assert.strictEqual(run('makeDemo().vehicles.length'),2);assert.strictEqual(run('makeDemo({landlord:true}).vehicles.length'),0);assert.strictEqual(run('makeDemo({landlord:true}).objects.length'),8);
 assert.strictEqual(run('makeDemo({employed:true}).objects.length'),0);assert(run('makeDemo({employed:true}).entries.every(e=>resolveCategory(e.category,e.kind)||CATEGORIES[e.kind].includes(e.category))'));
-run('data=makeDemo()');assert.strictEqual(run('unitsWithoutContract()'),0);assert.strictEqual(run('contractRecipient(activeContract("a","WE 01","2026-01"))'),'Anna Musterfrau');
+run('data=makeDemo()');assert.strictEqual(run('unitsWithoutContract()'),0);assert.strictEqual(run('rentNames(activeContract("a","WE 01","2026-01")).join("; ")'),'Anna Musterfrau');
 assert.strictEqual(run('makeDemo({employed:true,business:true}).vehicles.length'),2);
 
 console.log('import and demo profiles passed');
