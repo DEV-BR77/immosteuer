@@ -20,6 +20,8 @@ Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheite
 ### Gesetze, Urteile und Einstellungen (2026-12-27)
 
 - **Gesetze & Urteile:** Neue Seite unter Steuern. Oben steht, was Vermieter betrifft, mit Link zum Original und auf Wunsch einer Erklärung in einfachen Worten.
+- **Mehr Paragrafen:** Die App beobachtet jetzt 36 Gesetzestexte. Neu dabei sind unter anderem Sonderabschreibung, Denkmal, Verkauf, verteilte Reparaturen, Umsatzsteuer, Grundsteuer, Mieterhöhung und Betriebskosten.
+- Ist eine amtliche Seite nicht erreichbar, nennt die App den genaueren Grund.
 - Die Einrichtung fragt, ob die App regelmäßig nachsehen soll. Ist die Suche aus, sagt die Seite das und bietet einen Knopf zum Einschalten.
 - Kann eine Quelle nicht gelesen werden, nennt die App den Grund und versucht es am nächsten Tag noch einmal.
 - **Einstellungen** sind in Mein Profil, Sicherung, Daten, Assistent & Sprache und Rechtsquellen aufgeteilt. Änderungen gelten sofort.
