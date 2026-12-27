@@ -6,3 +6,9 @@ node_modules/
 *.db
 *.sqlite
 *.pdf
+.venv/
+data/
+dist/vendor/
+__pycache__/
+*.pyc
+*.partial

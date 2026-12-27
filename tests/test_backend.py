@@ -1,0 +1,44 @@
+import json,sys,tempfile,unittest
+from pathlib import Path
+from unittest.mock import patch
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'server'))
+import app,model_manager,voice
+
+class BackendTests(unittest.TestCase):
+ def setUp(self):
+  self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name);self.db=self.root/'knowledge.sqlite3';app.init_db(self.db)
+  self.seed=json.loads((ROOT/'server'/'knowledge_seed.json').read_text(encoding='utf-8-sig'))
+ def tearDown(self):self.tmp.cleanup()
+ def test_sqlite_and_retrieval(self):
+  item=app.add_knowledge(self.db,'Eigene Zinsnotiz','Testquelle','2026-12-27','Zinsen und Kreditvertrag prüfen.')
+  self.assertEqual(len(app.local_knowledge(self.db)),1)
+  results=app.retrieve('Zinsen Kreditvertrag',app.local_knowledge(self.db)+self.seed)
+  self.assertEqual(results[0]['title'],'Eigene Zinsnotiz')
+  self.assertTrue(app.delete_knowledge(self.db,item));self.assertFalse(app.local_knowledge(self.db))
+ def test_chat_calls_local_model_with_context_and_sources(self):
+  with patch.object(app,'ollama') as call:
+   call.side_effect=[{'models':[{'name':'qwen3:4b'}]},{'message':{'content':'Bitte Daten prüfen. [Q1]'}}]
+   r=app.process_chat(self.db,self.seed,'qwen3:4b',{'question':'Minijob Mindestlohn 2027','year':'2027','context':'Musterplanung: 201120 Euro','documents':[]})
+   self.assertEqual(r['answer'],'Bitte Daten prüfen. [Q1]');self.assertTrue(r['sources']);self.assertEqual(call.call_args_list[1].args[0],'/api/chat');payload=call.call_args_list[1].args[1]
+   self.assertFalse(payload['stream']);self.assertFalse(payload['think']);self.assertIn('201120',payload['messages'][1]['content'])
+ def test_uninstalled_model_blocks_chat(self):
+  with patch.object(app,'ollama',return_value={'models':[]}):
+   with self.assertRaises(RuntimeError):app.process_chat(self.db,self.seed,'qwen3:4b',{'question':'AfA','year':'2026'})
+ def test_untrusted_model_not_allowed(self):
+  self.assertFalse(app.installed_model('arbitrary:cloud'))
+  with self.assertRaises(ValueError):model_manager.start_download(self.root,'llm','arbitrary:cloud',app.ollama)
+  with self.assertRaises(ValueError):voice.transcribe(self.root,'data','audio/webm','other','cpu')
+  with self.assertRaises(ValueError):voice.speak(self.root,'test','badvoice')
+ def test_catalogue_and_config(self):
+  result=model_manager.catalogue(self.root,lambda *a,**k:{'models':[{'name':'qwen3:4b'}]},'qwen3:4b')
+  self.assertEqual(len(result['models']),7);self.assertEqual(sum(m['installed'] for m in result['models']),1)
+  model_manager.write_config(self.root,'qwen3:8b');self.assertEqual(json.loads((self.root/'config.json').read_text())['model'],'qwen3:8b')
+ def test_voice_absent_safe(self):
+  v=voice.voice_status(self.root);self.assertFalse(v['stt']);self.assertFalse(v['tts'])
+ def test_year_validate(self):
+  with self.assertRaises(ValueError):app.process_chat(self.db,self.seed,'qwen3:4b',{'question':'Test','year':'invalid'})
+ def test_seed_drafts_distinguished(self):
+  self.assertTrue(any('Entwurf' in d['kind'] for d in self.seed))
+
+if __name__=='__main__':unittest.main()

@@ -1,0 +1,34 @@
+name: Tests and Git history
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: JavaScript syntax and model tests
+        run: |
+          node --check dist/app.js
+          node tests/model-test.cjs
+          node tests/ui-test.cjs
+      - name: Python backend tests
+        run: python -m unittest discover -s tests -p 'test_*.py'
+      - name: Git history and event summary
+        if: always()
+        run: python scripts/git_history.py --output workflow-history.md --event-summary
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: git-history-${{ github.run_id }}
+          path: workflow-history.md

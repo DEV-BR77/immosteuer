@@ -1,0 +1,67 @@
+# ImmoSteuer – Benutzerhandbuch
+
+## 1. Erste Schritte
+1. Repository ZIP herunterladen, vollständig entpacken, `install.cmd` öffnen. Internet ist für die Erstinstallation erforderlich.
+2. Den Modell- und Bibliotheksdownload abwarten. Bei Fehlermeldung nicht ignorieren: nach Behebung `install.cmd` erneut starten.
+3. Die Web-App öffnet auf `http://127.0.0.1:8765`. Danach genügt `start.cmd`. Startfenster offen lassen. Die Modelle können im Hintergrund von Ollama geladen bleiben.
+4. Im Header das Steuerjahr und die Farbdarstellung (System/Hell/Dunkel) auswählen. 2027-Mietwerte sind Musterplanung, keine tatsächlichen Zahlungseingänge.
+5. In Einstellungen das Steuerprofil erst nach Sichtung der Unterlagen festlegen. Zum Üben stehen acht Musterhäuser mit je vier Wohnungen bereit.
+
+## 2. Immobilien verwalten
+Im Menü **Objekte & Wohnungen** zeigt die Liste je Haus die Zahl der Wohnungen, Einnahmen, erfasste Kosten und Zahlungssaldo. Ein Klick auf eine Spaltenüberschrift sortiert auf- bzw. absteigend. Mit **Wohnungen** öffnet sich ein Detaildialog; mit **Schließen** oder Escape beenden. Häuser/Wohnungen über die jeweiligen Plus-Schaltflächen ergänzen. Hausübergreifende Kosten werden nicht automatisch auf Wohnungen verteilt.
+
+## 3. Dokumentenarchiv, PDF und OCR
+1. **Dokumentenarchiv → PDF / Scan importieren**: PDF oder Bild wählen. PDF-Text wird zuerst verwendet. Bei Bildern oder PDFs ohne Textschicht versucht das Modul OCR für die erste Seite; weitere Seiten können separat ausgelesen werden. Einfache Rechnungsmuster erzeugen Feldvorschläge, die nicht automatisch als korrekt gelten.
+2. Dokumenttyp, Datum, Objekt und erkannte Felder kontrollieren. Originaldatei mit **Beleg archivieren** speichern. Original bleibt in IndexedDB (Browserprofil); eine Verarbeitung komplexer Tabellen und eRechnungen ist noch nicht zuverlässig.
+3. Bei wiederkehrenden Formularen **Neue Vorlage anlernen** öffnen. Mausrahmen über der gewünschten Stelle aufziehen, Feld auswählen, zuordnen. Neue Felder mit „+“ hinzufügen. Vorlage mit aussagekräftigem Namen speichern. Bei Folgedokumenten Vorlage auswählen und anwenden; die relativen Koordinaten pro Seite werden verwendet. Die Vorlage ist kein LLM-Fine-Tuning.
+4. Im Archiv nach Dateiname/Feldern, Typ, Objekt, Jahr und Monat filtern. Spaltenköpfe sortieren. Dokument öffnen, um die Originalvorschau und Felder anzusehen. Erzeugte Schreiben werden ebenfalls als eigene Dokumenttypen abgelegt.
+5. **Buchung erzeugen** öffnet einen Formularentwurf aus den erkannten Werten (Betrag, Datum, Objekt, Beschreibung). Abweichendes Zahlungsdatum, Betrag, Art und Wohnung prüfen; die Buchung ist erst nach Speichern angelegt. Mehrere Buchungen pro Original sind möglich; Doppelerfassung vermeiden. Buchungen zeigen den Link „Dokument öffnen“. Beim Löschen verknüpfter Dokumente erst die Verknüpfung in Buchungen lösen.
+
+## 4. Buchungen / CSV
+- **+ Buchung**: Für Zahlungen ohne Dokument oder manuelle Korrekturen; Objekt/Wohnung, Art, Datum, Betrag und optional vorhandenes Dokument angeben.
+- **CSV exportieren**: Export der gefilterten Zahlungen mit Dokument-ID und Dateiname. Enthält keine Originaldateien.
+- **CSV importieren**: UTF-8-Kopfzeile, semikolon-, komma- oder tabgetrennt, Anführungszeichen werden unterstützt. Spalten zuordnen, Vorschau prüfen. Datum und Betrag erforderlich; vorhandene Beträge ohne Art werden anhand des Vorzeichens eingestuft, positive als Einnahmen. Zum Anlegen unbekannter Häuser/Wohnungen das Kontrollkästchen bestätigen. Fehlerzeilen blockieren Import. Identische Buchungsschlüssel werden als Dubletten übersprungen; abweichend gebuchte tatsächliche Duplikate müssen weiterhin geprüft werden. Keine automatische Bankabstimmung.
+
+Beispiel für CSV:
+
+```csv
+Datum;Objekt;Einheit;Art;Kategorie;Beschreibung;Betrag
+01.01.2026;Musterhaus;WE 01;Einnahme;Kaltmiete;Miete Januar;500,00
+05.01.2026;Musterhaus;;Ausgabe;Instandhaltung;Material;49,95
+```
+
+## 5. Mietdokumente
+Zahlungserinnerung/Mahnung, Mietanpassung nach § 558 BGB oder freiwillige Zahlungsvereinbarung auswählen. Objekt, Wohnung, Empfänger, Absender, Zeitraum, geprüften Betrag, Frist und Begründung eingeben. Die App zeigt erfasste Mietzahlungen als Anhaltspunkt; geplante Zahlungen sind keine echten Einnahmen und begründen keinen Rückstand. Bestätige erst nach Abgleich des tatsächlichen Sollbetrages, Vertrages und Zahlungseingangs. Die App erstellt nur einen editierbaren Entwurf; sie versendet nichts. Als TXT oder druckbare HTML-Datei herunterladen (Browserdruck → PDF), oder im Dokumentenarchiv speichern. Eine juristische Prüfung von Vergleichsmiete, Kappungsgrenze und Fristen ist weiterhin erforderlich.
+
+## 6. Steueranalyse / Szenariorechner
+Unter Steueranalyse werden Befund, Status, möglicher Prüfweg, erforderliche Daten und Rechtsquelle angezeigt. „Daten ergänzen“ öffnen und nur nachgewiesene Werte eingeben. Leer bedeutet unbekannt, nicht Null. Die Szenariorechnung trennt Liquidität und angenommene Steuerwirkung. Ein Personalmodell muss den tatsächlichen Lohn, Arbeitszeit, Arbeitgeberabgaben und eingesparte Fremdleistungen berücksichtigen. Keine Empfehlung zum Wechsel der Rechtsform ohne geprüfte individuelle Ausgangslage. Rechtsnotizen wurden zuletzt am 27.12.2026 geprüft; kein automatischer Rechtsdienst.
+
+## 7. KI, Stimmen und Modelldownloads
+### Modellmanager
+In **Einstellungen → KI- und Sprachmodelle verwalten**:
+- Modellname, ungefähre Downloadgröße und Status sehen.
+- **Installieren** anklicken und den Internetdownload bestätigen; Status wird lokal aktualisiert. Währenddessen läuft der lokale Dienst weiter; nicht beenden. Kein unerwarteter Download bei reiner Inferenz.
+- Installiertes Modell mit **Auswählen** aktivieren. Qwen3 4B ist Standard, Qwen3 8B ist eine größere Variante. Für Whisper sind small, medium und large-v3 möglich, für Piper Thorsten Medium/High.
+- Whisper CPU/int8 ist voreingestellt. Für CUDA/float16 sind eine kompatible NVIDIA-GPU mit genügend VRAM, aktuelle Treiber und die zu CTranslate2 passenden CUDA/cuDNN-Bibliotheken erforderlich. Piper verwendet CPU. Bei GPU-Speicherfehlern kleinere Modelle oder CPU nutzen. Installierte Modelle verbleiben auf dem Datenträger.
+
+### Fragen, Diktat und Vorlesen
+Im **KI-Assistent** sind lokale Verbindung, Modell und Quellen sichtbar. Eine Frage eingeben; optional Rechnerdaten und ausgewählte Dokumenttexte freigeben. Die KI erhält keine ganzen PDF-Binärdateien. Der Kontext basiert auf Steuerjahr, Buchungen, Objekt-/Wohnungssummen und Prüfergebnissen. Eigene Notizen in der Wissensbasis müssen eine Quelle und einen Stand tragen. Die lokale Stichwort-RAG-Suche gibt relevante Ausschnitte an das LLM. Keine Internet-Recherche, keine garantierte Vollständigkeit.
+
+- **Aufnehmen**: Browser-Mikrofonberechtigung einmalig bestätigen. Aufnahme manuell beenden oder automatisch maximal 60 Sekunden. Whisper transkribiert lokal. Transkript kontrollieren, anschließend absenden.
+- **Antwort vorlesen**: Piper wandelt den Antworttext lokal in WAV um (max. 3.500 Zeichen). Bei blockiertem Autoplay den Audio-Player starten. **Tagesüberblick vorlesen** spricht die deterministische Jahresauswertung.
+- **Sprachbefehl ausführen**: Nach Diktat z. B. „Öffne Buchungen“ oder „Öffne Dokumentenarchiv“ bestätigen. Nur Navigation, keine Änderung/Versand/Löschung.
+- Direkte Datenabfragen ohne Modell: „Zeige Einnahmen für Lindenstraße 8“ oder „Finde Rechnungen für Heizung“. Die Antwort stammt aus dem App-Datenbestand. LLM-Fragen wie „Welche Angaben fehlen für die Fahrzeugoptimierung?“ nutzen Rechenkern und Quellen. Komplexere Tool-Calling-Abfragen, automatische Mahnungsaktionen und Erinnerungsplanung sind nächste Ausbaustufen.
+
+## 8. Datenspeicherung und Datenschutz
+Objekte, Buchungen, Einstellungen und Dokumentmetadaten liegen im jeweiligen Browserprofil (LocalStorage); Originaldateien in IndexedDB. Lokale Wissensnotizen werden separat in `data/knowledge.sqlite3` gespeichert. `data/`, `.venv/`, `dist/vendor/` und Modelle gehören nicht in Git. Export der JSON-Metadaten/CSV ist noch kein vollständiges Backup. Das Projekt benötigt vor Betrieb mit echten Mieterdaten eine zentrale verschlüsselte Datenbank, Archivintegrität, Backup und Zugriffsschutz. Nur Testdaten verwenden.
+
+## Fehlerbehebung
+| Problem | Maßnahme |
+|---|---|
+| App öffnet nicht | `start.cmd` starten; Port 8765, eigene lokale Firewall/Portbelegung prüfen. Alternativ `start.cmd -Port 8766` (neue Browser-Origin). |
+| Ollama nicht verbunden | Windows-Ollama öffnen, `install.cmd` bei fehlendem Modell ausführen; im KI-Assistent Verbindung prüfen. |
+| Modelldownload scheitert | Internet, Speicher und Modellstatus prüfen, Download bewusst erneut starten. Keine privaten Daten in Downloads enthalten. |
+| OCR-Dateien fehlen | `install.cmd` ohne `-SkipOcrAssets` erneut ausführen. |
+| Spracherkennung nicht verfügbar | Mikrofonberechtigung, installierte Modelle und Python-Sprachpakete prüfen; bei CUDA-Problemen CPU auswählen. |
+| Vorlesen stumm | Audioplayer manuell starten, Piper-Stimme auswählen, Lautstärke selbst prüfen. |
+| Daten fehlen nach Wechsel | Identischen Browser, Browserprofil und dieselbe URL/Port nutzen; HTML-Demo und localhost speichern getrennt. |

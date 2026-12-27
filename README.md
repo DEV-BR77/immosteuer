@@ -1,35 +1,122 @@
-# ImmoSteuer Cockpit
+# 🏢 ImmoSteuer Cockpit
 
-Lokaler Web-Prototyp für Immobilienverwaltung und regelbasierte Steueroptimierung in Deutschland.
+**Lokale Immobilienverwaltung, Belegverarbeitung und nachvollziehbare Steueroptimierung für Deutschland.**
 
-## Starten
+[Installation](#-installation-unter-windows) · [Funktionsübersicht](#-funktionsübersicht) · [KI & Sprache](#-lokale-ki-und-sprachsteuerung) · [Handbuch](docs/HANDBUCH.md) · [Änderungshistorie](CHANGELOG.md)
 
-```sh
-python -m http.server 8080 --directory dist
+> **Entwicklungsstand: 0.2.0 – Testprototyp.** Nur fiktive Daten verwenden. Das Projekt ersetzt keine Steuer- oder Rechtsberatung, bietet noch keine verschlüsselte, revisionssichere Buchhaltung und versendet keine rechtswirksamen Schreiben. Rechtsnotizen zuletzt geprüft am 27.12.2026.
+
+## ✨ Was ist ImmoSteuer?
+
+ImmoSteuer verknüpft Immobilien, Wohnungsdaten, Einnahmen und Ausgaben mit vorhandenen Dokumenten. Ein regelbasierter Rechenkern identifiziert fehlende Daten, berechnet Szenarien und schlägt überprüfbare steuerliche Maßnahmen vor. Die lokale KI erklärt Ergebnisse unter Einbezug ausgewählter Dokumente und versionierter Rechtsnotizen. Sprachsteuerung, Dokumententwürfe und OCR können im gleichen lokalen Arbeitsbereich genutzt werden.
+
+Der Musterbestand enthält **8 Häuser × 4 Wohnungen**, fiktive Kaltmieten zwischen 450 und 600 € und 201.120 € Jahreskaltmiete. 2027 ist als identische Musterplanung hinterlegt; keine Kosten werden erfunden.
+
+## 🚀 Installation unter Windows
+
+### Voraussetzungen
+
+- Windows 10/11, 64 Bit; aktueller Edge, Chrome oder Firefox.
+- Internet für die erstmalige Installation und bewusst ausgelöste Modelldownloads.
+- Mindestens 16 GB Arbeitsspeicher empfohlen, besser 32 GB oder mehr bei gleichzeitiger Nutzung mehrerer KI-Modelle; mehrere GB freier Speicherplatz. Die tatsächlichen Anforderungen hängen von Modell, Quantisierung und Kontext ab.
+- Optional NVIDIA-GPU: 16 GB VRAM ist ein guter Ausgangspunkt für Qwen3 8B und Whisper medium/large-v3; gleichzeitiges Laden kann trotzdem Speichergrenzen erreichen. CUDA/cuDNN und NVIDIA-Treiber müssen mit CTranslate2 kompatibel sein. CPU ist die sichere Voreinstellung.
+
+### Schnelleinstieg (kein Programmierwissen nötig)
+
+1. Auf GitHub **Code → Download ZIP** wählen oder das Repository klonen und entpacken.
+2. In den entpackten Ordner wechseln und **`install.cmd`** doppelklicken.
+3. Das Skript richtet Python (3.10+, bevorzugt 3.12), eine projektlokale virtuelle Umgebung, Ollama, Qwen3 4B, faster-whisper small, Piper Thorsten Medium sowie PDF-/OCR-Assets ein. Falls nötig verwendet es Windows Package Manager (`winget`). Modelle und Bibliotheken werden beim ersten Start aus dem Internet geladen; einige GB Download und Zeit einplanen.
+4. Nach erfolgreicher Installation öffnet sich die App im Browser auf **http://127.0.0.1:8765**. Für weitere Starts genügt **`start.cmd`**. Das Startfenster offen lassen; mit `Strg+C` den eigenen Webserver beenden. Ollama kann weiter im Hintergrund laufen.
+
+Die `.cmd`-Dateien nutzen eine Ausführungsrichtlinie ausschließlich für diesen PowerShell-Prozess, verändern nicht die systemweite Richtlinie und benötigen keine automatische Administratorfreigabe. Die Skripte können vor dem Start in einem Texteditor überprüft werden.
+
+### Optionale Startkonfiguration
+
+```powershell
+.\install.cmd -Model qwen3:8b -WhisperModel medium -PiperVoice de_DE-thorsten-high
+.\install.cmd -NoLaunch
+.\start.cmd -NoBrowser
 ```
 
-Dann `http://localhost:8080` im Browser öffnen. Die Anwendung benötigt keinen Build-Schritt. Für PDF/OCR werden im Browser PDF.js und Tesseract.js über CDN geladen; die Dokumentverarbeitung findet browserseitig statt. In der Produktionsversion sollten Bibliotheken und OCR-Sprachmodelle lokal ausgeliefert werden.
+Weitere Modelle können **direkt in Einstellungen → KI- und Sprachmodelle verwalten** nachgeladen werden. Die App zeigt installierte Varianten, Modellgröße, Downloadstatus und Auswahl an. Ein bewusst bestätigter Download benötigt Internet; kein automatischer Zugriff im normalen Betrieb. `-SkipVoice` überspringt nur die anfänglichen Sprachmodelle, nicht die Python-Abhängigkeiten; `-SkipOcrAssets` überspringt die PDF/OCR-Dateien (dann lokale OCR nicht verfügbar).
 
-## Enthalten
+### Wenn die Installation scheitert
 
-- 8 fiktive Mehrfamilienhäuser × 4 Wohnungen, Kaltmieten 450–600 €: 201.120 € pro Jahr, 2027 als Musterplanung, keine erfundenen Kosten.
-- Objekt-/Wohnungsübersicht, Eingangs- und Ausgangszahlungen, CSV-Export.
-- Dokumentarchiv (IndexedDB), PDF-Textschicht, OCR, Bereichsmarkierung, frei definierbare Felder und wiederverwendbare Vorlagen.
-- Automatische regelbasierte Steueranalyse mit Status, Befund, Prüfweg, Datenbedarf, Modellrechnung und verlinkter Rechtsquelle.
-- Jahresabhängige Szenarien: private Vermietung, Gewerbe, Personal und Fremdleistungen; Minijob- und Mindestlohngrenzen 2027.
-- 2027: bestätigte Änderungen und Regierungsentwürfe getrennt; Beitragsmodell mit ausdrücklich gekennzeichneten Annahmen.
+- Fehlt `winget`, den [Windows App-Installer](https://apps.microsoft.com/detail/9nblggh4nns1), [Python](https://www.python.org/downloads/windows/) und/oder [Ollama für Windows](https://ollama.com/download/windows) installieren und `install.cmd` erneut ausführen.
+- Das Skript kann erneut ausgeführt werden, ohne bestehende Modelle oder Nutzerdaten zu löschen. Abgebrochene Downloads können neu gestartet werden.
+- Port 8765 belegt? `start.cmd -Port 8766` verwenden. **Achtung:** Browserdaten sind an die Origin einschließlich Port gebunden. Beim Portwechsel erscheint ein separates Browserprofil für die App.
+- Details zur Fehlerdiagnose: [Benutzerhandbuch](docs/HANDBUCH.md#fehlerbehebung).
 
-## Qualitätssicherung
+## 🧭 Funktionsübersicht
 
-```sh
+| Menü | Funktion |
+|---|---|
+| **Übersicht** | Jahreswerte, Einheiten, Einnahmen, erfasste Ausgaben, Zahlungssaldo und automatische steuerliche Prüfpunkte. |
+| **Objekte & Wohnungen** | Kompakte, per Spaltenkopf sortierbare Hausliste; Wohnungen in schließbarem Detaildialog statt großer Kacheln. |
+| **Buchungen** | Einnahmen/Ausgaben, manuelle Erfassung, CSV-Import mit Spaltenmapping, Vorschau und Dublettenprüfung, CSV-Export, Dokumentverknüpfung. |
+| **Dokumentenarchiv** | Zentraler Bestand aus Rechnungen, Bescheiden, Verträgen, Mahnungen und Mietanpassungen; kompakte Suche/Filter nach Typ, Objekt, Jahr, Monat; Spaltensortierung, Original öffnen, Buchung erzeugen. |
+| **PDF / Scan importieren** (im Archiv) | Textschicht oder OCR, erste Feldvorschläge, Originaldatei lokal archivieren und erkannte Werte kontrollieren. |
+| **Neue Vorlage anlernen** (im Archiv) | Dokument ansehen, Bereich markieren, Feld zuordnen oder anlegen, Vorlage für gleichartige Dokumente speichern und anwenden. |
+| **Mietdokumente** | Bearbeitbare Entwürfe für Zahlungserinnerung/Mahnung, Mietanpassung und Zahlungsvereinbarung. TXT/HTML-Druckvorlage, Archivierung, kein Versand. |
+| **Steueranalyse** | Automatische, regelbasierte Prüfergebnisse, Rechtsgrundlage, Modellrechnungen, fehlende Daten und Rechtsstand 2026/2027. |
+| **KI-Assistent** | Fragen mit lokalem LLM, Quellenbezug und dokumentiertem Kontext; Diktat, Vorlesen, Sprachbefehle und direkte Datenabfragen. |
+| **Szenariorechner** | Modellvergleich Privatvermietung/Gewerbe sowie Personal, Fremdleistungen, Mindestlohn und Minijob. |
+| **Einstellungen** | Steuerprofil, Musterbestand, Datenexport und Modellmanager mit Download und Auswahl. |
+
+**Darstellung:** Im Kopfbereich zwischen Hell, Dunkel und Systemdarstellung wählen. Einheitliches Grau-Blau, Einstellung bleibt im Browser erhalten.
+
+## 🤖 Lokale KI und Sprachsteuerung
+
+| Baustein | Auswahl | Aufgabe |
+|---|---|---|
+| LLM | Qwen3 4B / 8B über [Ollama](https://ollama.com/library/qwen3) | Erläutert Prüfergebnisse, bereitet Fragen und Empfehlungen vor. |
+| Speech-to-Text | [faster-whisper](https://github.com/SYSTRAN/faster-whisper) small, medium, large-v3 | Deutsche Diktate offline; CPU int8 oder NVIDIA CUDA float16 (manuell auswählen). |
+| Text-to-Speech | [Piper](https://github.com/OHF-Voice/piper1-gpl), Thorsten Medium/High | Deutsche lokale Sprachausgabe, CPU. |
+| Wissen | SQLite + lokale Stichwortsuche (RAG) | Versionierte Rechtsnotizen, eigene Wissenseinträge und ausgewählte OCR-Felder. |
+| Rechenkern | JavaScript + nachvollziehbare Regeln | Berechnet Beträge; KI ändert keine Buchungen oder Steuerwerte automatisch. |
+
+Im **KI-Assistent** eine Frage eingeben oder aufnehmen, Transkript prüfen und absenden. Direkte Fragen wie „Zeige Einnahmen für Lindenstraße 8“ oder „Finde Rechnungen für Heizung“ werden bei passender Formulierung aus den lokalen Daten beantwortet, ohne LLM. Die Sprachbefehle „Öffne Dokumentenarchiv“ oder „Öffne Buchungen“ navigieren nach Bestätigung durch **Sprachbefehl ausführen**. „Tagesüberblick vorlesen“ nutzt die deterministischen Prüfergebnisse. Keine dauerhafte Mikrofonüberwachung.
+
+Das Modell lernt nicht automatisch durch neue Dokumente. Die Wissensbasis erweitert den Abrufkontext; Vorlagen und Korrekturen verbessern die Extraktion. Eigene Wissensnotizen benötigen Titel, Quelle und Stand. Ein Modell-Fine-Tuning, semantische Embeddings und echte LLM-Tool-Calls sind geplant, noch nicht implementiert.
+
+## 🔐 Daten & Grenzen
+
+- Lokaler Server bindet nur an `127.0.0.1`; kein Internet- oder Cloud-KI-Fallback, keine Schlüssel im Code. HTTPS-Webzugriff aus der KI ist nicht eingebaut.
+- Ohne initiale Downloads funktionieren Ollama/PDF/OCR/Sprachmodelle nicht. Im installierten lokalen Modus werden PDF/OCR-Assets aus `dist/vendor` geladen; die ältere, reine statische Demo kann CDNs verwenden.
+- **SQLite** (`data/knowledge.sqlite3`) speichert eigene Wissenseinträge. Modelle/Setup-Konfiguration liegen in `data/`, Dokumente und Buchungsmetadaten weiterhin in Browser-IndexedDB bzw. LocalStorage. Kein zentraler, verschlüsselter oder GoBD-konformer Datenbestand. Browserdaten können beim Wechsel des Browserprofils/Ports verloren erscheinen. Export enthält keine Originaldateien.
+- Keine realen persönlichen Daten bis zur sicheren Datenhaltung, Backup-/Wiederherstellung, Zugriffskontrolle und Datenschutzprüfung verwenden. Eigene Daten und Modelldownloads sind in `.gitignore` ausgeschlossen.
+- Rechtsänderungen müssen weiterhin manuell geprüft und versioniert eingetragen werden. Die KI kann trotz Kontext falsche Aussagen machen. Keine autonome Anstellung, Umstrukturierung, Forderung oder Mietanpassung.
+
+## 🧪 Entwicklung und Tests
+
+```powershell
 node --check dist/app.js
 node tests/model-test.cjs
+node tests/ui-test.cjs
+python -m unittest discover -s tests -p "test_*.py"
 ```
 
-Die Modelltests prüfen Musterbestand, Einnahmen, Planungskennzeichnung, 2027-Konfiguration und dynamische Hinweise für AfA und Zinsen. Browser/OCR sind nicht vollständig end-to-end getestet.
+Das Backend benötigt für die Basis keine externen Python-Pakete; für Sprachmodelle und Downloadmanager installiert `install.cmd` optionale Pakete. Die Tests simulieren Ollama und prüfen Datenlogik, UI-Markup/Filter, SQLite und Modellfreigaben. Vollständige Browser-/OCR-/Mikrofon-/GPU-Tests und echte Modelldownloads müssen auf dem Zielrechner durchgeführt werden.
 
-## Grenzen & nächste Schritte
+## 🗂️ Repository und Änderungen
 
-Ausschließlich Testdaten. Kein mandantenfähiges Backend, keine verschlüsselte revisionssichere Belegablage, keine verbindliche Steuerberechnung und keine automatische Rechtsaktualisierung. Modell-Steuerquoten sind Annahmen. Rechtsquellen geprüft am 27.12.2026.
+```text
+immosteuer/
+├── install.cmd / install.ps1  # Erstinstallation
+├── start.cmd / start.ps1      # Lokaler Start
+├── dist/                     # Web-Oberfläche
+├── server/                   # Lokale API, Wissen, Stimme, Modellmanager
+├── scripts/                  # Download- und Historienwerkzeuge
+├── tests/                    # Automatisierte Modell-/Logiktests
+├── docs/                     # Handbuch und Git-Historie
+└── CHANGELOG.md               # Benutzerorientierte Änderungen
+```
 
-Für eine lokale KI-Integration eignet sich ein lokaler LLM-Dienst (z. B. Ollama) mit Abruf aus einem lokalen, versionierten Dokumenten- und Rechtsquellenindex (RAG). Zahlen und Rechtslogik sollten vom deterministischen Rechenkern kommen. Das Sprachmodell kann Erklärungen und Datenfragen unterstützen; Belegkorrekturen sollen als Trainingsdaten für die Extraktion genutzt werden. Noch nicht implementiert.
+- [CHANGELOG.md](CHANGELOG.md) dokumentiert Releases, Funktionen und Einschränkungen.
+- [Git-Historie](docs/GIT-HISTORY.md) ist eine aus lokalen Git-Referenzen generierte Übersicht; siehe `python scripts/git_history.py`.
+- GitHub Actions führt Tests bei Push/PR aus und erzeugt eine Ereignis-Historie als Workflow-Artefakt und Summary; kein automatisch schreibender Commit-Bot. Mitwirkende aktualisieren CHANGELOG und Historie bei Merge.
+- Die Historie zeigt Commit-/Merge-Nachrichten und Branch-Referenzen. Einzelne Push-Ereignisse sind nur in GitHub/Workflow-Ereignisdaten sichtbar, nicht vollständig aus `git log` rekonstruierbar.
+
+## 📚 Quellen & Drittkomponenten
+
+Ollama, Qwen3 (Apache 2.0), faster-whisper, Piper (GPL-3.0; Lizenz der Stimme separat beachten), PDF.js und Tesseract.js werden separat aus offiziellen Modell-/Paketquellen installiert. Die jeweilige Lizenz und die Modellbedingungen gelten. Das Repository enthält keine Modelle, keine Zugangsdaten und keine realen Belege. Rechtsquellen sind in `server/knowledge_seed.json` und den Prüfthemen verlinkt. Eine Lizenz für den eigenen Quellcode wurde noch nicht festgelegt.
