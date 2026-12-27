@@ -1,16 +1,29 @@
 # 🏢 ImmoSteuer Cockpit
 
-**Lokale Immobilienverwaltung, Belegverarbeitung und nachvollziehbare Steueroptimierung für Deutschland.**
+**Lokale Immobilien- und Finanzverwaltung mit dokumentenbasierter, fortlaufender Steueranalyse für Deutschland.**
 
-[Installation](#-installation-unter-windows) · [Funktionsübersicht](#-funktionsübersicht) · [KI & Sprache](#-lokale-ki-und-sprachsteuerung) · [Handbuch](docs/HANDBUCH.md) · [Änderungshistorie](CHANGELOG.md)
-
-> **Entwicklungsstand: 0.2.10 – Testprototyp.** Nur fiktive Daten verwenden. Das Projekt ersetzt keine Steuer- oder Rechtsberatung, bietet noch keine verschlüsselte, revisionssichere Buchhaltung und versendet keine rechtswirksamen Schreiben. Rechtsnotizen zuletzt geprüft am 27.12.2026.
+[Installation](#-installation-unter-windows) · [Funktionen](#-funktionsübersicht) · [Steueroptimierung](#-steueranalyse-und-rechtsquellen) · [KI & Sprache](#-lokale-ki-und-sprachsteuerung) · [Handbuch](docs/HANDBUCH.md) · [Änderungshistorie](CHANGELOG.md)
 
 ## ✨ Was ist ImmoSteuer?
 
-ImmoSteuer verknüpft Immobilien, Wohnungsdaten, Einnahmen und Ausgaben mit vorhandenen Dokumenten. Ein regelbasierter Rechenkern identifiziert fehlende Daten, berechnet Szenarien und schlägt überprüfbare steuerliche Maßnahmen vor. Die lokale KI erklärt Ergebnisse unter Einbezug ausgewählter Dokumente und versionierter Rechtsnotizen. Sprachsteuerung, Dokumententwürfe und OCR können im gleichen lokalen Arbeitsbereich genutzt werden.
+ImmoSteuer unterstützt die Verwaltung von Wohnimmobilien, gewerblichen Tätigkeiten und der damit verbundenen persönlichen Steuersituation. Im Mittelpunkt steht die **laufende, nachvollziehbare Ermittlung steuerlicher Optimierungspotenziale**, statt erst am Jahresende Belege zu sammeln.
 
-Der Musterbestand enthält **8 Häuser × 4 Wohnungen**, fiktive Kaltmieten zwischen 450 und 600 € und 201.120 € Jahreskaltmiete. 2026 enthält fiktive Ausgaben von 44.392 €; 2027 ist ausdrücklich als Musterplanung gekennzeichnet.
+Die Anwendung verbindet Einnahmen, Ausgaben, Immobilien, Wohnungen, Fahrzeuge, Rechnungen, Steuerbescheide und weitere Unterlagen. Dokumente werden lokal erfasst, ausgelesen, archiviert und mit Buchungen verknüpft. Die automatische Steueranalyse prüft bei Datenänderungen und regelmäßig auf Datenlücken, mögliche Abzüge und prüfbedürftige Sachverhalte. Ergebnisse zeigen den Rechenweg, die Annahmen, die Herkunft der Informationen und offene Nachweise.
+
+Ein gemeinsamer Steuerrechenkern und versionierte Jahresregeln sind die Grundlage für Vergleiche zwischen privater Vermietung, Einzelunternehmen und weiteren persönlichen Einkünften. Der lokale KI-Assistent unterstützt Auswertungen und verständliche Erklärungen; Beträge und steuerliche Rechenmodelle werden deterministisch ermittelt. **Die vollständige Arbeitnehmer-Steuererklärung ist eine geplante Erweiterung**, nicht Bestandteil des aktuellen Releases.
+
+Optional überwacht ImmoSteuer öffentlich zugängliche amtliche Rechtsquellen wie das BMF, den BFH, das Bundesgesetzblatt und ausgewählte Gesetzestexte. Neue Veröffentlichungen und Rechtsänderungen werden zur Einordnung vorgelegt, damit mögliche Auswirkungen auf den eigenen Bestand geprüft werden können. Eine vollständige automatische juristische Auslegung aller Urteile und die automatische Übernahme neuer Steuerregeln sind noch nicht implementiert.
+
+### Entwicklungsstand
+
+| Stand | Inhalt |
+|---|---|
+| `main` · 0.2.10 | Lokaler Teststand: Immobilien, Buchungen, importierte Dokumente, OCR/Vorlagen, Fahrzeuge, Szenarien, automatische Steuerprüfung, optionaler Quellenmonitor. |
+| `release/0.3.0` · Entwicklung | Globaler KI-Assistent, lokale semantische Suche und freigegebene Werkzeugaufrufe, Sprachkorrekturen, gemeinsamer Steuerkern und tarifliche Einkommensteuermodelle. |
+| `release/0.4.0` · Entwicklung | Miet-/Vermieterstammdaten, Excel-Erstimport, verschlüsselter Datentresor und Sicherung, Bankbewegungen aus CSV/camt.053 mit manueller Zuordnung. |
+| Next Steps | Vollständige Arbeitnehmer-Steuererklärung auf dem gemeinsamen Rechenkern, weitere Integrationen und fachliche Abnahmen. |
+
+**Testprototyp:** Noch keine Freigabe für echte personenbezogene Daten, rechtsverbindliche Steuerberechnungen, GoBD-konforme Buchhaltung oder automatische Steuererklärung. Siehe [Umsetzungsumfang](docs/NEXT-STEPS.md) und [Änderungshistorie](CHANGELOG.md).
 
 ## 🚀 Installation unter Windows
 
@@ -26,7 +39,7 @@ Der Musterbestand enthält **8 Häuser × 4 Wohnungen**, fiktive Kaltmieten zwis
 1. Auf GitHub **Code → Download ZIP** wählen oder das Repository klonen und entpacken.
 2. In den entpackten Ordner wechseln und **`install.cmd`** doppelklicken.
 3. Das Skript richtet Python (3.10+, bevorzugt 3.12), eine projektlokale virtuelle Umgebung, Ollama, Qwen3 4B, faster-whisper small, Piper Thorsten Medium sowie PDF-/OCR-Assets ein. Falls nötig verwendet es Windows Package Manager (`winget`). Modelle und Bibliotheken werden beim ersten Start aus dem Internet geladen; einige GB Download und Zeit einplanen.
-4. Nach erfolgreicher Installation öffnet sich die App im Browser auf **http://127.0.0.1:8765**. Für weitere Starts genügt **`start.cmd`**. Das Startfenster offen lassen; mit `Strg+C` den eigenen Webserver beenden. Ollama kann weiter im Hintergrund laufen.
+4. Nach erfolgreicher Installation öffnet sich die App im Browser auf der im Startfenster angezeigten lokalen Adresse. Für weitere Starts genügt **`start.cmd`**. Das Startfenster offen lassen; mit `Strg+C` den eigenen Webserver beenden. Ollama kann weiter im Hintergrund laufen.
 
 Die `.cmd`-Dateien nutzen eine Ausführungsrichtlinie ausschließlich für diesen PowerShell-Prozess, verändern nicht die systemweite Richtlinie und benötigen keine automatische Administratorfreigabe. Die Skripte können vor dem Start in einem Texteditor überprüft werden.
 
@@ -44,7 +57,7 @@ Weitere Modelle können **direkt in Einstellungen → KI- und Sprachmodelle verw
 
 - Fehlt `winget`, den [Windows App-Installer](https://apps.microsoft.com/detail/9nblggh4nns1), [Python](https://www.python.org/downloads/windows/) und/oder [Ollama für Windows](https://ollama.com/download/windows) installieren und `install.cmd` erneut ausführen.
 - Das Skript kann erneut ausgeführt werden, ohne bestehende Modelle oder Nutzerdaten zu löschen. Abgebrochene Downloads können neu gestartet werden.
-- Port 8765 belegt? `start.cmd -Port 8766` verwenden. **Achtung:** Browserdaten sind an die Origin einschließlich Port gebunden. Beim Portwechsel erscheint ein separates Browserprofil für die App.
+- Standardport belegt? `start.cmd -Port 8766` verwenden. **Achtung:** Browserdaten sind an die Origin einschließlich Port gebunden. Beim Portwechsel erscheint ein separates Browserprofil für die App.
 - Details zur Fehlerdiagnose: [Benutzerhandbuch](docs/HANDBUCH.md#fehlerbehebung).
 
 ## 🧭 Funktionsübersicht
@@ -53,6 +66,7 @@ Weitere Modelle können **direkt in Einstellungen → KI- und Sprachmodelle verw
 |---|---|
 | **Übersicht** | Jahreswerte, Einheiten, Einnahmen, erfasste Ausgaben, Zahlungssaldo und automatische steuerliche Prüfpunkte. |
 | **Objekte & Wohnungen** | Kompakte, per Spaltenkopf sortierbare Hausliste; Wohnungen in schließbarem Detaildialog statt großer Kacheln. |
+| **Fahrzeuge** | Fahrzeugstammdaten, Anschaffung, laufende Kosten, Nutzungsanteil und AfA-Modell. |
 | **Buchungen** | Einnahmen/Ausgaben, manuelle Erfassung, CSV-Import mit Spaltenmapping, Vorschau und Dublettenprüfung, CSV-Export, Dokumentverknüpfung. |
 | **Dokumentenarchiv** | Zentraler Bestand aus Rechnungen, Bescheiden, Verträgen, Mahnungen und Mietanpassungen; kompakte Suche/Filter nach Typ, Objekt, Jahr, Monat; Spaltensortierung, Original öffnen, Buchung erzeugen. |
 | **PDF / Scan importieren** (im Archiv) | Textschicht oder OCR, erste Feldvorschläge, Originaldatei lokal archivieren und erkannte Werte kontrollieren. |
@@ -61,7 +75,8 @@ Weitere Modelle können **direkt in Einstellungen → KI- und Sprachmodelle verw
 | **Steueranalyse** | Automatische, regelbasierte Prüfergebnisse, Rechtsgrundlage, Modellrechnungen, fehlende Daten und Rechtsstand 2026/2027. |
 | **KI-Assistent** | Fragen mit lokalem LLM, Quellenbezug und dokumentiertem Kontext; Diktat, Vorlesen, Sprachbefehle und direkte Datenabfragen. |
 | **Szenariorechner** | Modellvergleich Privatvermietung/Gewerbe sowie Personal, Fremdleistungen, Mindestlohn und Minijob. |
-| **Einstellungen** | Steuerprofil, Musterbestand, Datenexport und Modellmanager mit Download und Auswahl. |
+| **Einstellungen** | Steuerprofile, Modellverwaltung, Quellenprüfung, Datenverwaltung und Darstellungsoptionen. |
+| **Stammdaten / Kontoauszüge (0.4)** | Miet-/Vermieterdaten, Verträge, Excel-Erstimport und Zuordnung importierter Bankbewegungen zu bestehenden Ist-Buchungen. |
 
 **Darstellung:** Im Kopfbereich zwischen Hell, Dunkel und Systemdarstellung wählen. Einheitliches Grau-Blau, Einstellung bleibt im Browser erhalten.
 
@@ -73,17 +88,17 @@ Weitere Modelle können **direkt in Einstellungen → KI- und Sprachmodelle verw
 | Speech-to-Text | [faster-whisper](https://github.com/SYSTRAN/faster-whisper) small, medium, large-v3 | Deutsche Diktate offline; CPU int8 oder NVIDIA CUDA float16 (manuell auswählen). |
 | Text-to-Speech | [Piper](https://github.com/OHF-Voice/piper1-gpl), Thorsten Medium/High | Deutsche lokale Sprachausgabe, CPU. |
 | Wissen | SQLite + lokale Stichwortsuche (RAG) | Versionierte Rechtsnotizen, eigene Wissenseinträge und ausgewählte OCR-Felder. |
-| Rechenkern | JavaScript + nachvollziehbare Regeln | Berechnet Beträge; KI ändert keine Buchungen oder Steuerwerte automatisch. |
+| Rechenkern | Versionierte Regeln, in 0.3/0.4 gemeinsam genutzter Python-Kern und Browser-Prüfungen | Berechnet Beträge; KI ändert keine Buchungen oder Steuerwerte automatisch. |
 
 Im **KI-Assistent** eine Frage eingeben oder aufnehmen, Transkript prüfen und absenden. Direkte Fragen wie „Zeige Einnahmen für Lindenstraße 8“ oder „Finde Rechnungen für Heizung“ werden bei passender Formulierung aus den lokalen Daten beantwortet, ohne LLM. Die Sprachbefehle „Öffne Dokumentenarchiv“ oder „Öffne Buchungen“ navigieren nach Bestätigung durch **Sprachbefehl ausführen**. „Tagesüberblick vorlesen“ nutzt die deterministischen Prüfergebnisse. Keine dauerhafte Mikrofonüberwachung.
 
-Das Modell lernt nicht automatisch durch neue Dokumente. Die Wissensbasis erweitert den Abrufkontext; Vorlagen und Korrekturen verbessern die Extraktion. Eigene Wissensnotizen benötigen Titel, Quelle und Stand. Ein Modell-Fine-Tuning, semantische Embeddings und echte LLM-Tool-Calls sind geplant, noch nicht implementiert.
+Das Modell lernt nicht automatisch durch neue Dokumente. Die Wissensbasis erweitert den Abrufkontext; Vorlagen und Korrekturen verbessern die Extraktion. Eigene Wissensnotizen benötigen Titel, Quelle und Stand. In 0.3/0.4 sind lokale semantische Embeddings, begrenzte Tool-Calls und ein nutzergepflegtes Sprachkorrektur-Wörterbuch implementiert; Live-Modellabnahme steht aus. Fine-Tuning ist nicht implementiert.
 
 ## 🔐 Daten & Grenzen
 
-- Lokaler Server bindet nur an `127.0.0.1`; kein Internet- oder Cloud-KI-Fallback, keine Schlüssel im Code. HTTPS-Webzugriff aus der KI ist nicht eingebaut.
+- Lokaler Server bindet nur an `127.0.0.1`; kein Internet- oder Cloud-KI-Fallback (öffentliche Rechtsquellen separat optional), keine Schlüssel im Code. HTTPS-Webzugriff aus der KI ist nicht eingebaut.
 - Ohne initiale Downloads funktionieren Ollama/PDF/OCR/Sprachmodelle nicht. Im installierten lokalen Modus werden PDF/OCR-Assets aus `dist/vendor` geladen; die ältere, reine statische Demo kann CDNs verwenden.
-- **SQLite** (`data/knowledge.sqlite3`) speichert eigene Wissenseinträge. Modelle/Setup-Konfiguration liegen in `data/`, Dokumente und Buchungsmetadaten weiterhin in Browser-IndexedDB bzw. LocalStorage. Kein zentraler, verschlüsselter oder GoBD-konformer Datenbestand. Browserdaten können beim Wechsel des Browserprofils/Ports verloren erscheinen. Export enthält keine Originaldateien.
+- **SQLite** (`data/knowledge.sqlite3`) speichert eigene Wissenseinträge. Modelle/Setup-Konfiguration liegen in `data/`, Dokumente und Buchungsmetadaten weiterhin in Browser-IndexedDB bzw. LocalStorage. In main kein verschlüsselter oder GoBD-konformer Datenbestand; 0.4 entwickelt einen separaten verschlüsselten Tresor, noch nicht produktiv freigegeben. Browserdaten können beim Wechsel des Browserprofils/Ports verloren erscheinen. Export enthält keine Originaldateien.
 - Keine realen persönlichen Daten bis zur sicheren Datenhaltung, Backup-/Wiederherstellung, Zugriffskontrolle und Datenschutzprüfung verwenden. Eigene Daten und Modelldownloads sind in `.gitignore` ausgeschlossen.
 - Rechtsänderungen müssen weiterhin manuell geprüft und versioniert eingetragen werden. Die KI kann trotz Kontext falsche Aussagen machen. Keine autonome Anstellung, Umstrukturierung, Forderung oder Mietanpassung.
 
@@ -114,10 +129,11 @@ immosteuer/
 
 ### Branch- und Release-Strategie
 
-- `main`: stabiler, getesteter Stand; derzeit 0.2.8.
+- `main`: stabiler, getesteter Stand; derzeit 0.2.10.
 - `feature/local-ollama`: historischer Arbeitsbranch, bereits per Merge in 0.2.0 enthalten; keine zweite separat gepflegte Hauptversion.
 - `release/0.3.0`: laufende Entwicklung, noch kein stabiles Release. Erst nach Integration und Tests mit einem echten Merge (kein Squash) nach `main` übernehmen.
-- Annotierte Tags `v0.1.0` bis `v0.2.8` markieren die jeweiligen Versionen. Neue Versionen erst nach entsprechender Abnahme taggen. Keine veröffentlichte Historie force-pushen oder überschreiben.
+- `release/0.4.0`: Stammdaten, Tresor, Backup und Zahlungen in Entwicklung, übernimmt 0.3 per nachvollziehbarem Merge.
+- Annotierte Tags `v0.1.0` bis `v0.2.10` markieren die jeweiligen Versionen. Neue Versionen erst nach entsprechender Abnahme taggen. Keine veröffentlichte Historie force-pushen oder überschreiben.
 
 - [CHANGELOG.md](CHANGELOG.md) dokumentiert Releases, Funktionen und Einschränkungen.
 - [Git-Historie](docs/GIT-HISTORY.md) ist eine aus lokalen Git-Referenzen generierte Übersicht; siehe `python scripts/git_history.py`.
@@ -132,18 +148,19 @@ Ollama, Qwen3 (Apache 2.0), faster-whisper, Piper (GPL-3.0; Lizenz der Stimme se
 Bei Installationen mit faster-whisper 1.2.1 und PyAV 19 kann die Audio-Dekodierung fehlschlagen. Server beenden (Strg+C), im Projektordner ` .\.venv\Scripts\python.exe -m pip install "av>=11,<19" ` ausfuehren und `start.cmd` erneut starten. Die Sprachmodelle muessen nicht erneut geladen werden.
 
 
-## Musterbestand, Fahrzeuge & Steuerempfehlungen (0.2.9)
+## 🧪 Musterbestand und erste Schritte
 
-- **Übersicht:** 8 Musterhäuser mit 32 Wohnungen, 201.120 EUR Jahreskaltmieten und 44.392 EUR beispielhaften Jahresausgaben 2026; 2027 geplant. Kaufzahlungen der fiktiven Fahrzeuge liegen in Dezember 2025.
-- **Fahrzeuge:** Stammdaten, zugeordnete Buchungen und modellhafte lineare AfA/Nutzungsanteile. 40.000 EUR Pkw, 25.000 EUR Werkstattwagen. Bruttolistenpreis, Nutzungsdauer und Privatanteil sind Modellannahmen; keine pauschale Steuerfreiheit für Zweisitzer.
-- **Steuerempfehlungen:** direkt aus dem Cockpit. Prüfstatus, Datenlücken und Quellen; zusätzlich persönliche Sonderausgaben und Arbeitgeberleistungen.
-- **Einstellungen:** „Musterkosten & Fahrzeuge ergänzen“ erscheint nur bei unverändertem reinem Musterbestand ohne eigene Dokumente. „Initial-Reset“ löscht nach Eingabe von RESET lokale Browserdaten einschließlich archivierter Dateien. Kein vollständiges serverseitiges Backup, kein sicherer Löschstandard; bestehende Daten nicht ohne Sicherung löschen.
-- **Erstbefüllung:** [Excel-Stammdatenvorlage](docs/ImmoSteuer-Stammdatenimport.xlsx) lokal ausfüllen. Noch kein vollständiger XLSX-Import; vor produktiven personenbezogenen Daten sichere Speicherung fertigstellen.
+Für einen risikofreien Einstieg kann die App mit rein fiktiven Daten ausprobiert werden:
 
-[Release-Abgrenzung und Next Steps](docs/NEXT-STEPS.md).
+- 8 Häuser mit je 4 Wohnungen, Kaltmieten zwischen 450 und 600 €, modellhafte Jahresmiete 201.120 €.
+- 44.392 € beispielhafte laufende Ausgaben 2026; 2027 ist als Planung markiert.
+- Zwei fiktive Fahrzeuge, Anschaffung im Dezember 2025: Pkw 40.000 €, Werkstattwagen 25.000 €. Nutzungsdauer und Privatanteile sind Modellannahmen.
+- **Initial-Reset** in Einstellungen leert den lokalen Browserbestand nach Bestätigung `RESET`. Kein Ersatz für eine Sicherung. Musterbestand nur in einen leeren Bestand laden.
+- [Excel-Stammdatenvorlage](docs/ImmoSteuer-Stammdatenimport.xlsx): initiale Befüllung vorbereiten; der geprüfte XLSX-Import ist in 0.4 in Entwicklung.
 
+Die Beispiele dienen nur dem Funktionstest. Sie gehören nicht zum fachlichen Umfang einer echten Steueranalyse.
 
-## Automatische Steueranalyse und Rechtsquellen (0.2.10)
+## ⚖️ Steueranalyse und Rechtsquellen
 
 - **Automatische Steuerprüfung:** Beim Start, nach relevanten Speicherungsvorgängen und alle 30 Minuten im geöffneten Browser. Der lokale Regelkern aktualisiert die verfügbaren Steuerjahre, auch wenn gerade ein anderes Jahr angezeigt wird. Neue oder geänderte Prüfpunkte sind im Cockpit und in der Navigation markiert. „Als gesehen markieren“ bestätigt nur die Kenntnisnahme, keine steuerliche Freigabe.
 - **Dokumente:** Neue archivierte Rechnungen und Steuerbescheide lösen Hinweise aus. Beim Steuerbescheid das Feld Steuerjahr (oder Veranlagungszeitraum) pflegen. Ohne bestätigte Zuordnung erfolgt keine Zuordnung anhand des Ausstellungsdatums.
