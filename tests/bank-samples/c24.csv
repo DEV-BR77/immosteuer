@@ -1,0 +1,2 @@
+Transaktionstyp;Buchungsdatum;Betrag;Zahlungsempfänger;IBAN;BIC;Verwendungszweck;Beschreibung;Kategorie;Unterkategorie
+Lastschrift;29.02.2024;-1234,56;TEST-A;;;Test;;;

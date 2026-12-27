@@ -1,0 +1,2 @@
+Buchungsdatum,Time completed,Status,Transaktionsart,Auftraggeber/Empfänger,Counterparty BIC,Counterparty IBAN,Verwendungszweck,Tags,Zahlungsfreigeber,Kartennummer,Ursprungswährung,Ursprungsbetrag,Zahlungswährung,Zahlungsbetrag,Wallet-Saldo nach Transaktion,Wallet-Name,Wallet-IBAN,Begleitende Dokumente,Transaktions-ID
+29.02.2024,,Completed,,TEST-A,N/A,N/A,Test,,,,EUR,-1234.56,EUR,-1234.56,,,,,TEST-REF

@@ -1,0 +1,2 @@
+Buchungsdatum;Wertstellung;Auftragsart;Empfänger/Zahlungspflichtiger;BLZ/BIC;Kontonummer/IBAN;Vorgang/Verwendungszweck;Betrag in EUR;Soll/Haben
+29.02.24;01.03.24;Lastschrift;TEST-A;;;Test;1234,56;S
