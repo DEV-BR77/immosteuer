@@ -15,7 +15,7 @@ function dataYears(){
  return [...years].filter(y=>/^\d{4}$/.test(y)).sort();
 }
 function defaultYear(){const now=today().slice(0,4),years=dataYears().filter(y=>y<=now);return years.includes(now)||!years.length?now:years.at(-1)}
-const YEAR_PAGES=['Auswertung','Steuern sparen','Spielraum','Fahrzeuge'];
+const YEAR_PAGES=['Auswertung','Steuern sparen','Anlage V','Spielraum','Fahrzeuge'];
 // Zur Wahl stehen nur Jahre mit Daten, zum Beispiel für die Erklärung des Vorjahres.
 function yearChoices(){
  if(!YEAR_PAGES.includes(page))return [];const now=today().slice(0,4);

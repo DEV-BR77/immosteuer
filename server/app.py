@@ -30,11 +30,12 @@ from legal_review import screen_text, compare_assessment
 from tax_core import calculate as calculate_tax
 from assistant_tools import ToolContext, TOOLS, TOOL_NAMES
 from voice import voice_status, transcribe, speak
-from model_manager import catalogue, start_download, job_status, read_config, write_config
+from model_manager import CATALOG, catalogue, start_download, job_status, read_config, write_config
+
+ALLOWED_MODELS = {m['name'] for m in CATALOG if m['kind'] == 'llm'}
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
-ALLOWED_MODELS = {"qwen3:4b", "qwen3:8b"}
 CONTEXT_SIZE = 8192
 KEEP_ALIVE = '15m'  # loading the model takes far longer than answering
 MAX_BODY = 13_000_000

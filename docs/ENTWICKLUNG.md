@@ -7,12 +7,14 @@ Technische Angaben für alle, die an ImmoSteuer mitarbeiten. Für die Nutzung re
 | Branch | Zweck |
 |---|---|
 | `main` | Freigegebener Stand, derzeit 0.4.0 |
+| `vorab/<Version>` | Vorabversionen, bauen aufeinander auf, noch nicht freigegeben |
 | `release/0.4.0` | Entwicklungsbranch von 0.4.0, in `main` enthalten |
 | `claude/…` | Arbeitsbranch für den jeweils offenen Pull Request |
 | `release/0.3.0`, `feature/local-ollama` | Vollständig in `release/0.4.0` enthalten, werden nicht mehr weitergeführt |
 
 - Jedes Paket bekommt einen eigenen Pull Request gegen den Entwicklungsbranch, mit Tests und einem Eintrag in [CHANGELOG.md](../CHANGELOG.md). README und Handbuch werden im selben Pull Request angepasst.
 - **Veröffentlichen:** Version in `dist/js/version.js` ohne Zusatz eintragen (z. B. `0.4.1`), Text unter `.github/release-notes/v0.4.1.md` anlegen, nach `main` mergen. `release.yml` baut `ImmoSteuer.zip`, installiert und bedient genau diese Datei auf einem frischen Windows und veröffentlicht sie nur, wenn alles klappt. Dabei entsteht auch der Tag.
+- **Vorabversion:** Branch `vorab/0.5.0`, Version `0.5.0 · Vorabversion`, gleicher Text unter `.github/release-notes/v0.5.0.md`. Der Push veröffentlicht nach denselben Prüfungen `v0.5.0-vorab` als Pre-release. `releases/latest` und der Update-Knopf bleiben bei der letzten freigegebenen Version.
 - Stände zum Testen tragen einen Zusatz, z. B. `0.4.1 · Teststand 1`, und werden nicht veröffentlicht. Veröffentlichte Historie nicht überschreiben.
 - [GIT-HISTORY.md](GIT-HISTORY.md) ist ein Auszug aus Git (`python scripts/git_history.py`).
 

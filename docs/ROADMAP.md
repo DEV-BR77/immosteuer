@@ -2,9 +2,8 @@
 
 Hier steht, was noch dazukommt. Was die App heute kann, beschreibt das [Handbuch](HANDBUCH.md).
 
-- **Steuererklärung:** Werte fertig sortiert zum Übertragen in die Anlage V
 - **Steuerbescheide:** Den Bescheid mit einer eigenen Rechnung vergleichen
-- **Steuern:** Geerbte Häuser, Häuser mit mehreren Eigentümern, Neubau und Denkmal
+- **Steuern:** Geerbte Häuser, Neubau und Denkmal
 - **Bank:** Sammelbuchungen und auf Wunsch eine direkte Anbindung, die nur lesen darf
 - **Fahrzeuge:** Fahrtenbuch und Vergleich der Abrechnungsarten
 - **Lieferanten und Preise:** Einzelne Rechnungspositionen, elektronische Rechnungen, Preisverlauf

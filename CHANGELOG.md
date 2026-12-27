@@ -2,7 +2,18 @@
 
 Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheiten zu Commits und Branches stehen in [docs/GIT-HISTORY.md](docs/GIT-HISTORY.md).
 
-**Aktuell ist Version 0.4.0.** [Herunterladen](https://github.com/DEV-BR77/immosteuer/releases/latest)
+**Aktuell ist Version 0.4.0.** [Herunterladen](https://github.com/DEV-BR77/immosteuer/releases/latest). Vorabversionen zum Testen stehen in der [Liste aller Versionen](https://github.com/DEV-BR77/immosteuer/releases).
+
+## [0.5.0] - 2026-12-27, Vorabversion
+
+**Kurz gesagt:** Die Werte für die Anlage V stehen fertig sortiert bereit, und ein Haus kann mehreren gehören.
+
+- **Neue Seite Steuern → Anlage V:** Einnahmen und Kosten je Haus und Steuerjahr in der Reihenfolge des Formulars, mit Zeilennummer, Rechenweg und den Buchungen dahinter. Ein Klick kopiert den Betrag für Mein ELSTER. Die Liste lässt sich drucken oder als PDF speichern.
+- **Zeilennummern je Steuerjahr** sind für 2024 und 2025 hinterlegt. Das Formular 2026 ist noch nicht veröffentlicht, bis dahin zeigt die App die Nummern von 2025 mit einem Hinweis.
+- **Bitte selbst prüfen** nennt Beträge, die nicht einfach in eine Zeile gehören, zum Beispiel Modernisierungen, teure Anschaffungen oder Kosten ohne Haus.
+- **Haus mit mehreren Eigentümern:** Auf der Seite des Hauses trägst du die Anteile in Prozent ein. Jeder zieht dann nur seinen Anteil ab. Auch jemand, der die App nicht nutzt, lässt sich so berücksichtigen. Bisherige Häuser bleiben, wie sie sind.
+- **Feststellungserklärung:** Geben die Eigentümer getrennte Steuererklärungen ab, weist die App darauf hin und zeigt die Beträge für alle zusammen und je Person.
+- **Behoben:** Das KI-Modell „Sehr gründlich“ ließ sich laden, aber nicht benutzen.
 
 ## [0.4.0] - 2026-12-27
 

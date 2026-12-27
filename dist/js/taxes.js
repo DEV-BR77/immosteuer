@@ -38,35 +38,39 @@ function repairWatch(house,y=year){
 const roundEuro=n=>new Intl.NumberFormat('de-DE',{maximumFractionDigits:0}).format(Math.round(n))+' €';
 const countOf=(n,one,many)=>n===1?'1 '+one:n+' '+many;
 
+const tripLine=(house,y=year)=>{const count=amountOf(houseYear(house,y).trips),km=amountOf(houseRow(house)['Entfernung km']);return [house.name,`${countOf(count,'Fahrt','Fahrten')}, je ${km.toLocaleString('de-DE')} km hin und zurück, ${rentalRules.trip_rate.toFixed(2).replace('.',',')} € je Kilometer`,coreFormula('km_cost',{km:count*km*2,rate:rentalRules.trip_rate})]};
+
 // Was ein Vermieter in einem Jahr abzieht. lines: Rechenweg als [Text, Zusatz, Betrag]; entries: die Buchungen dahinter.
 function taxTips(owner=currentOwner(),y=year){
- const tips=[],houses=ownerHouses(owner),view=yearView(y).filter(e=>e.kind==='Ausgabe'&&entryOwner(e)===owner);
+ const tips=[],houses=ownerHouses(owner),view=yearView(y).filter(e=>e.kind==='Ausgabe'&&entryShare(e,owner)>0);
+ // Von einem gemeinsamen Haus zählt nur der eigene Anteil.
+ const total=list=>list.reduce((n,e)=>n+Number(e.amount)*entryShare(e,owner),0),part=house=>ownerShare(house,owner);
  const add=(key,title,text,lines,more={})=>{const amount=lines.reduce((n,l)=>n+l[2],0);if(amount>0)tips.push({key,title,text,lines,amount,entries:[],...more})};
  const afa=houses.map(house=>({house,...depreciation(house,y)})).filter(p=>p.amount>0);
- add('afa','Gebäude abschreiben',`Ein Haus nutzt sich ab. Dafür ziehst du jedes Jahr einen festen Teil vom Gebäudewert ab. Das Grundstück zählt nicht mit.`,afa.map(p=>[p.house.name,`${percent(p.rate)} von ${roundEuro(p.base)}${p.months<12?`, im Kaufjahr für ${countOf(p.months,'Monat','Monate')}`:''}`,p.amount]),{action:'stepOpen:buy',label:'Kauf ändern'});
+ add('afa','Gebäude abschreiben',`Ein Haus nutzt sich ab. Dafür ziehst du jedes Jahr einen festen Teil vom Gebäudewert ab. Das Grundstück zählt nicht mit.`,afa.map(p=>[p.house.name,`${percent(p.rate)} von ${roundEuro(p.base)}${p.months<12?`, im Kaufjahr für ${countOf(p.months,'Monat','Monate')}`:''}${shareNote(part(p.house))}`,p.amount*part(p.house)]),{action:'stepOpen:buy',label:'Kauf ändern'});
  // Die Jahressumme der Bank hat Vorrang vor einzelnen Buchungen, damit nichts doppelt zählt.
  const interest=houses.map(house=>{
-  const stated=amountOf(houseYear(house,y).interest);if(stated)return [house.name,`Jahressumme ${y}, von dir eingetragen`,stated];
-  const booked=view.filter(e=>e.object===house.id&&e.category==='Schuldzinsen');return [house.name,countOf(booked.length,'Buchung','Buchungen'),sums(booked).cost,booked];
+  const stated=amountOf(houseYear(house,y).interest);if(stated)return [house.name,`Jahressumme ${y}, von dir eingetragen${shareNote(part(house))}`,stated*part(house)];
+  const booked=view.filter(e=>e.object===house.id&&e.category==='Schuldzinsen');return [house.name,countOf(booked.length,'Buchung','Buchungen')+shareNote(part(house)),total(booked),booked];
  }).filter(l=>l[2]>0),general=view.filter(e=>!e.object&&e.category==='Schuldzinsen');
  if(general.length)interest.push(['Ohne Haus gebucht',countOf(general.length,'Buchung','Buchungen'),sums(general).cost,general]);
  const older=amountOf(facts(y).interest);if(!interest.length&&older&&soleOwner()!==null)interest.push(['Schuldzinsen',`Jahressumme ${y}, von dir eingetragen`,older]);
  add('interest','Zinsen für das Darlehen','Nur die Zinsen zählen, nicht die Tilgung.',interest,{entries:interest.flatMap(l=>l[3]||[]),action:'stepOpen:loan',label:'Zinsen ändern'});
  if(letsProperty()){
   // Über der Reparaturgrenze zählen Reparaturen nicht als laufende Kosten, sondern werden über viele Jahre verteilt.
-  const over=houses.filter(h=>repairWatch(h,y)?.over),costs=view.filter(e=>!e.vehicleId&&(RUNNING_COSTS.includes(e.category)||smallAsset(e))&&!(e.category==='Reparatur'&&over.some(h=>h.id===e.object)));
-  const large=view.filter(e=>!e.vehicleId&&e.category===ASSET_COSTS&&!smallAsset(e)),notes=[over.length?`Reparaturen für ${over.map(h=>h.name).join(' und ')} sind nicht dabei: Dort ist die Grenze der ersten drei Jahre überschritten.`:'',large.length?`Nicht dabei: ${listNames(large.map(e=>e.label))}. Anschaffungen über ${roundEuro(rentalRules.small_asset_net)} ohne Umsatzsteuer verteilst du auf mehrere Jahre.`:''].filter(Boolean);
-  const groups=[...RUNNING_COSTS,ASSET_COSTS].map(category=>[category,costs.filter(e=>e.category===category)]).filter(([,list])=>list.length).map(([category,list])=>[category,list.length===1?`${list[0].label}, ${showDate(list[0].date)}`:list.length+' Buchungen',sums(list).cost]).sort((a,b)=>b[2]-a[2]);
+  const over=houses.filter(h=>repairWatch(h,y)?.over),joint=houses.filter(h=>part(h)<1),costs=view.filter(e=>!e.vehicleId&&(RUNNING_COSTS.includes(e.category)||smallAsset(e))&&!(e.category==='Reparatur'&&over.some(h=>h.id===e.object)));
+  const large=view.filter(e=>!e.vehicleId&&e.category===ASSET_COSTS&&!smallAsset(e)),notes=[joint.length?`Von ${listNames(joint.map(h=>h.name))} zählt nur dein Anteil.`:'',over.length?`Reparaturen für ${over.map(h=>h.name).join(' und ')} sind nicht dabei: Dort ist die Grenze der ersten drei Jahre überschritten.`:'',large.length?`Nicht dabei: ${listNames(large.map(e=>e.label))}. Anschaffungen über ${roundEuro(rentalRules.small_asset_net)} ohne Umsatzsteuer verteilst du auf mehrere Jahre.`:''].filter(Boolean);
+  const groups=[...RUNNING_COSTS,ASSET_COSTS].map(category=>[category,costs.filter(e=>e.category===category)]).filter(([,list])=>list.length).map(([category,list])=>[category,list.length===1?`${list[0].label}, ${showDate(list[0].date)}`:list.length+' Buchungen',total(list)]).sort((a,b)=>b[2]-a[2]);
   add('costs','Laufende Kosten',`Alles, was du ${y} für ${houses.length===1?'dein Haus':'deine Häuser'} bezahlt und gebucht hast.`,groups,{entries:costs,note:notes.join(' ')});
  }
- const trips=houses.filter(house=>stepReady('trips',house)).map(house=>{const count=amountOf(houseYear(house,y).trips),km=amountOf(houseRow(house)['Entfernung km']);return [house.name,`${countOf(count,'Fahrt','Fahrten')}, je ${km.toLocaleString('de-DE')} km hin und zurück, ${rentalRules.trip_rate.toFixed(2).replace('.',',')} € je Kilometer`,coreFormula('km_cost',{km:count*km*2,rate:rentalRules.trip_rate})]}).filter(l=>l[2]>0);
+ const trips=houses.filter(house=>stepReady('trips',house)).map(house=>{const [title,sub,amount]=tripLine(house,y);return [title,sub+shareNote(part(house)),amount*part(house)]}).filter(l=>l[2]>0);
  add('trips','Fahrten zum Haus','Mit dem privaten Auto, zum Beispiel zur Wohnungsübergabe. Notiere Datum und Anlass. Bist du fast täglich dort, gilt weniger.',trips,{action:'stepOpen:trips',label:'Fahrten ändern'});
  return tips.sort((a,b)=>b.amount-a.amount);
 }
 const deductible=tips=>tips.reduce((n,t)=>n+t.amount,0);
 const TAX_STEPS=['house','buy','loan','trips','income'];
 // Offene Angaben eines Vermieters, die an einem Betrag etwas ändern.
-const taxGaps=(owner=currentOwner())=>setupSteps().filter(s=>TAX_STEPS.includes(s.id)).filter(s=>{const contexts=contextsOf(s).filter(c=>c.house?houseOwner(c.house)===owner:c.id==='neu'||c.id===owner);return contexts.some(c=>!settled(ctxState(s,c)))||!contexts.length&&s.id==='buy'});
+const taxGaps=(owner=currentOwner())=>setupSteps().filter(s=>TAX_STEPS.includes(s.id)).filter(s=>{const contexts=contextsOf(s).filter(c=>c.house?ownerShare(c.house,owner)>0:c.id==='neu'||c.id===owner);return contexts.some(c=>!settled(ctxState(s,c)))||!contexts.length&&s.id==='buy'});
 const onlyEmployed=()=>!!data.audience?.employed&&!letsProperty()&&!business();
 const EMPLOYED_NOTE='<div class="card"><h2>Angestellt <span class="beta">Beta</span></h2><p>Belege sammeln geht schon. Fragen und Empfehlungen für Angestellte kommen mit Version 2. Nutze diesen Bereich zum Ausprobieren, nicht für deine Steuererklärung.</p></div>';
 

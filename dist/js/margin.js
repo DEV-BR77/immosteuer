@@ -43,7 +43,7 @@ function repairIntro(){
 const tripRate=()=>rentalRules.trip_rate.toFixed(2).replace('.',',')+' €',tripAmount=(count,km)=>coreFormula('km_cost',{km:count*km*2,rate:rentalRules.trip_rate});
 const houseTrips=house=>{const count=amountOf(houseYear(house).trips),km=amountOf(houseRow(house)['Entfernung km']);return count&&km?tripAmount(count,km):null};
 function tripsCard(houses,owner){
- const mine=houses.filter(h=>!setupStore().none['trips:'+h.id]),done=mine.filter(h=>houseTrips(h)!==null),open=mine.filter(h=>houseTrips(h)===null),sum=done.reduce((n,h)=>n+houseTrips(h),0);
+ const mine=houses.filter(h=>!setupStore().none['trips:'+h.id]),done=mine.filter(h=>houseTrips(h)!==null),open=mine.filter(h=>houseTrips(h)===null),sum=done.reduce((n,h)=>n+houseTrips(h)*ownerShare(h,owner),0);
  if(!mine.length)return '';
  return marginCard('Fahrten zum Haus',`Fährst du mit deinem privaten Auto hin, zählen ${tripRate()} für jeden Kilometer, hin und zurück. Zum Beispiel für Reparaturen, Übergaben, Zähler ablesen, Treffen mit Handwerkern oder den Einkauf von Material.`,[
   ...(done.length?[marginRow(listNames(done.map(h=>h.name)),`Für ${year} eingetragen: ${countOf(done.reduce((n,h)=>n+amountOf(houseYear(h).trips),0),'Fahrt','Fahrten')}.`,roundEuro(sum),plainButton('tripCalc:'+done[0].id,'Ändern'))]:[]),
@@ -56,8 +56,8 @@ function tripCalc(key){
  if(houses.length>1)fields.unshift(['house','Haus',houses.indexOf(house),'',houses.map((h,i)=>({value:i,label:h.name}))]);
  calcDialog('Fahrten zum Haus ausrechnen',fields,v=>{
   if(!v.km||!v.count)return 'Trag die Entfernung und die Zahl der Fahrten ein.';
-  const way=v.km*2*v.count,amount=tripAmount(v.count,v.km),others=deductible(taxTips())-(houseTrips(pick())||0),before=taxSaving(currentOwner(),others),after=taxSaving(currentOwner(),others+amount);
-  return [['Gefahrene Kilometer',`${countOf(v.count,'Fahrt','Fahrten')} mit je ${(v.km*2).toLocaleString('de-DE')} km`,way.toLocaleString('de-DE')+' km'],['Das ziehst du ab',`${tripRate()} je Kilometer`,roundEuro(amount)],...(after===null?[]:[['Das spart','Bei deinem Einkommen',aboutEuro(after-(before||0))]])];
+  const way=v.km*2*v.count,part=ownerShare(pick(),currentOwner()),amount=tripAmount(v.count,v.km)*part,others=deductible(taxTips())-(houseTrips(pick())||0)*part,before=taxSaving(currentOwner(),others),after=taxSaving(currentOwner(),others+amount);
+  return [['Gefahrene Kilometer',`${countOf(v.count,'Fahrt','Fahrten')} mit je ${(v.km*2).toLocaleString('de-DE')} km`,way.toLocaleString('de-DE')+' km'],['Das ziehst du ab',`${tripRate()} je Kilometer${shareNote(part)}`,roundEuro(amount)],...(after===null?[]:[['Das spart','Bei deinem Einkommen',aboutEuro(after-(before||0))]])];
  },`Schreib zu jeder Fahrt Datum, Anlass und Kilometer auf. Bist du fast täglich dort, zählt nur die einfache Strecke. Dauert ein Tag für das Haus mehr als acht Stunden, kommen ${roundEuro(rentalRules.meal_day)} für Verpflegung dazu. <a href="${esc(rentalRules.sources.trips)}" target="_blank" rel="noopener noreferrer">§ 9 Einkommensteuergesetz</a>`,v=>{
   const h=pick();houseYearForWrite(h).trips=v.count;houseRowForWrite(h)['Entfernung km']=v.km;
   const store=setupStore(),flag='trips:'+h.id;delete store.none[flag];delete store.later[flag];delete store.drafts[flag];
@@ -66,12 +66,12 @@ function tripCalc(key){
 }
 function marginUI(){
  $('#yearBox').innerHTML=ownerPicker()+$('#yearBox').innerHTML;
- const owner=currentOwner(),houses=ownerHouses(owner),costs=missingCosts(owner),trips=missingTrips(owner),never=neverBooked(owner),all=deductible(taxTips(owner)),sum=[...costs,...trips].reduce((n,x)=>n+x.amount,0);
+ const owner=currentOwner(),houses=ownerHouses(owner),costs=missingCosts(owner),trips=missingTrips(owner),never=neverBooked(owner),all=deductible(taxTips(owner)),sum=[...costs,...trips].reduce((n,x)=>n+x.amount*ownerShare(x.house,owner),0);
  // Der Abzug käme zu den vorhandenen dazu, deshalb zählt nur der Unterschied.
  const base=taxSaving(owner,all)??0,extra=amount=>{const with_=taxSaving(owner,all+amount);return with_===null?null:with_-base},saves=amount=>{const s=extra(amount);return s?'spart '+aboutEuro(s):''},before=Number(year)-1;
  const missing=[
-  ...costs.map(g=>marginRow(`${g.house.name}: ${g.category} fehlt`,`${before} waren es bis zu diesem Tag ${roundEuro(g.amount)}. Für ${year} ist nichts gebucht.`,saves(g.amount),btn('importDoc','Beleg hinzufügen',true))),
-  ...trips.map(t=>marginRow(`${t.house.name}: ${countOf(t.missing,'Fahrt fehlt','Fahrten fehlen')} vielleicht`,`An ${countOf(t.days,'Tag','Tagen')} ist für dieses Haus Material oder eine Reparatur gebucht, eingetragen ${t.count===1?'ist 1 Fahrt':`sind ${t.count} Fahrten`}. Warst du dort, zählen je Fahrt ${(t.km*2).toLocaleString('de-DE')} km mit ${rentalRules.trip_rate.toFixed(2).replace('.',',')} €.`,saves(t.amount),plainButton('tripCalc:'+t.house.id,'Fahrten eintragen','primary'))),
+  ...costs.map(g=>marginRow(`${g.house.name}: ${g.category} fehlt`,`${before} waren es bis zu diesem Tag ${roundEuro(g.amount)}. Für ${year} ist nichts gebucht.`,saves(g.amount*ownerShare(g.house,owner)),btn('importDoc','Beleg hinzufügen',true))),
+  ...trips.map(t=>marginRow(`${t.house.name}: ${countOf(t.missing,'Fahrt fehlt','Fahrten fehlen')} vielleicht`,`An ${countOf(t.days,'Tag','Tagen')} ist für dieses Haus Material oder eine Reparatur gebucht, eingetragen ${t.count===1?'ist 1 Fahrt':`sind ${t.count} Fahrten`}. Warst du dort, zählen je Fahrt ${(t.km*2).toLocaleString('de-DE')} km mit ${rentalRules.trip_rate.toFixed(2).replace('.',',')} €.`,saves(t.amount*ownerShare(t.house,owner)),plainButton('tripCalc:'+t.house.id,'Fahrten eintragen','primary'))),
   ...never.map(n=>marginRow(`${n.house.name}: ${n.categories.join(' und ')}`,`Fast jeder Vermieter hat diese Kosten. Hier ist ${year} noch nichts gebucht.`,'',btn('importDoc','Beleg hinzufügen',true)))];
  const done=[],repairs=houses.map(house=>{
   const w=repairWatch(house);
@@ -83,7 +83,7 @@ function marginUI(){
  const rel=rentalRules.relatives,mine=relativeContracts().filter(c=>houses.some(h=>h.id===masterRows('Wohnungen').find(u=>u['Wohnungs-ID']===c['Wohnungs-ID'])?.['Haus-ID']));
  const relatives=[...mine.map(c=>{const r=relativeRent(c);if(!r)return '';const text=r.share>=rel.full_from?`Üblich sind ${roundEuro(r.usual)} im Monat, du nimmst ${roundEuro(r.rent)}. Damit ziehst du alle Kosten der Wohnung ab.`:`Üblich sind ${roundEuro(r.usual)} im Monat, du nimmst ${roundEuro(r.rent)}. Ab ${roundEuro(Math.ceil(r.needed))} ziehst du alle Kosten der Wohnung sicher ab. ${r.share<rel.split_below?'Im Moment fällt ein Teil der Kosten weg.':`Darunter prüft das Finanzamt genauer, unter ${roundEuro(Math.ceil(r.usual*rel.split_below))} fällt ein Teil weg.`}`;return marginRow(unitLabel(c['Wohnungs-ID']),text,r.missing?`es fehlen ${roundEuro(r.missing)}`:'passt',plainButton('relativeEdit:'+c['Vertrag-ID'],'Ändern'),meter(r.rent,r.usual,`${percent(r.share*100)} der üblichen Miete, nötig sind ${percent(rel.full_from*100)}`))}),
   marginRow(mine.length?'Weitere Wohnung':'Wohnt jemand aus deiner Familie bei dir zur Miete?',`Eine günstige Miete ist erlaubt. Ab ${percent(rel.full_from*100)} der üblichen Miete mit Nebenkosten ziehst du trotzdem alle Kosten ab.`,'',btn('relativeNew','Wohnung auswählen'))];
- const limit=rules().limit,later=yearRules[Number(year)+1],staff=sums(yearView().filter(e=>e.category==='Personal'&&entryOwner(e)===owner)).cost;
+ const limit=rules().limit,later=yearRules[Number(year)+1],staff=yearView().filter(e=>e.kind==='Ausgabe'&&e.category==='Personal').reduce((n,e)=>n+Number(e.amount)*entryShare(e,owner),0);
  const help=[marginRow('Minijob','Hilft dir jemand bei Garten, Treppenhaus oder Büro? Lohn und Abgaben kannst du abziehen. Bei Angehörigen muss es echte Arbeit sein, üblich bezahlt, mit schriftlichem Vertrag und Überweisung.',`bis ${roundEuro(limit)} im Monat`,btn('staffOpen','Durchrechnen'),`<small>${staff?`${year} sind ${roundEuro(staff)} für Personal gebucht.`:`${year} ist noch nichts für Personal gebucht.`}${later?` Ab ${Number(year)+1} sind es ${roundEuro(later.limit)} im Monat.`:''}</small>`)];
  const plan=rentalRules.planned_purchase,vehicles=data.vehicles.filter(v=>v.purchaseDate&&vehicleOwner(v)===owner),used=vehicles.reduce((n,v)=>n+vehicleModel(v,year).allocated,0);
  const trade=business()?[used>0?marginRow('Fahrzeuge im Betrieb','Abschreibung und laufende Kosten nach betrieblichem Anteil. Private Fahrten werden gegengerechnet, wie genau, klärt deine Steuerberatung.','bis '+roundEuro(used),btn('vehiclesOpen','Ansehen')):'',marginRow('Geplantes Auto oder Gerät',`Bis zur Hälfte des Preises kannst du schon vor dem Kauf abziehen. Bedingung: höchstens ${roundEuro(plan.profit_limit)} Gewinn, fast nur betriebliche Nutzung und Kauf innerhalb von ${plan.years} Jahren. Reine Vermietung reicht dafür nicht.`,`bis ${percent(plan.share*100)}`,btn('investOpen','Durchrechnen'))].filter(Boolean):[];

@@ -1,4 +1,4 @@
-﻿param([ValidateSet('qwen3:4b','qwen3:8b')][string]$Model='qwen3:4b', [ValidateSet('small','medium','large-v3')][string]$WhisperModel='small', [ValidateSet('de_DE-thorsten-medium','de_DE-thorsten-high')][string]$PiperVoice='de_DE-thorsten-medium',[switch]$SkipVoice,[switch]$SkipOcrAssets,[switch]$NoLaunch)
+﻿param([ValidateSet('qwen3:4b','qwen3:8b','qwen3:14b')][string]$Model='qwen3:4b', [ValidateSet('small','medium','large-v3')][string]$WhisperModel='small', [ValidateSet('de_DE-thorsten-medium','de_DE-thorsten-high')][string]$PiperVoice='de_DE-thorsten-medium',[switch]$SkipVoice,[switch]$SkipOcrAssets,[switch]$NoLaunch)
 $ErrorActionPreference='Stop'
 $root=$PSScriptRoot
 . (Join-Path $root 'scripts\common.ps1')

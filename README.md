@@ -53,7 +53,7 @@ Python, [Ollama](https://ollama.com/download/windows) mit dem Sprachmodell Qwen3
 | **Immobilien** | Häuser mit Kaufdaten und Darlehen, Wohnungen, Mieter und Mietverträge. Nebenkostenabrechnung und fertige Schreiben: Zahlungserinnerung, Mieterhöhung, Ratenzahlung |
 | **Finanzen** | Einnahmen und Ausgaben suchen, filtern und sortieren, Import aus CSV, Kontoauszüge vieler Banken einlesen. Die App erkennt Mieteingänge und zeigt, welche Miete fehlt. Auswertung je Haus und Kostenart |
 | **Dokumente** | Rechnungen, Bescheide und Verträge als PDF oder Scan einlesen. Die App erkennt Lieferanten wieder und schlägt die Buchung vor. |
-| **Steuern** | Was du dieses Jahr abziehst und dadurch sparst, mit Rechenweg. Was noch möglich ist, Vergleichsrechnungen, Steuerbescheide, neue Gesetze und Urteile |
+| **Steuern** | Was du dieses Jahr abziehst und dadurch sparst, mit Rechenweg. Werte für die Anlage V. Was noch möglich ist, Vergleichsrechnungen, Steuerbescheide, neue Gesetze und Urteile |
 | **Einstellungen** | Vermieter und Profil, Sicherung, Daten, Passwort, Assistent, Sprache und KI-Modelle, Rechtsquellen, Aktualisierung |
 
 ![Erkannte Mieteingänge aus dem Kontoauszug](docs/bilder/mieteingaenge.png)
@@ -113,9 +113,8 @@ Mehr dazu im [Handbuch](docs/HANDBUCH.md#fehlerbehebung).
 
 ## 🗺️ Geplante Ausbaustufen
 
-- **Steuererklärung:** Werte fertig sortiert zum Übertragen in die Anlage V
 - **Steuerbescheide:** Den Bescheid mit einer eigenen Rechnung vergleichen
-- **Steuern:** Geerbte Häuser, Häuser mit mehreren Eigentümern, Neubau und Denkmal
+- **Steuern:** Geerbte Häuser, Neubau und Denkmal
 - **Bank:** Sammelbuchungen und auf Wunsch eine direkte Anbindung, die nur lesen darf
 - **Fahrzeuge:** Fahrtenbuch und Vergleich der Abrechnungsarten
 - **Lieferanten und Preise:** Einzelne Rechnungspositionen, elektronische Rechnungen, Preisverlauf

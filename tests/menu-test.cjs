@@ -11,7 +11,7 @@ const pages=()=>run('MENU.flatMap(s=>visiblePages(s).map(p=>p.page))');
 
 same(run('MENU.map(s=>s.name)'),['Start','Hinweise','Immobilien','Finanzen','Dokumente','Steuern','Einstellungen']);
 const settings=['Mein Profil','Sicherung','Daten','Assistent & Sprache','Rechtsquellen','Aktualisierung'];
-const all=['Übersicht','Hinweise','Häuser','Mieter','Nebenkosten','Schreiben','Buchungen','Kontoauszüge','Auswertung','Dokumente','Steuern sparen','Spielraum','Vergleiche','Bescheide','Gesetze & Urteile','Fahrzeuge',...settings];
+const all=['Übersicht','Hinweise','Häuser','Mieter','Nebenkosten','Schreiben','Buchungen','Kontoauszüge','Auswertung','Dokumente','Steuern sparen','Anlage V','Spielraum','Vergleiche','Bescheide','Gesetze & Urteile','Fahrzeuge',...settings];
 
 // Ohne Auswahl und mit „Alles anzeigen“ bleibt jede Seite erreichbar.
 run('data=emptyPortfolio()');assert.strictEqual(run('startPage()'),'Einstieg');same(pages(),all);

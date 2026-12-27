@@ -107,7 +107,29 @@ Oben steht, was du im gewählten Jahr abziehst und wie viel Steuer du dadurch et
 Die Ersparnis in Euro erscheint, wenn du dein zu versteuerndes Einkommen eingetragen hast. Die App rechnet mit dem Steuertarif des Jahres, ohne Kirchensteuer und Solidaritätszuschlag. Alle Beträge sind Schätzungen und ersetzen keine Steuerberatung. Hast du ein Haus geerbt oder geschenkt bekommen, gelten andere Regeln, die App berechnet dafür keine Abschreibung.
 
 ### Mehrere Vermieter
-Vermieter stehen unter **Einstellungen → Mein Profil**. Jeder hat eigene Häuser, ein eigenes Einkommen und eine eigene Steuerrechnung. Gibt es mehr als einen, wählst du auf den Steuerseiten oben, wessen Zahlen du sehen willst. Ein Haus gehört immer genau einem Vermieter.
+Vermieter stehen unter **Einstellungen → Mein Profil**. Jeder hat eigene Häuser, ein eigenes Einkommen und eine eigene Steuerrechnung. Gibt es mehr als einen, wählst du auf den Steuerseiten oben, wessen Zahlen du sehen willst.
+
+**Ein Haus gehört mehreren:** Öffne das Haus unter **Immobilien → Häuser** und wähle bei **Eigentümer → Ändern** die Anteile in Prozent. Sie stehen im Grundbuch. Auf den Steuerseiten zählt danach für jeden nur sein Anteil, auch bei Fahrten und Abschreibung. Nutzt ein Miteigentümer die App nicht, trag nur deinen Anteil ein. Einnahmen und Ausgaben unter Finanzen gelten weiter für das ganze Haus.
+
+### Anlage V
+Die Seite zeigt für ein Haus und ein Jahr alle Werte in der Reihenfolge des Steuerformulars. Gezählt werden nur echte Buchungen, keine Planung.
+
+1. Oben Haus und Jahr wählen.
+2. Fehlende Angaben zum Haus ergänzen, falls die Seite danach fragt.
+3. Mit **Rechenweg** prüfen, woraus ein Betrag besteht. **Diese Buchungen ansehen** öffnet die Buchungen dahinter.
+4. In [Mein ELSTER](https://www.elster.de) die Anlage V öffnen. Ein Klick auf einen Betrag kopiert ihn, eingefügt wird mit Strg+V.
+
+| Wert | Woher er kommt |
+|---|---|
+| Mieteinnahmen ohne Nebenkosten | Kaltmiete. Eine Warmmiete teilt die App nach dem Mietvertrag auf. |
+| Vorauszahlungen, Nachzahlungen und Rückzahlungen | Gebuchte Nebenkosten der Mieter |
+| Miete von Angehörigen | Verträge, die unter Spielraum als Miete an Angehörige markiert sind |
+| Abschreibung, Schuldzinsen, Fahrten | Angaben auf der Seite des Hauses |
+| Kosten zum Umlegen oder selbst getragen | Grundsteuer, Gebäudebetrieb, Heizung und Versicherung zählen als umgelegt, sobald Mieter Nebenkosten zahlen. Die Hausverwaltung trägst du immer selbst. |
+
+Beträge sind auf volle Euro zu deinen Gunsten gerundet. **Bitte selbst prüfen** nennt, was oben nicht enthalten ist. Die Zeilennummern gelten für die Formulare 2024 und 2025. Für 2026 gibt es noch kein amtliches Formular, dort stehen die Nummern von 2025 als Anhalt. Bei Gewerbe oder einer Gesellschaft gehören die Mieten nicht in die Anlage V.
+
+Gehört das Haus mehreren mit getrennten Steuererklärungen, gebt ihr zusammen eine Feststellungserklärung ab. Die App zeigt dafür die Beträge des ganzen Hauses und den Anteil je Person, aber keine Zeilennummern.
 
 ### Spielraum
 Die Seite zeigt, was in diesem Jahr noch möglich ist: Kosten, die im letzten Jahr gebucht waren und jetzt fehlen, vergessene Fahrten, die Reparaturgrenze je Haus (15 % des Gebäudewerts in den ersten drei Jahren nach dem Kauf, ohne Umsatzsteuer), günstige Miete an Angehörige und Minijobs. Fahrzeuge und geplante Anschaffungen erscheinen nur bei Gewerbe. Ein Beleg zählt immer für das Haus, in dem du das Material verbraucht hast.

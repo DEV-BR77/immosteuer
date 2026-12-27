@@ -2,9 +2,11 @@ name: Release
 # Builds ImmoSteuer.zip, installs and uses exactly this file on a fresh Windows.
 # A pull request only tests. On main the file is also published as v<version>, unless this version already exists
 # or carries a suffix such as "0.4.1 · Teststand 1".
+# A branch vorab/<version> with "<version> · Vorabversion" is published as pre-release v<version>-vorab.
+# releases/latest and the update button in the app ignore pre-releases.
 on:
   push:
-    branches: [main]
+    branches: [main, 'vorab/**']
   pull_request:
     paths: ['dist/js/version.js', '.github/release-notes/**', '.github/workflows/release.yml']
 permissions:
@@ -17,6 +19,8 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
       publish: ${{ steps.version.outputs.publish }}
+      tag: ${{ steps.version.outputs.tag }}
+      kind: ${{ steps.version.outputs.kind }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -35,16 +39,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=$(sed -n "s/^const APP_VERSION='\(.*\)';/\1/p" dist/js/version.js)
-          publish=false
-          if echo "$version" | grep -qE '^[0-9]+(\.[0-9]+)+$'; then
-            test -s ".github/release-notes/v$version.md"
-            grep -qF "## [$version] - 20" CHANGELOG.md
-            if [ "$GITHUB_REF" = refs/heads/main ]; then
+          publish=false; tag=; kind=
+          case "$version" in *' · Vorabversion') number=${version% · Vorabversion}; kind=prerelease; tag="v$number-vorab"; branch="refs/heads/vorab/$number";;
+            *) number=$version; kind=latest; tag="v$number"; branch=refs/heads/main;; esac
+          if echo "$number" | grep -qE '^[0-9]+(\.[0-9]+)+$'; then
+            test -s ".github/release-notes/v$number.md"
+            grep -qF "## [$number] - 20" CHANGELOG.md
+            if [ "$GITHUB_REF" = "$branch" ]; then
               tags=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')
-              if ! echo "$tags" | grep -qxF "v$version"; then publish=true; fi
+              if ! echo "$tags" | grep -qxF "$tag"; then publish=true; fi
             fi
           fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "version=$number" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "kind=$kind" >> "$GITHUB_OUTPUT"
           echo "publish=$publish" >> "$GITHUB_OUTPUT"
           echo "Version $version, publish: $publish"
       - name: Build the package without any data
@@ -115,5 +123,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.package.outputs.version }}
+          TAG: ${{ needs.package.outputs.tag }}
+          KIND: ${{ needs.package.outputs.kind }}
         run: |
-          gh release create "v$VERSION" ImmoSteuer.zip --target "$GITHUB_SHA" --latest --title "ImmoSteuer $VERSION" --notes-file ".github/release-notes/v$VERSION.md"
+          title="ImmoSteuer $VERSION"; option=--latest
+          if [ "$KIND" = prerelease ]; then title="$title (Vorabversion)"; option='--prerelease --latest=false'; fi
+          gh release create "$TAG" ImmoSteuer.zip --target "$GITHUB_SHA" $option --title "$title" --notes-file ".github/release-notes/v$VERSION.md"

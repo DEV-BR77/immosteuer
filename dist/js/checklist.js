@@ -27,7 +27,7 @@ let checksAll=false,checksDone=false;
 // „Trifft nicht zu“ gilt dauerhaft, „Habe ich“ nur für das Jahr.
 const checkStore=()=>{const all=data.costChecks||={},mine=all[currentOwner()||'']||={};mine.none||={};mine.have||={};return mine};
 const checkAnswers=(owner,y=year)=>{const mine=data.costChecks?.[owner||'']||{};return {none:mine.none||{},have:mine.have?.[y]||{}}};
-const checkEntry=(check,owner=currentOwner(),y=year)=>check.category&&yearView(y).find(e=>e.kind==='Ausgabe'&&!e.planned&&e.category===check.category&&(!owner||entryOwner(e)===owner)&&(e.costCheck===check.key||check.words.test(`${e.label} ${e.supplier||''}`)));
+const checkEntry=(check,owner=currentOwner(),y=year)=>check.category&&yearView(y).find(e=>e.kind==='Ausgabe'&&!e.planned&&e.category===check.category&&(!owner||entryShare(e,owner)>0)&&(e.costCheck===check.key||check.words.test(`${e.label} ${e.supplier||''}`)));
 // booked, done, none, have (bezahlt, aber nicht gebucht) oder open
 function checkState(check,owner=currentOwner()){
  const {none,have}=checkAnswers(owner);

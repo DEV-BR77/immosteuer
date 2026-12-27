@@ -52,7 +52,7 @@ try {
     if(!(Test-Path -LiteralPath $python)){$python=Find-Python}
     if(!$python){throw 'Erst install.cmd ausführen.'}
     $model='qwen3:4b';$configPath=Join-Path $root 'data\config.json'
-    if(Test-Path -LiteralPath $configPath){$cfg=Get-Content -Raw -Encoding UTF8 $configPath|ConvertFrom-Json;if($cfg.model -in @('qwen3:4b','qwen3:8b')){$model=$cfg.model};if($Port -eq 0 -and $cfg.port){$Port=[int]$cfg.port}}
+    if(Test-Path -LiteralPath $configPath){$cfg=Get-Content -Raw -Encoding UTF8 $configPath|ConvertFrom-Json;if($cfg.model -in @('qwen3:4b','qwen3:8b','qwen3:14b')){$model=$cfg.model};if($Port -eq 0 -and $cfg.port){$Port=[int]$cfg.port}}
     if($Port -eq 0){$Port=8765}
     if($Port -lt 1024 -or $Port -gt 65535){throw 'Ungültiger Port.'}
     $ollama=Find-Ollama

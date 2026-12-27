@@ -6,7 +6,7 @@ const PAGES={
  'Häuser':()=>objectsUI(),'Mieter':()=>tenantsUI(),'Nebenkosten':()=>chargesUI(),'Schreiben':()=>lettersUI(),
  'Buchungen':()=>bookingsUI(),'Kontoauszüge':()=>bankUI(),'Mieteingänge':()=>rentUI(),'Auswertung':()=>reportsUI(),
  'Dokumente':()=>archiveUI(),'Dokument anlernen':()=>learnUI(),
- 'Steuern sparen':()=>taxUI(),'Spielraum':()=>marginUI(),'Vergleiche':()=>comparisonsUI(),'Persönliche Abzüge':()=>personalUI(),'Bescheide':()=>assessmentsUI(),'Gesetze & Urteile':()=>legalUI(),'Fahrzeuge':()=>vehiclesUI(),
+ 'Steuern sparen':()=>taxUI(),'Anlage V':()=>formUI(),'Spielraum':()=>marginUI(),'Vergleiche':()=>comparisonsUI(),'Persönliche Abzüge':()=>personalUI(),'Bescheide':()=>assessmentsUI(),'Gesetze & Urteile':()=>legalUI(),'Fahrzeuge':()=>vehiclesUI(),
  'Stammdaten':()=>masterDataUI()
 };
 // Unterseiten ohne eigenen Reiter nennen ihren Namen selbst, sonst steht oben der Menüpunkt.
@@ -19,7 +19,7 @@ const closeModal=()=>{if($('#modal').open)$('#modal').close()};
 const PAGE_ACTIONS={tax:'Steuern sparen',vehiclesOpen:'Fahrzeuge',legalOpen:'Gesetze & Urteile',bankOpen:'Kontoauszüge',archiveOpen:'Dokumente',masterOpen:'Stammdaten',profileOpen:'Mein Profil',objects:'Häuser'};
 const ACTIONS={
  legalManual:()=>legalManualUI(),legalInspect:v=>{closeModal();legalInspectUI(v)},legalReview:async v=>{closeModal();await legalReviewUI(v)},assessmentReview:v=>assessmentReviewUI(v),
- ownerNew:()=>ownerUI(''),ownerEdit:v=>ownerUI(v),ownerDelete:v=>deleteOwner(v),
+ ownerNew:()=>ownerUI(''),ownerEdit:v=>ownerUI(v),ownerDelete:v=>deleteOwner(v),houseShares:v=>sharesUI(v),
  bankImport:()=>openBankImport(),bankMatch:v=>bankMatch(v),csvImport:()=>openCSV(),
  bankUnlink:async v=>{const row=(data.bankRows||[]).find(x=>x.id===v);if(row&&confirm('Nur die Zuordnung lösen?')){delete row.entryId;await save();render()}},
  importDoc:()=>{closeModal();current=null;go('Dokument anlernen');$('#upload').click()},bookdoc:v=>bookingFromDoc(v),
@@ -57,7 +57,7 @@ const ACTIONS={
 };
 async function act(action){
  const [key,...rest]=action.split(':'),value=rest.join(':');
- if([onboardingAction,setupAction,taxAction,hintsAction,marginAction,legalAction,rentAction,letterAction,chargeAction,modelAction].some(handle=>handle(key,value)))return;
+ if([onboardingAction,setupAction,taxAction,formAction,hintsAction,marginAction,legalAction,rentAction,letterAction,chargeAction,modelAction].some(handle=>handle(key,value)))return;
  if(PAGE_ACTIONS[key])return go(PAGE_ACTIONS[key]);
  await ACTIONS[key]?.(value);
 }

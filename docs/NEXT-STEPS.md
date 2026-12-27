@@ -1,10 +1,9 @@
 # Nächste Schritte
 
-Offene Punkte nach Version 0.4.0. Was fertig ist, steht in [Was ist neu?](../CHANGELOG.md). Die Übersicht für Nutzer ist [Geplante Ausbaustufen](ROADMAP.md). Neue Ideen kommen zuerst hierher.
+Offene Punkte. Was fertig ist, steht in [Was ist neu?](../CHANGELOG.md). Die Übersicht für Nutzer ist [Geplante Ausbaustufen](ROADMAP.md). Neue Ideen kommen zuerst hierher.
 
 ## Vereinbart, Reihenfolge nach Absprache
 
-- **Anlage V:** Werte je Haus und Steuerjahr zum Übertragen in Mein ELSTER. Zuordnung je Steuerjahr getrennt.
 - **Steuerbescheide:** Bescheid mit eigener Tarifrechnung vergleichen, passende Urteile vorschlagen. Urteile nie ungeprüft in Steuerregeln übernehmen.
 - **Fahrzeuge:** Anlagenverzeichnis und Historie, Fahrtenbuch, Vergleich der Abrechnungsarten für privat, gewerblich und angestellt.
 - **Lieferanten und Preise:** Rechnungspositionen, elektronische Rechnungen (XRechnung, ZUGFeRD), Preisverlauf. Externe Preise nur nach Freigabe.
@@ -19,7 +18,10 @@ Offene Punkte nach Version 0.4.0. Was fertig ist, steht in [Was ist neu?](../CHA
 - App auf einem fremden Windows-Rechner
 
 ### Steuern
-- Ein Haus mit mehreren Eigentümern und deren Anteilen
+- Anlage V 2026: Zeilennummern in `server/tax_rules.json`, Abschnitt `rental.form`, ergänzen, sobald das Formular veröffentlicht ist (voraussichtlich Anfang 2027)
+- Anlage V: Gewerberäume, Garagen, Ferienwohnungen, verteilter Erhaltungsaufwand und Umsatzsteuer als eigene Zeilen
+- Anlage FE-V und FE-V-Objekt: Zeilennummern für gemeinsame Häuser
+- Fahrten bei gemeinsamen Häusern je Person statt nach Anteil
 - Geerbte und geschenkte Häuser, eigene Nutzung, Gebäude ohne Wohnungen
 - Kürzere Nutzungsdauer laut Gutachten, höhere Abschreibung bei Neubau und Denkmal
 - Weitere Paragrafen für Vermieter in die beobachteten Gesetzestexte aufnehmen, nach gemeinsamer Auswahl
