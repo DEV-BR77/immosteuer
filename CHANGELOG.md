@@ -29,6 +29,14 @@ Alle relevanten Änderungen werden hier verständlich beschrieben. Die technisch
 - Rechtsquellen-Textprüfung mit Themen, Fundstellen und Originalzitaten; lokale Lesehilfe optional. Rechtsquellenarchiv mit Quellenlink, Textstand, Gültigkeit, Steuerbereichen und dokumentierter Regelübernahme samt Historie; HTML-Druckvorlage zum PDF-Speichern. Keine automatische Rechtsfreigabe.
 - Steuerbescheide: bestätigte Werte je Veranlagungsjahr vergleichen, Abweichungen und Verfahrenshinweise anzeigen; keine automatisch berechneten Fristen.
 
+## Bedienbarkeitsupdate - 2026-12-27
+
+- Kompakte Modellverwaltung: aktive Modelle und Installationsstatus sichtbar, Alternativen aufklappbar, Whisper-Hardwareauswahl im zugehörigen Bereich. Offene Bereiche bleiben bei Download-Aktualisierung erhalten; Hell-/Dunkel- und Mobilansicht im Browser getestet (simulierte Modelldownloads).
+
+## Dokumentationsaktualisierung – 2026-12-27
+
+- README neu ausgerichtet: laufende Steueroptimierung, Dokumente, Rechtsquellen, lokale KI und Entwicklungsstand; Musterbestand separat als Testhilfe beschrieben. Keine Änderung des stabilen Programmstands.
+
 ## [0.2.10] - 2026-12-27 (Automatische Steuerprüfung und Rechtsquellenmonitor)
 
 - Automatische lokale Regelprüfung beim Start und nach Speichervorgängen, zusätzlich alle 30 Minuten bei geöffneter App. Neue/geänderte/entfallene Prüfpunkte je Steuerjahr, sichtbare Cockpit-Hinweise und manuelle Kenntnisnahme; keine automatische Buchung oder endgültige Steuerentscheidung.

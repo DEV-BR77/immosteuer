@@ -80,3 +80,13 @@ assert(printed.includes('QA-1')&&printed.includes('2026-12-27'));
 assert(printed.includes('&lt;script&gt;test&lt;/script&gt;'));
 assert(!printed.includes('<script>test</script>'));
 console.log('Legal archive printable source attribution, implementation version and escaping OK.');
+
+// Compact model settings: closed by default, persisted model and missing-model state.
+const modelHtml=evalJS("modelManagerMarkup({job:{status:'idle'},models:[{kind:'llm',name:'qwen3:4b',active:true,installed:true},{kind:'whisper',name:'small',installed:true},{kind:'whisper',name:'medium',installed:false},{kind:'piper',name:'test-voice',installed:true}]},{whisper:'medium',device:'cuda'},false,new Set(['whisper']))");
+assert(modelHtml.includes('data-model-group="whisper" open'));
+assert(modelHtml.includes('data-model-group="llm" >'));
+assert(modelHtml.includes('Nicht installiert'));
+assert(modelHtml.includes('NVIDIA CUDA'));
+assert(modelHtml.indexOf('managerDevice')<modelHtml.indexOf('data-model-group="piper"'));
+assert(modelHtml.includes('data-model-install="whisper|medium"'));
+console.log('Compact model groups, selection, missing installed model and hardware placement OK.');

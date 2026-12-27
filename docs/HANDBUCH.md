@@ -76,3 +76,7 @@ Vorschau prüfen; Bankreferenz-Dubletten sind gesperrt, mögliche Dubletten einz
 Unter **Dokumentenarchiv → Rechtsquelle erfassen** einen öffentlichen Originaltext oder Auszug mit HTTPS-Quellenlink eingeben. Alternativ einen Quellenhinweis in der Steueranalyse öffnen, den Text prüfen und archivieren. Thema, Fundstelle, Rechtsstatus, Gültigkeit und Prüfjahr kontrollieren. Die separate Regelübernahme erfordert bei dokumentiertem Status eine tatsächliche Regelversion und ein Datum; Änderungen werden protokolliert. Im Archiv nach Typ Rechtsquelle und per Textsuche nach Themen, Quelle oder Aktenzeichen suchen. Öffnen zeigt den gespeicherten Text; die HTML-Druckvorlage kann im Browser als PDF gespeichert werden. Kein automatischer Volltextabruf und kein amtlich beglaubigtes PDF.
 
 Bei Steuerbescheiden **Bescheid prüfen** wählen, das Veranlagungsjahr und Werte am Original kontrollieren, eigene Vergleichswerte eingeben und bestätigen. Abweichungen sind Prüfhinweise, keine verbindliche Rechtsprüfung; fehlende Werte bleiben offen.
+
+### Kompakte Modellverwaltung
+
+In den Einstellungen zeigt jede Modellgruppe die aktuelle Auswahl und die Anzahl installierter Modelle. Mit einem Klick auf die Zeile (auch per Tastatur) werden Alternativen und Installationsschaltflächen sichtbar. Die Whisper-Hardwareausführung befindet sich im Whisper-Bereich; Piper verwendet die CPU. Beim Download bleibt der aufgeklappte Bereich geöffnet.
