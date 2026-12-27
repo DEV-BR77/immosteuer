@@ -8,7 +8,7 @@ try {
     if(!$python){Write-Host 'Python 3.12 installieren ...';Install-WithWinget 'Python.Python.3.12';$python=Find-Python}
     if(!$python){throw 'Python 3.10+ konnte nicht gefunden werden.'}
     $ollama=Find-Ollama
-    if(!$ollama){Write-Host 'Ollama installieren ...';Install-WithWinget 'Ollama.Ollama';$ollama=Find-Ollama}
+    if(!$ollama){Write-Host 'Ollama installieren ...';Install-WithWinget 'Ollama.Ollama';$ollama=Find-Ollama;Close-OllamaWindow}
     if(!$ollama){throw 'Ollama konnte nicht gefunden werden. Siehe https://ollama.com/download/windows'}
     $venv=Join-Path $root '.venv\Scripts\python.exe'
     if(!(Test-Path -LiteralPath $venv)){& $python -m venv (Join-Path $root '.venv');if($LASTEXITCODE -ne 0){throw 'Virtuelle Python-Umgebung konnte nicht erstellt werden.'}}
@@ -32,9 +32,10 @@ try {
     }
     New-Item -ItemType Directory -Force (Join-Path $root 'data') | Out-Null
     $configPath=Join-Path $root 'data\config.json'
-    $config=@{model=$Model;port=8765}
-    if(Test-Path -LiteralPath $configPath){try{$existing=Get-Content -Raw -Encoding UTF8 $configPath|ConvertFrom-Json;if($existing.port){$config.port=$existing.port}}catch{}}
+    $config=@{port=8765}
+    if(Test-Path -LiteralPath $configPath){try{$existing=Get-Content -Raw -Encoding UTF8 $configPath|ConvertFrom-Json;foreach($property in $existing.PSObject.Properties){$config[$property.Name]=$property.Value}}catch{}}
+    $config['model']=$Model
     $config|ConvertTo-Json|Set-Content -Encoding UTF8 $configPath
-    Write-Host 'Installation abgeschlossen. Weitere Modelle: Einstellungen > KI- und Sprachmodelle verwalten.' -ForegroundColor Green
+    Write-Host 'Installation abgeschlossen. Weitere Modelle: Einstellungen > Assistent & Sprache.' -ForegroundColor Green
     if(!$NoLaunch){& (Join-Path $root 'start.ps1')}
 } catch {Write-Host "Installation fehlgeschlagen: $($_.Exception.Message)" -ForegroundColor Red;exit 1}

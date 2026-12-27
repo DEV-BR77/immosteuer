@@ -1,0 +1,4 @@
+Auftragskonto;Buchungstag;Valutadatum;Buchungstext;Verwendungszweck;Glaeubiger ID;Mandatsreferenz;Kundenreferenz (End-to-End);Sammlerreferenz;Lastschrift Ursprungsbetrag;Auslagenersatz Ruecklastschrift;Beguenstigter/Zahlungspflichtiger;Kontonummer/IBAN;BIC (SWIFT-Code);Betrag;Waehrung;Info
+TEST;29.02.24;01.03.24;Lastschrift;"Test; ""A""
+Teil 2";;;K-1;;;;TEST-A;;;-1.234,56;EUR;Umsatz gebucht
+TEST;01.03.24;02.03.24;Lastschrift;Test;;;;;;;TEST-A;;;-4;EUR;Umsatz vorgemerkt

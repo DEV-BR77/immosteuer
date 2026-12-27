@@ -1,10 +1,24 @@
 # 🏢 ImmoSteuer
 
-**Häuser, Wohnungen, Belege und Steuern an einem Ort. Alles läuft auf deinem eigenen Windows-Rechner, ohne Cloud.**
+**Häuser, Mieter, Belege und Steuern an einem Ort. Alles läuft auf deinem eigenen Windows-Rechner, ohne Cloud.**
 
-[Herunterladen und starten](#-herunterladen-und-starten) · [Was die App kann](#-was-die-app-kann) · [Daten](#-deine-daten) · [Hilfe](#-wenn-etwas-nicht-klappt) · [Geplante Ausbaustufen](#-geplante-ausbaustufen) · [Handbuch](docs/HANDBUCH.md) · [Was ist neu?](CHANGELOG.md)
+[Herunterladen und starten](#-herunterladen-und-starten) · [Was die App kann](#-was-die-app-kann) · [Aktualisieren](#-auf-eine-neue-version-wechseln) · [Daten und Sicherheit](#-daten-und-sicherheit) · [Hilfe](#-wenn-etwas-nicht-klappt) · [Handbuch](docs/HANDBUCH.md) · [Was ist neu?](CHANGELOG.md)
 
-> **Version 0.2.10 zum Kennenlernen.** Probiere die App am besten mit den Beispieldaten aus. Steuerbeträge sind Schätzungen und ersetzen keine Steuerberatung.
+> Die App hilft beim Ordnen und Rechnen. Für die Steuererklärung ersetzt sie keine Steuerberatung.
+
+![Startseite mit der Auswahl zwischen Demo und eigenen Daten](docs/bilder/start.png)
+
+---
+
+## 👤 Für wen ist die App?
+
+| Du bist … | Das hilft dir |
+|---|---|
+| **Privater Vermieter** | Häuser, Wohnungen, Mieter, Mietverträge, Zahlungen und Belege verwalten |
+| **Gewerblicher Vermieter oder Gewerbetreibender** | Zusätzlich Fahrzeuge, Personal und Investitionen |
+| **Angestellt (Beta)** | Zum Ausprobieren: Belege sammeln und Abzüge vergleichen |
+
+Beim ersten Start wählst du aus, was auf dich zutrifft. Die App zeigt dann nur, was du brauchst.
 
 ---
 
@@ -12,16 +26,17 @@
 
 **Du brauchst:** Windows 10 oder 11 (64 Bit), Edge, Chrome oder Firefox, etwa 10 GB freien Speicherplatz und für die Einrichtung Internet. Empfohlen sind 16 GB Arbeitsspeicher. Programmieren musst du nicht.
 
-1. Auf dieser Seite oben auf den grünen Knopf **Code** klicken, dann auf **Download ZIP**.
+1. Die [neueste Version](https://github.com/DEV-BR77/immosteuer/releases/latest) öffnen und unten auf **ImmoSteuer.zip** klicken. Oder gleich hier: [ImmoSteuer.zip herunterladen](https://github.com/DEV-BR77/immosteuer/releases/latest/download/ImmoSteuer.zip).
 2. Rechtsklick auf die heruntergeladene Datei, dann **Alle extrahieren …**. Bitte nicht direkt aus der ZIP-Datei starten.
 3. Im neuen Ordner **`install.cmd`** doppelklicken. Zeigt Windows einen blauen Schutzhinweis, auf **Weitere Informationen** und dann **Trotzdem ausführen** klicken.
-4. Warten. Die Einrichtung lädt mehrere GB, je nach Internetverbindung dauert das eine Weile. Danach öffnet sich die App im Browser.
+4. Warten. Die Einrichtung lädt etwa 5 GB. Bei einer Leitung mit 100 Mbit/s sind das rund 10 Minuten, dazu kommt die Installation. Danach öffnet sich die App im Browser.
+5. **Demo ansehen** oder **Mit meinen Daten starten** wählen. Bei eigenen Daten legst du ein Passwort fest und bekommst einen Wiederherstellungsschlüssel. Bitte ausdrucken oder speichern. Danach führt dich die App durch die Einrichtung.
 
-**Ab dem zweiten Mal:** `start.cmd` doppelklicken und das Startfenster offen lassen. Zum Beenden im Startfenster `Strg+C` drücken.
+**Ab dem zweiten Mal:** `start.cmd` doppelklicken und das Startfenster offen lassen. Zum Beenden das Fenster schließen oder `stop.cmd` doppelklicken.
 
 <details><summary>Was wird installiert?</summary>
 
-Python, [Ollama](https://ollama.com/download/windows) mit dem Sprachmodell Qwen3 4B, die Spracherkennung Whisper, die Sprachausgabe Piper und die Texterkennung für Scans. Du kannst `install.cmd` jederzeit noch einmal ausführen, deine Daten bleiben dabei erhalten.
+Python, [Ollama](https://ollama.com/download/windows) mit dem Sprachmodell Qwen3 4B, die Spracherkennung Whisper, die Sprachausgabe Piper und die Texterkennung für Scans. Python und Ollama kommen über den Windows-Paketmanager, alles andere bleibt im Projektordner oder bei Ollama. Du kannst `install.cmd` jederzeit noch einmal ausführen, deine Daten bleiben dabei erhalten.
 
 </details>
 
@@ -29,29 +44,55 @@ Python, [Ollama](https://ollama.com/download/windows) mit dem Sprachmodell Qwen3
 
 ## 🧭 Was die App kann
 
+![Startseite mit Zahlen, Hinweisen und Steuerersparnis in der Demo](docs/bilder/uebersicht.png)
+
 | Menü | Dort findest du |
 |---|---|
-| **Übersicht** | Einnahmen, Ausgaben und steuerliche Prüfpunkte des Jahres |
-| **Objekte & Wohnungen** | Deine Häuser als Liste, die Wohnungen im Detail |
-| **Fahrzeuge** | Anschaffung, laufende Kosten, Nutzungsanteil und Abschreibung |
-| **Buchungen** | Einnahmen und Ausgaben erfassen, aus CSV einlesen und als CSV ausgeben |
-| **Dokumentenarchiv** | Rechnungen, Bescheide und Verträge als PDF oder Scan einlesen, suchen und mit Buchungen verknüpfen |
-| **Mietdokumente** | Entwürfe für Mahnung, Mietanpassung und Zahlungsvereinbarung |
-| **Steueranalyse** | Hinweise mit Rechenweg und Rechtsgrundlage |
-| **Szenariorechner** | Private Vermietung und Gewerbe vergleichen, Personalkosten durchrechnen |
-| **KI-Assistent** | Fragen eintippen oder sprechen und Antworten vorlesen lassen |
-| **Einstellungen** | Steuerprofil, KI- und Sprachmodelle, Gesetzestexte auf Änderungen prüfen, Daten löschen |
+| **Start** | Die Zahlen des Jahres, der nächste Schritt und die wichtigsten Hinweise |
+| **Hinweise** | Was du beachten solltest, wo du sparen kannst und welche neuen Urteile zu deinen Häusern passen |
+| **Immobilien** | Häuser mit Kaufdaten und Darlehen, Wohnungen, Mieter und Mietverträge. Nebenkostenabrechnung und fertige Schreiben: Zahlungserinnerung, Mieterhöhung, Ratenzahlung |
+| **Finanzen** | Einnahmen und Ausgaben suchen, filtern und sortieren, Import aus CSV, Kontoauszüge vieler Banken einlesen. Die App erkennt Mieteingänge und zeigt, welche Miete fehlt. Auswertung je Haus und Kostenart |
+| **Dokumente** | Rechnungen, Bescheide und Verträge als PDF oder Scan einlesen. Die App erkennt Lieferanten wieder und schlägt die Buchung vor. |
+| **Steuern** | Was du dieses Jahr abziehst und dadurch sparst, mit Rechenweg. Was noch möglich ist, Vergleichsrechnungen, Steuerbescheide, neue Gesetze und Urteile |
+| **Einstellungen** | Vermieter und Profil, Sicherung, Daten, Passwort, Assistent, Sprache und KI-Modelle, Rechtsquellen, Aktualisierung |
 
-**Beispieldaten:** In einem leeren Bestand lädst du in den Einstellungen mit **Musterbestand laden** acht erfundene Häuser mit Wohnungen, Buchungen und zwei Fahrzeugen. **Initial-Reset** leert den Bestand wieder.
+![Erkannte Mieteingänge aus dem Kontoauszug](docs/bilder/mieteingaenge.png)
+
+- **Demo und eigene Daten** sind getrennt. Links über dem Menü schaltest du um.
+- **Excel-Import:** Stammdaten in eine [Vorlage](docs/ImmoSteuer-Stammdatenimport.xlsx) eintragen und auf einmal übernehmen. Ein [ausgefülltes Beispiel](docs/ImmoSteuer-Stammdatenimport-Beispiel.xlsx) liegt bei.
+- **Assistent** links unten im Menü: Fragen eintippen oder sprechen, zum Beispiel „Wie hoch waren meine Ausgaben dieses Jahr?“. Zahlen kommen direkt aus deinen Buchungen. Andere Fragen beantwortet ein Sprachmodell auf deinem Rechner, das dauert je nach Rechner einige Sekunden bis Minuten.
+
+Alle Seiten erklärt das [Handbuch](docs/HANDBUCH.md).
 
 ---
 
-## 🔐 Deine Daten
+## 🔄 Auf eine neue Version wechseln
 
-- Buchungen und Dokumente bleiben auf deinem Rechner. Auch die KI läuft dort.
-- Diese Version speichert sie unverschlüsselt im Browser. Nimm deshalb bitte die Beispieldaten und keine echten persönlichen Unterlagen.
-- Bleib beim selben Browser und derselben Adresse, sonst siehst du einen leeren Bestand.
-- Internet braucht die App für die Einrichtung, für weitere Modelle und, wenn du es einschaltest, für die Prüfung der Gesetzestexte.
+Gibt es eine neue Version, zeigt die App das oben an. Klicke auf **Jetzt aktualisieren**. Die App sichert deine Daten, spielt die neue Version ein und startet wieder. Lass das Startfenster dabei offen und melde dich danach mit deinem bisherigen Passwort an. Startet die neue Version nicht, kommt die alte von selbst zurück.
+
+Unter **Einstellungen → Aktualisierung** kannst du selbst suchen oder die Suche abschalten. Die Datensicherungen der letzten drei Aktualisierungen liegen in `data\sicherung-vor-update`.
+
+### Von Hand wechseln
+
+Das brauchst du nur bei Versionen vor 0.4.0 oder wenn der Knopf nicht funktioniert. Deine Daten liegen im Ordner **`data`** innerhalb des Projektordners. Sie sind nie Teil des Downloads.
+
+1. In der App unter **Einstellungen → Sicherung** eine Sicherung erstellen, dann die App mit `stop.cmd` beenden.
+2. Neue ZIP-Datei herunterladen und in einen **neuen** Ordner entpacken.
+3. Den Ordner **`data`** aus dem alten in den neuen Ordner **kopieren**. Bitte vor dem ersten Start.
+4. Im neuen Ordner `install.cmd` ausführen und mit dem bisherigen Passwort anmelden.
+5. Den alten Ordner erst löschen, wenn im neuen alles da ist.
+
+Welche Version läuft, steht in der App links oben unter dem Namen.
+
+---
+
+## 🔐 Daten und Sicherheit
+
+- Deine Daten bleiben auf deinem Rechner. Internet braucht die App nur für die Einrichtung, für zusätzliche Modelle und, wenn du es einschaltest, für amtliche Rechtsquellen.
+- Buchungen, Stammdaten und Belege sind mit deinem Passwort verschlüsselt. Vergisst du es, hilft dein Wiederherstellungsschlüssel. **Ohne Passwort und ohne Schlüssel sind die Daten verloren.** Bewahre beides sicher und getrennt vom Rechner auf.
+- Die Demo und eigene Wissensnotizen sind nicht durch dein Passwort geschützt. Dort bitte nichts Persönliches eintragen.
+- **Wer den Projektordner löscht, löscht auch seine Daten.** Richte deshalb die automatische Sicherung auf einem anderen Laufwerk ein.
+- Die App verschickt nichts und ändert keine Buchung von selbst. Steuerliche Hinweise und KI-Antworten können falsch sein und müssen geprüft werden.
 
 ---
 
@@ -59,36 +100,27 @@ Python, [Ollama](https://ollama.com/download/windows) mit dem Sprachmodell Qwen3
 
 | Problem | Lösung |
 |---|---|
-| Die Einrichtung bricht ab | `install.cmd` noch einmal doppelklicken |
-| Windows findet `winget` nicht | [App-Installer](https://apps.microsoft.com/detail/9nblggh4nns1) installieren, dann `install.cmd` erneut starten |
-| Die Adresse ist schon belegt | Das andere Startfenster schließen und `start.cmd` erneut starten |
+| Die Installation bricht ab | Meldung lesen und `install.cmd` noch einmal starten. Fehlt `winget`, zuerst den [App-Installer](https://apps.microsoft.com/detail/9nblggh4nns1) aus dem Microsoft Store installieren. |
+| Passwort vergessen | Auf der Anmeldeseite **Passwort vergessen?** anklicken und den Wiederherstellungsschlüssel eingeben. |
+| Die App öffnet sich nicht | `stop.cmd`, danach `start.cmd` doppelklicken. |
+| „Port ist belegt“ | Eingabeaufforderung im Ordner öffnen und `start.cmd -Port 18765 -RememberPort` eingeben. |
+| Der Assistent ist nicht bereit | Im Assistenten auf **Prüfen** klicken. Ein Ollama-Fenster ist nicht nötig, die App startet Ollama selbst. |
+| „Aufnehmen“ geht nicht | Auf den Knopf klicken, die App nennt den Grund. |
 
-Mehr dazu steht im [Handbuch](docs/HANDBUCH.md#fehlerbehebung).
+Mehr dazu im [Handbuch](docs/HANDBUCH.md#fehlerbehebung).
 
 ---
 
 ## 🗺️ Geplante Ausbaustufen
 
-**Version 0.4, in Arbeit**
-- Verschlüsselter Datentresor mit Passwort und automatischer Sicherung
-- Umschalten zwischen Demo und eigenen Daten
-- Geführte Einrichtung und Übernahme aus Excel
-- Vermieter, Mieter und Mietverträge
-- Belege, die sich selbst auslesen
-- Verständliche Tipps zum Steuernsparen
-- Neue Gesetze, BMF-Schreiben und BFH-Urteile mit Bezug zur Vermietung
-- Aktualisieren per Knopf
-
-**Danach**
-- Zahlungen je Mieter abgleichen und fertige Schreiben vorschlagen
-- Steuerbescheide prüfen
-- Lieferanten und Preise vergleichen
-
-**Version 2**
-- Steuererklärung für Angestellte
-
-**Spätere Idee**
-- Das Sprachmodell mit eigenen Beispielen nachtrainieren (Feintuning)
+- **Steuererklärung:** Werte fertig sortiert zum Übertragen in die Anlage V
+- **Steuerbescheide:** Den Bescheid mit einer eigenen Rechnung vergleichen
+- **Steuern:** Geerbte Häuser, Häuser mit mehreren Eigentümern, Neubau und Denkmal
+- **Bank:** Sammelbuchungen und auf Wunsch eine direkte Anbindung, die nur lesen darf
+- **Fahrzeuge:** Fahrtenbuch und Vergleich der Abrechnungsarten
+- **Lieferanten und Preise:** Einzelne Rechnungspositionen, elektronische Rechnungen, Preisverlauf
+- **Version 2:** Steuererklärung für Angestellte und Abgabe über ELSTER
+- **Spätere Idee:** Ein eigenes Feintuning des Sprachmodells
 
 ---
 
@@ -115,3 +147,15 @@ Mit PDF.js siehst du Rechnungen und Bescheide direkt in der App. Enthält die Da
 Ein Scan oder ein Foto vom Kassenbon ist nur ein Bild, darin steht kein Text, den der Rechner lesen kann. Tesseract.js erkennt die Buchstaben im Bild und macht wieder Text daraus. Diese Technik heißt Texterkennung oder OCR. Tesseract wird seit den 1980er-Jahren entwickelt und erkennt über 100 Sprachen. **Die Stärke:** Es arbeitet direkt im Browser, dein Beleg verlässt den Rechner nicht. Am besten klappt es mit scharfen, geraden und gut beleuchteten Bildern. [Zur Projektseite](https://github.com/naptha/tesseract.js)
 
 Jeder Baustein hat eine eigene Lizenz, du findest sie auf der jeweiligen Projektseite.
+
+---
+
+## 📚 Weiterlesen
+
+| Dokument | Inhalt |
+|---|---|
+| [Handbuch](docs/HANDBUCH.md) | Alle Funktionen Schritt für Schritt |
+| [Was ist neu?](CHANGELOG.md) | Änderungen je Version |
+| [Geplante Ausbaustufen](docs/ROADMAP.md) | Was als Nächstes dazukommt |
+| [Entwicklung](docs/ENTWICKLUNG.md) | Aufbau, Tests, Versionen und Branches |
+| [Steuerkern](docs/STEUERKERN.md) | Wie gerechnet wird und wo die Grenzen liegen |

@@ -1,6 +1,200 @@
-# Änderungshistorie
+# Was ist neu?
 
-Alle relevanten Änderungen werden hier verständlich beschrieben. Die technische Historie und Branch-/Merge-Referenzen werden über `python scripts/git_history.py` aus Git generiert; GitHub Actions protokolliert die auslösenden Push-/PR-Ereignisse separat.
+Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheiten zu Commits und Branches stehen in [docs/GIT-HISTORY.md](docs/GIT-HISTORY.md).
+
+**Aktuell ist Version 0.4.0.** [Herunterladen](https://github.com/DEV-BR77/immosteuer/releases/latest)
+
+## [0.4.0] - 2026-12-27
+
+**Kurz gesagt:** Beim ersten Start wählst du Demo oder eigene Daten, und die App führt dich durch die Einrichtung. Das Menü ist aufgeräumt, der Assistent ist auf jeder Seite da, und deine Daten liegen verschlüsselt auf deinem Rechner. Neu sind außerdem Mieteingänge, Nebenkostenabrechnung, fertige Schreiben an Mieter und die Aktualisierung per Knopf. Alles aus 0.3.0 ist enthalten.
+
+### Passwort ändern und Wiederherstellungsschlüssel (2026-12-27)
+
+- **Wiederherstellungsschlüssel:** Beim Festlegen des Passworts bekommst du einen Schlüssel zum Ausdrucken oder Speichern. Mit **Passwort vergessen?** legst du damit ein neues Passwort fest. Für vorhandene Daten erstellst du ihn unter **Einstellungen → Sicherung**.
+- **Passwort ändern** unter **Einstellungen → Sicherung**. Alle Daten und Dokumente werden dabei neu verschlüsselt.
+- **Sicherungen** lassen sich auch mit dem Schlüssel wiederherstellen.
+- **Behoben:** Sperren und der Wechsel zwischen Demo und eigenen Daten blieben hängen.
+
+### Nebenkostenabrechnung (2026-12-27)
+
+- **Neue Seite Nebenkosten** unter Immobilien: Kosten aus den Buchungen übernehmen, Fläche oder Personen ergänzen, fertige Abrechnung je Mieter ansehen und als PDF speichern.
+- **Verteilt** wird nach Wohnfläche, Personen, Wohnungen, Verbrauch oder festen Beträgen, bei Ein- und Auszug auf den Tag genau. Für leere Wohnungen trägt der Vermieter den Anteil.
+- **Vorauszahlungen** kommen aus den gebuchten Mieten.
+- **Hinweis zur Frist:** Fehlt die Abrechnung für das Vorjahr, steht das unter Hinweise.
+
+### Fertige Schreiben an Mieter (2026-12-27)
+
+- **Kein Formular mehr:** Zahlungserinnerung, Mieterhöhung, Ratenzahlung und eigene Schreiben sind mit Anschrift, Anrede und Beträgen ausgefüllt. Lesen, ändern, drucken oder als PDF speichern.
+- **Mieterhöhung:** Die App prüft Wartezeit, Obergrenze und frühesten Beginn nach § 558 BGB.
+- Schreiben aus früheren Versionen lassen sich weiter öffnen.
+
+### KI-Modelle auswählen (2026-12-27)
+
+- **Einstellungen → Assistent & Sprache** zeigt die KI-Modelle jetzt direkt, je Aufgabe eine Zeile. Mit **Ändern** wählst du zwischen schnell und gründlich und lädst ein Modell mit einem Klick.
+- Die App erkennt Arbeitsspeicher und Grafikkarte und empfiehlt das passende Modell. Der Download zeigt den Fortschritt in Prozent und prüft vorher den Speicherplatz.
+- Neu zur Wahl steht ein besonders gründliches Modell für starke Grafikkarten.
+
+### Mieteingänge (2026-12-27)
+
+- **Finanzen → Mieteingänge:** Nach dem Einlesen eines Kontoauszugs erkennt die App, welche Zahlung zu welchem Mieter und Monat gehört. Mit einem Klick wird sie als Kaltmiete und Nebenkosten gebucht.
+- Zahlt jemand anderes, zum Beispiel ein Amt oder die Eltern, fragt die App einmal nach und merkt sich den Zahler.
+- **Fehlende Mieten** stehen auf der Seite und in den Hinweisen, aber nur für Monate, die der Kontoauszug ganz abdeckt. Beim Einlesen fragt die App deshalb nach dem Zeitraum.
+- Zurückgebuchte Lastschriften erkennt die App und stellt die Miete wieder auf offen.
+- Im Mietvertrag gibt es den Zahltag und bei einer Mieterhöhung das Datum, ab dem die neue Miete gilt. Frühere Monate behalten die alte Miete.
+- Schon von Hand gebuchte Mieten zählen mit und werden nicht doppelt gebucht.
+
+### Mehr Spielraum, Fahrtenrechner und kleine Hilfen (2026-12-27)
+
+- **Fahrten zum Haus:** Entfernung und Zahl der Fahrten eintragen, die App zeigt Kilometer, Abzug und Ersparnis.
+- **Wird oft vergessen:** Prüfliste mit 15 Punkten, zum Beispiel Mietkonto, Telefon, Werkzeug, Darlehensgebühren oder Leerstand, jeweils mit Quelle. Was zu deinen Daten passt, steht oben. **Habe ich** führt zur Buchung, **Trifft nicht zu** räumt den Punkt weg.
+- **Reparaturgrenze** steht jetzt mit Zahlen und Beispiel da, auch bevor der Kauf eingetragen ist.
+- **Werkzeug und Möbel** bis 800 € ohne Umsatzsteuer zählen bei Steuern sparen mit. Teurere Anschaffungen nennt die App als nicht enthalten.
+- **Fenster schließen:** Jedes Fenster hat oben rechts ein ×, das beim Scrollen sichtbar bleibt.
+- **Bundesfinanzministerium:** Kann die App das Zertifikat der Seite nicht selbst prüfen, übernimmt Windows die Prüfung. Lässt die Seite keine automatischen Abfragen zu, steht das verständlich dabei.
+
+### Kontoauszüge deiner Bank (2026-12-27)
+
+- **CSV-Dateien vieler Banken** liest die App jetzt so, wie sie aus dem Online-Banking kommen. Das Format erkennt sie selbst, auch bei getrennten Spalten für Soll und Haben. Welche Banken das sind, steht im [Handbuch](docs/HANDBUCH.md#kontoauszüge).
+- Vorgemerkte Umsätze und Kontostände werden weggelassen. Nicht eindeutige Zeilen übernimmt die App nicht und nennt den Grund.
+- Schon verwendete Konten schlägt die App beim nächsten Auszug vor.
+
+### Neue Oberfläche, Hinweise und Steuer je Vermieter (2026-12-27)
+
+- **Hinweise:** Eine Glocke im Menü zeigt, was du beachten solltest, wo du sparen kannst und was noch zu tun ist. Die App vergleicht dafür deine Buchungen, Häuser und Verträge mit geprüften Steuerregeln.
+- **Neue Urteile und Gesetze** werden mit deinen Daten abgeglichen, zum Beispiel über Bundesland, Kaufdatum und Kostenart. Passt eine Meldung, bekommst du eine Prüfaufgabe ohne Betrag. Die App ändert dadurch keine Rechenregel.
+- **Steuern sparen** zeigt den Rechenweg und öffnet auf Wunsch genau die Buchungen hinter einem Betrag. Die Ersparnis rechnet die App aus deinem Einkommen mit dem Steuertarif. Das Feld für den Steuersatz ist weg.
+- **Mehrere Vermieter:** Vermieter stehen jetzt unter **Einstellungen → Mein Profil**. Jeder hat eigene Häuser, ein eigenes Einkommen und eine eigene Steuerrechnung.
+- **Spielraum:** Neue Seite mit fehlenden Kosten, vergessenen Fahrten, Reparaturgrenze je Haus, Miete an Angehörige und Minijob.
+- **Vergleiche** ersetzt den Szenariorechner: eine Frage, wenige Felder, sofort ein Ergebnis.
+- **Finanzen:** Objekt und Wohnung sind eigene Spalten. Zeitraum nach Monat, laufendem und vorigem Jahr oder von/bis, jeder Filter mit × zum Entfernen. Neu sind die Auswertung und das Aufteilen einer Ausgabe auf mehrere Häuser.
+- **Immobilien:** Mieter haben eine eigene Seite. **Bescheide** stehen gesammelt unter Steuern.
+- **Startseite:** Zahlen, Diagramm, Hinweise und Steuerersparnis auf einen Blick, ohne aufklappbare Bereiche. Der Assistent sitzt links unten im Menü.
+- Vorhandene Daten bleiben erhalten. Die bisherige Steueranalyse ist durch Hinweise und Spielraum ersetzt.
+
+### Aktualisieren per Knopf (2026-12-27)
+
+- Gibt es eine neue Version, zeigt die App das oben an. **Jetzt aktualisieren** sichert die Daten, lädt und prüft die neue Version, startet die App neu und lässt den Ordner `data` unverändert.
+- Startet die neue Version nicht oder bricht die Aktualisierung ab, kommt die bisherige Version von selbst zurück.
+- Angeboten werden nur freigegebene Versionen aus dem GitHub-Projekt, deren Prüfsumme stimmt. Die Abfrage überträgt keine Daten und lässt sich unter **Einstellungen → Aktualisierung** abschalten. Ohne Internet startet die App wie gewohnt.
+
+### Listen, Menü und Bedienung (2026-12-27)
+
+- **Neue Namen:** **Finanzen** statt Geld, **Dokumente** statt Belege. Jede Seite hat genau eine Überschrift, und die heißt wie der Menüpunkt.
+- **Suchen, filtern, sortieren:** Alle längeren Listen haben eine schmale Zeile mit Suche und Filtern. Jede Spalte lässt sich sortieren.
+- **Buchungen** lassen sich bearbeiten und mit Rückfrage löschen. Datumsangaben stehen in deutscher Schreibweise.
+- **Demo und Meine Daten** wechselst du mit einem Schalter links über dem Menü. Zurück zu den eigenen Daten geht es ohne neue Passworteingabe.
+- **Hell und dunkel** schaltest du mit dem Knopf Sonne/Mond unten links um. Beim ersten Start gilt die Einstellung von Windows.
+- **Jahr:** Die App nimmt immer das laufende Jahr. Auswählen lässt es sich nur noch unter **Steuern**. Ist im neuen Jahr noch nichts eingetragen, bleibt das letzte Jahr sichtbar.
+
+### Gesetze, Urteile und Einstellungen (2026-12-27)
+
+- **Gesetze & Urteile:** Neue Seite unter Steuern. Oben steht, was Vermieter betrifft, mit Link zum Original und auf Wunsch einer Erklärung in einfachen Worten.
+- **Mehr Paragrafen:** Die App beobachtet jetzt 36 Gesetzestexte. Neu dabei sind unter anderem Sonderabschreibung, Denkmal, Verkauf, verteilte Reparaturen, Umsatzsteuer, Grundsteuer, Mieterhöhung und Betriebskosten.
+- Ist eine amtliche Seite nicht erreichbar, nennt die App den genaueren Grund.
+- Die Einrichtung fragt, ob die App regelmäßig nachsehen soll. Ist die Suche aus, sagt die Seite das und bietet einen Knopf zum Einschalten.
+- Kann eine Quelle nicht gelesen werden, verlinkt die App die Seite zum Selbstnachsehen.
+- **Einstellungen** sind in Mein Profil, Sicherung, Daten, Assistent & Sprache und Rechtsquellen aufgeteilt. Änderungen gelten sofort.
+
+### Einrichtung, Startseite und Steuern vereinfacht (2026-12-27)
+
+- **Einrichtung als eine Liste:** Vermieter, Haus, Kauf, Darlehen, Wohnung und Mieter, Fahrten und Sicherung. Bei Gewerbe kommen Fahrzeug und geplante Anschaffungen dazu. Jeder Schritt lässt sich halb ausgefüllt speichern, auf später legen oder als nicht zutreffend abhaken.
+- **Bearbeiten:** Jedes Haus hat eine eigene Seite mit allen Angaben, Wohnungen und Mietern. Auch erledigte Schritte lassen sich wieder öffnen.
+- **Startseite:** Zahlen des Jahres, höchstens drei nächste Schritte und drei Empfehlungen. Diagramm und Tabelle stehen unter **Zahlen im Detail**.
+- **Steuern sparen:** Beträge aus deinen eigenen Angaben, mit kurzer Erklärung und einem Knopf je Empfehlung. Die ausführliche Analyse und der Szenariorechner stehen unter **Für Fortgeschrittene**.
+- **Angestellt** ist als Beta gekennzeichnet und kommt mit Version 2.
+- Vorhandene Daten bleiben erhalten. Kaufdatum, Gebäude- und Grundstückswert aus Excel übernimmt die App.
+
+### Belege lesen sich selbst aus (2026-12-27)
+
+- Keine Vorlage mehr auswählen: Die App erkennt den Lieferanten am Beleg und füllt die Felder aus. Das gilt für PDF-Dateien, Scans und Fotos, auch über mehrere Seiten.
+- Korrekturen merkt sich die App je Lieferant und wendet sie beim nächsten Beleg an. Früher gespeicherte Vorlagen gelten weiter.
+- Feld anklicken und im Beleg einen Rahmen ziehen genügt. Die Beschriftung vor dem Wert wird nicht mehr mit übernommen.
+- **Speichern und buchen** öffnet gleich die Buchung mit Vorschlägen für Kategorie, Haus, Wohnung und Fahrzeug aus früheren Buchungen dieses Lieferanten.
+- Hinweis bei einer Rechnung, die schon gespeichert ist.
+
+### Dokumentation (2026-12-27)
+
+- README neu geschrieben: Herunterladen, Starten, Aktualisieren und Hilfe ohne Fachbegriffe, mit Bildern. Technisches steht jetzt in [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md).
+
+### Demo, eigene Daten und geführter Start (2026-12-27)
+
+- Beim ersten Start wählst du über Kacheln zwischen Demo und eigenen Daten, danach die Nutzungsart (angestellt, private oder gewerbliche Vermietung, mehrere möglich).
+- Demo und eigene Daten liegen in getrennten Dateien (`data/demo.sqlite3` und `data/vault.sqlite3`). Oben lässt sich jederzeit umschalten. Die Demo braucht kein Passwort, passt sich der Nutzungsart an und lässt sich zurücksetzen oder löschen, ohne die eigenen Daten zu berühren.
+- Vorhandene Tresore bleiben unverändert. Liegt dort noch der Musterbestand, bietet die Startseite an, ihn in die Demo zu verschieben.
+- Geführte Einrichtung mit Fortschritt: Vermieter, Häuser, Wohnungen, Mieter, Mietverträge, bei Gewerbe Fahrzeuge, und die automatische Sicherung.
+- Nach dem Neuladen der Seite ist keine neue Passworteingabe nötig. Der Schlüssel liegt dafür nur verpackt im Arbeitsspeicher des lokalen Servers, das Gegenstück nur im geöffneten Browser-Tab. Sperren, Schließen des Tabs, Beenden des Servers oder acht Stunden ohne Neuladen verlangen wieder das Passwort.
+- Excel-Import ergänzt jetzt auch einen gefüllten Bestand. Vorhandene Einträge werden erkannt und nie überschrieben, widersprüchliche IDs gemeldet. Leere Vorlage und ausgefülltes Beispiel gibt es direkt in der App; Fehlermeldungen nennen Reiter und Eintrag.
+- Stammdaten zeigen Namen statt technischer IDs. Beim Mietvertrag wird der Mieter gleich mit ausgewählt.
+- Beim Mieter wählst du Haus und Wohnung direkt aus und trägst Beginn und Miete mit ein; die App legt den Mietvertrag an. Die Liste der Mieter zeigt die Wohnung. Weitere Mieter lassen sich in denselben Vertrag aufnehmen.
+- Beim Anlegen einer Wohnung lässt sich das Haus gleich mit anlegen.
+- Ein Auge an jedem Passwortfeld zeigt das eingegebene Passwort an, und Passwortmanager bekommen einen festen Benutzernamen, damit sie es richtig zuordnen.
+- Installation: `install.cmd` weist auf eine nicht entpackte ZIP-Datei hin. Der Python-Platzhalter von Windows bricht die Installation nicht mehr ab. Windows-Skripte haben im Download die passenden Zeilenenden.
+
+### Behoben: Scans (2026-12-27)
+
+- Die Texterkennung für Scans und Fotos startete bisher nicht und meldete „OCR nicht verfügbar“. Jetzt werden sie gelesen.
+
+### Assistent (2026-12-27)
+
+- Ollama läuft ohne Fenster im Hintergrund. Ist es beendet, startet die App es beim Öffnen des Assistenten oder bei der nächsten Frage selbst neu und wiederholt die Frage.
+- Beim Öffnen des Assistenten wird das Sprachmodell schon geladen und bleibt danach 15 statt 5 Minuten bereit. Die Anzeige „Lokal bereit“ erscheint erst, wenn das stimmt.
+- Während die KI arbeitet, zeigt der Assistent eine laufende Sekundenanzeige.
+- Mehr Fragen werden direkt aus den Buchungen beantwortet, zum Beispiel „Wie hoch waren meine Ausgaben dieses Jahr?“ oder „Wie hoch waren die Ausgaben für Reparaturen?“. „Dieses Jahr“, „letztes Jahr“ und genannte Jahreszahlen werden beachtet.
+
+### Einstieg und Menü (2026-12-27)
+
+- Beim ersten Entsperren fragt die App, was zutrifft: angestellt, private Vermietung, gewerbliche Vermietung oder Gewerbe. Mehrere Antworten sind möglich, „Alles anzeigen“ blendet nichts aus. Änderbar unter Einstellungen → Mein Profil. Seiten mit vorhandenen Daten bleiben immer sichtbar.
+- Sechs Menüpunkte (Start, Immobilien, Geld, Belege, Steuern, Einstellungen) statt zwölf; die bisherigen Seiten sind Unterseiten.
+- Der Menüpunkt KI-Assistent entfällt. Der Assistent öffnet sich auf jeder Seite als Seitenfenster, bleibt beim Seitenwechsel offen, schlägt passende Fragen vor und erhält Angaben zur geöffneten Seite.
+- Automatische Sicherung: Der Ordner wird über das Auswahlfenster von Windows gewählt, dort lässt sich auch ein neuer Ordner anlegen.
+- Unter dem Namen der App steht jetzt der Stand, zum Beispiel „0.4.0 · Teststand 4“. Passt der laufende Server nicht dazu, erscheint oben ein Hinweis mit dem nächsten Schritt.
+- `stop.cmd` beendet ImmoSteuer. Unter Windows können sich zwei Server nicht mehr denselben Port teilen.
+- `start.cmd` ersetzt einen noch laufenden alten Server, statt nur den Browser zu öffnen. Der Server beendet sich jetzt auch, wenn das Startfenster geschlossen wird.
+- „Aufnehmen“ erklärt beim Anklicken, warum keine Aufnahme möglich ist und was zu tun ist, statt gesperrt zu sein.
+- Startseite zeigt die nächsten Aufgaben, zum Beispiel fehlende Mietverträge, offene Kontobewegungen und fehlende Sicherung.
+- Steueranalyse zeigt zuerst die drei wichtigsten Prüfpunkte. Zum Profil unpassende Themen werden ausgeblendet und benannt; ein errechneter Vorteil bleibt immer sichtbar.
+
+### Fundament (2026-12-27)
+
+- Datentresor in `data/vault.sqlite3` auf dem lokalen Server statt im Browser. Ver- und Entschlüsselung bleiben im Browser; der Server erhält weder Passwort noch Klartext. Die Größenbegrenzung des Browsers entfällt, und der Tresor ist in jedem Browser auf diesem Rechner nutzbar.
+- Ein vorhandener Browser-Tresor wird beim nächsten Entsperren samt Belegen übernommen und jeder Beleg zur Kontrolle zurückgelesen. Die Browser-Kopie bleibt, bis sie in den Einstellungen ausdrücklich gelöscht wird.
+- Zwei Fenster überschreiben sich nicht mehr gegenseitig: Das ältere Fenster meldet den Konflikt. Initial-Reset und Wiederherstellung erfolgen vollständig oder gar nicht.
+- Feste Buchungskategorien für Einnahmen und Ausgaben. Der Import vereinheitlicht eindeutige Bezeichnungen; freie Kategorien bleiben erhalten und lassen sich unter Buchungen gesammelt zuordnen.
+- `dist/app.js` nach Themen auf Dateien in `dist/js/` aufgeteilt, ohne Änderung der Bedienung.
+
+### Stammdaten, Tresor und Kontoauszüge (2026-12-27)
+
+- Stammdaten für Vermieter, Häuser, Wohnungen, Mieter und Mietverträge, dazu ein Excel-Import mit Prüfung und Vorschau.
+- Passwortgeschützter Datentresor mit verschlüsselten Belegen, verschlüsselter Sicherung und Wiederherstellung in einen leeren Tresor. Beim Sperren verschwinden auch offene Fragen, Antworten und Belegvorschauen.
+- Kontoauszüge aus CSV und einfachen camt.053-Dateien einlesen und vorhandenen Buchungen zuordnen. Keine automatische Buchung oder Mahnung.
+
+### Behoben (2026-12-27)
+
+- Automatische Sicherung: Grenze von 13 MB auf 250 MB angehoben, Wiederherstellung passend von 100 MB auf 250 MB.
+- Unverschlüsselter Bestand aus 0.2/0.3 wird in den Einstellungen angezeigt; Übernahme in den leeren Tresor und getrenntes, ausdrücklich bestätigtes Löschen. Ohne Bestätigung bleibt er unverändert.
+- Fahrzeugreparaturen zählen nicht mehr als Gebäudereparatur (Musterbestand 2026: 11.600 € statt 13.340 €).
+- Eine gemeinsame Vorgabe von 35 % für die angenommene Steuerwirkung statt 30 % und 35 % nebeneinander. Eigene Eingaben haben Vorrang.
+- Beträge: „1.234“ wird als 1.234 € gelesen statt als 1,23 €. Nicht eindeutige Schreibweisen wie „1,234“ werden als Fehler gemeldet.
+- CSV-Import: Einnahme mit negativem Betrag wird gemeldet statt still in eine positive Einnahme umgewandelt. Gleiche Zeilen innerhalb einer Datei werden aufgelistet und lassen sich als eigene Zahlungen übernehmen.
+- Minijob-Abgaben 2024 auf 31,4 % und 2025 auf 31,47 % korrigiert (vorher 31,17 %), Regelkatalog 2026-12-27.3.
+
+## [0.3.0] - nicht einzeln veröffentlicht, in 0.4.0 enthalten
+
+- Kompakter KI-Assistent mit gemeinsamer Eingabe für Text und Sprache, direkter Antwort und optionalen Kontextdetails.
+- Optionaler globaler Schnellzugriff, schließbarer Dialog; Spracheingabe und automatisches Vorlesen zentral in Einstellungen konfigurierbar. Modelle und Wissensbasis nicht mehr auf der Frageseite.
+- Freigegebene Navigationsbefehle werden über dieselbe Senden-Schaltfläche ausgeführt.
+- Echte, begrenzte Ollama-Werkzeugaufrufe für freigegebene lokale Buchungen, Steuerprüfungen, Rechenmodelle und bestätigungspflichtige Mietdokument-Editor-Vorschläge; Ergebnisse einsehbar.
+- Optionales Embedding-Modell über Einstellungen installierbar, semantische Suche aus freigegebenen lokalen Texten mit Stichwort-Fallback; keine dauerhafte Embedding-Kopie.
+
+- Anwendergepflegtes lokales Wörterbuch für Sprachkorrekturen: im Assistenten speichern, in Einstellungen löschen/ergänzen; keine Audioaufzeichnung oder Modellnachtrainierung.
+
+- Gemeinsamer serverseitiger Steuerkern (Decimal) für Personal, Strukturvergleich und Einkommensteuer; Szenarioansicht und Ollama-Werkzeuge nutzen dieselben Methoden. Versionierter Jahresregel-Katalog, Browser-Jahresparameter generiert. Tarifmodelle 2024–2026, 2027 als Planung; Einzel-/Zusammenveranlagung und isolierter Abzugvergleich. Noch keine vollständige Steuerfestsetzung, keine automatische Übernahme von Zahlungssalden als Einkünften.
+
+- Zentrale deklarative Rechenformeln für AfA, Fahrzeuge, Fahrtkosten, Finanzierung, Personal, Investitionen und modellhafte Steuerwirkung; Browser- und Server-Interpreter aus gemeinsamem Regelkatalog.
+- Persönliche Abzüge und Kinderbetreuung je Kind mit Jahresgrenzen; tarifliche Einzelvergleiche priorisiert, kombinierter Effekt nur bei ausdrücklich bestätigter Nichtüberschneidung. Optional gespeicherter Vergleich wird bei geänderter Buchungs-/Dokumentgrundlage als nicht aktuell gekennzeichnet. Keine bestätigte Steuerfestsetzung.
+
+- Rechtsquellen-Textprüfung mit Themen, Fundstellen und Originalzitaten; lokale Lesehilfe optional. Rechtsquellenarchiv mit Quellenlink, Textstand, Gültigkeit, Steuerbereichen und dokumentierter Regelübernahme samt Historie; HTML-Druckvorlage zum PDF-Speichern. Keine automatische Rechtsfreigabe.
+- Steuerbescheide: bestätigte Werte je Veranlagungsjahr vergleichen, Abweichungen und Verfahrenshinweise anzeigen; keine automatisch berechneten Fristen.
 
 ## Bedienbarkeitsupdate - 2026-12-27
 
@@ -30,26 +224,26 @@ Alle relevanten Änderungen werden hier verständlich beschrieben. Die technisch
 
 ## [0.2.8] - 2026-12-27 (Lieferanten-CSV)
 
-- Lieferant bleibt optional bei manuellen und belegbasierten Buchungen; CSV-Import erhaelt Lieferantenfelder aus Exporten und anderen Dateien.
+- Lieferant bleibt optional bei manuellen und belegbasierten Buchungen; CSV-Import erhält Lieferantenfelder aus Exporten und anderen Dateien.
 
 ## [0.2.7] - 2026-12-27 (Rechnungserkennung und Lieferantenauswertung)
 
-- Automatische Layout-Erkennung fuer HORNBACH und GLOBUS hitseller, inkl. Lieferant, Rechnungsdatum, Dokumentreferenzen, Brutto, Netto, Umsatzsteuer und ggf. Vorauszahlung/Restbetrag. Restbetrag ist nicht Rechnungsbetrag; vorhandene Feldwerte werden nicht ueberschrieben.
-- PDF-Textschicht bevorzugt; OCR kann fuer einen Test explizit erzwungen werden. Dokumentdaten bleiben lokale, pruefpflichtige Vorschlaege.
-- Lieferant als separates Buchungsfeld und aufklappbare Ist-Ausgabenstatistik nach Lieferant unter Buchungen; Export ergaenzt.
-- PDF-Textauswertung anhand der zwei bereitgestellten Testrechnungen geprueft. Originale, Kundendaten und reale Referenznummern werden nicht ins Repository uebernommen; Regressionstests verwenden fiktive Werte.
+- Automatische Layout-Erkennung für HORNBACH und GLOBUS hitseller, inkl. Lieferant, Rechnungsdatum, Dokumentreferenzen, Brutto, Netto, Umsatzsteuer und ggf. Vorauszahlung/Restbetrag. Restbetrag ist nicht Rechnungsbetrag; vorhandene Feldwerte werden nicht überschrieben.
+- PDF-Textschicht bevorzugt; OCR kann für einen Test explizit erzwungen werden. Dokumentdaten bleiben lokale, prüfpflichtige Vorschläge.
+- Lieferant als separates Buchungsfeld und aufklappbare Ist-Ausgabenstatistik nach Lieferant unter Buchungen; Export ergänzt.
+- PDF-Textauswertung anhand der zwei bereitgestellten Testrechnungen geprüft. Originale, Kundendaten und reale Referenznummern werden nicht ins Repository übernommen; Regressionstests verwenden fiktive Werte.
 
 ## [0.2.6] - 2026-12-27 (Sprachabfragen und Fehlerstatus)
 
-- Ersetzt den im Test erkannten Satzanfang "Hier hoch" im lokalen Abfrageparser durch "Wie hoch"; erkennt Strasse/Str. und exakte Adressen, statt unbekannte Adressen als Gesamtportfolio zu interpretieren.
-- Alte Antwort wird beim Start einer neuen Anfrage entfernt. Bei Zeitueberschreitung oder fehlendem Objekt erscheint eine klare Meldung, bei Spracheingaben auch als Sprachausgabe.
+- Ersetzt den im Test erkannten Satzanfang "Hier hoch" im lokalen Abfrageparser durch "Wie hoch"; erkennt Straße/Str. und exakte Adressen, statt unbekannte Adressen als Gesamtportfolio zu interpretieren.
+- Alte Antwort wird beim Start einer neuen Anfrage entfernt. Bei Zeitüberschreitung oder fehlendem Objekt erscheint eine klare Meldung, bei Spracheingaben auch als Sprachausgabe.
 - Meldet leere Transkripte und bittet um erneute Aufnahme.
 
 ## [0.2.5] - 2026-12-27 (Gruppierte Datenabfragen)
 
-- Lokaler Rechenkern wertet Formulierungen wie "pro Haus", "einzelne Haeuser", "je Wohnung" und "pro Objekt" als Gruppierung aus.
+- Lokaler Rechenkern wertet Formulierungen wie "pro Haus", "einzelne Häuser", "je Wohnung" und "pro Objekt" als Gruppierung aus.
 - Sortierbare Ergebnistabelle und passende Sprachausgabe je Objekt bzw. Wohnung; monatliche Durchschnittswerte und Objektfilter kombiniert.
-- Direkte Datenabfragen zeigen keinen irrefuehrenden Hinweis auf fehlende externe Quellen.
+- Direkte Datenabfragen zeigen keinen irreführenden Hinweis auf fehlende externe Quellen.
 
 ## [0.2.4] - 2026-12-27 (Sprachausgabe)
 
@@ -58,17 +252,17 @@ Alle relevanten Änderungen werden hier verständlich beschrieben. Die technisch
 - Markierte technische Modell-Denktexte werden vor der Antwortanzeige entfernt.
 - Monatsdurchschnitt wird explizit als Jahressumme geteilt durch 12 berechnet.
 
-## [0.2.3] - 2026-12-27 (Whisper-Kompatibilitaet)
+## [0.2.3] - 2026-12-27 (Whisper-Kompatibilität)
 
 - PyAV auf die kompatible Versionsreihe vor Version 19 begrenzt; verhindert Audio-Dekodierfehler bei faster-whisper 1.2.1.
 
 ## [0.2.2] - 2026-12-27 (Startdiagnose)
 
-- Serverstart protokolliert Python-Fehler lokal und bietet bei Portproblemen einen expliziten alternativen Port mit `-RememberPort` an. Portwechsel aendern den Browser-Speicherursprung.
+- Serverstart protokolliert Python-Fehler lokal und bietet bei Portproblemen einen expliziten alternativen Port mit `-RememberPort` an. Portwechsel ändern den Browser-Speicherursprung.
 
 ## [0.2.1] - 2026-12-27 (Installationskorrektur)
 
-- OCR-Sprachdateien aus versionierten Tesseract-NPM-Paketen, mit alternativem CDN und gzip-Pruefung. Bereits gueltige Downloads werden wiederverwendet.
+- OCR-Sprachdateien aus versionierten Tesseract-NPM-Paketen, mit alternativem CDN und gzip-Prüfung. Bereits gültige Downloads werden wiederverwendet.
 
 ## [0.2.0] – 2026-12-27 (Entwicklungsstand)
 

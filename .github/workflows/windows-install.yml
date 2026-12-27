@@ -1,0 +1,21 @@
+name: Fresh Windows installation
+on:
+  push:
+    paths: ['install.*', 'scripts/**', 'server/voice.py', 'server/ollama_client.py', 'tests/windows-ollama-test.ps1', 'tests/voice_check.py', '.github/workflows/windows-install.yml']
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install like a new user
+        shell: cmd
+        run: install.cmd -NoLaunch < nul
+      - name: Speech output and recognition work offline
+        shell: powershell
+        run: .\.venv\Scripts\python.exe tests\voice_check.py
+      - name: Ollama runs in the background and comes back by itself
+        shell: powershell
+        run: ./tests/windows-ollama-test.ps1

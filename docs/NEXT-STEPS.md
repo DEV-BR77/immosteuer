@@ -1,28 +1,39 @@
-# Release-Abgrenzung und nächste Schritte
+# Nächste Schritte
 
-## 0.2.10 – aktueller Teststand
-- Demo-Kosten, Fahrzeugverwaltung, Kaufzahlungen 2025 und Planwerte 2027
-- Belegverknüpfung, fahrzeugbezogene Buchungen, Kosten-/AfA-Modell
-- Steuerempfehlungen mit Quellen, Sonderausgaben und Arbeitgeberleistungen als Prüfpunkte
-- Bewusster Initial-Reset und Excel-Vorlage; noch kein vollständiger Excel-Importer
+Offene Punkte nach Version 0.4.0. Was fertig ist, steht in [Was ist neu?](../CHANGELOG.md). Die Übersicht für Nutzer ist [Geplante Ausbaustufen](ROADMAP.md). Neue Ideen kommen zuerst hierher.
 
-- Automatische lokale Steueranalyse beim Start/nach Datenänderungen/alle 30 Minuten; öffentlicher, optionaler Quellenmonitor mit Eingangskorb und fachlicher Einordnung. Live-Abruf der amtlichen Quellen und weitere fachliche Berechnungsregeln offen.
+## Vereinbart, Reihenfolge nach Absprache
 
-## 0.3 – KI, Test und Bedienbarkeit
-- Globale kompakte Assistenz, Spracheingabe/-ausgabe und Modellverwaltung ausbauen und Ende-zu-Ende prüfen.
-- Lokale semantische Suche/Embeddings und kontrollierte Tool-Calls fertigstellen; keine Daten erfinden.
-- Gesamtübersicht der Empfehlungen priorisieren: Datenlücken, bestätigte Potentiale, Steuer-/Liquiditätswirkung und Nachweisstatus. Keine Addition überlappender Vorteile.
+- **Anlage V:** Werte je Haus und Steuerjahr zum Übertragen in Mein ELSTER. Zuordnung je Steuerjahr getrennt.
+- **Steuerbescheide:** Bescheid mit eigener Tarifrechnung vergleichen, passende Urteile vorschlagen. Urteile nie ungeprüft in Steuerregeln übernehmen.
+- **Fahrzeuge:** Anlagenverzeichnis und Historie, Fahrtenbuch, Vergleich der Abrechnungsarten für privat, gewerblich und angestellt.
+- **Lieferanten und Preise:** Rechnungspositionen, elektronische Rechnungen (XRechnung, ZUGFeRD), Preisverlauf. Externe Preise nur nach Freigabe.
+- **Version 2:** Steuererklärung für Angestellte, getrennt vom Immobilienbestand. Abgabe über ELSTER nach Prüfung von Schnittstelle und Lizenz.
 
-## 0.4 – sicherer produktiver Datenbestand (vor Echtdaten)
-- Verschlüsselte Datenbank und Dateiablage, Zugriffsschutz, versionierte automatische Backups und getestete Wiederherstellung.
-- Stammdaten: Eigentümer/Vermieter, Mieter, Objekte, Wohnungen, Mietverträge/Vertragspartner; Zuordnungen und Historie.
-- Vollständiger Import aus ImmoSteuer-Stammdatenimport.xlsx: Vorschau, referenzielle Prüfung, Dubletten, atomare Übernahme. Keine Mischung mit Demo.
-- Bankauszug (CSV/camt.053/PDF), Zahlungseingänge und Soll-/Ist-Abgleich; kein automatischer Mahnungsversand. Online-Banking optional später.
-- Dokumenterstellung aus Verträgen; Serienentwürfe mit Freigabe und rechtlichen Prüfungen.
+## Offene Punkte zu vorhandenen Funktionen
 
-## Weitere Ausbaustufen – erst nach 0.4
-- Anlagenverzeichnis, Fahrzeughistorie, Fahrtenbuch, tatsächliche Privatnutzung und steuerlich differenzierter Vergleich (privat/gewerblich, Arbeitnehmer/Selbstständige, AfA-Methoden, Vorsteuer, Kostendeckelung, Fahrten Wohnung/Betriebsstätte).
-- Persönliche Einkommensteuer-Berechnung getrennt von Immobilien-/Betriebsrechnung: Sonderausgaben, Vorsorge, Kinderbetreuung je Kind, weitere Abzüge, Erholungsbeihilfe/Arbeitgeberzuschüsse anhand Rechtsstand und Voraussetzungen. Entnahmen und Einlagen gesondert verbuchen; kein steuerfreies Urlaubsbudget für Inhaber.
-- Preisvergleiche und Lieferantenstatistik auf Artikelebene; aktuelle externe Preise nur optional mit ausdrücklicher Freigabe.
-- Gesetzesänderungen versioniert je Steuerjahr, Quellen und Freigabe durch fachkundige Person; keine automatisch bestätigte Steuerberatung.
-- Produktivreife: Browser-Ende-zu-Ende-Tests, Migration/Reset mit Sicherung und Wiederherstellung, Sicherheitsprüfung, Abschluss der offenen Aufgaben.
+### Test mit echten Daten
+- Kontoauszüge und Mieteingänge mit einer echten Datei aus dem Online-Banking
+- Belege von HORNBACH und anderen Lieferanten (Rechnungsnummer)
+- Fachliche Abnahme der Steuerbeträge
+- App auf einem fremden Windows-Rechner
+
+### Steuern
+- Ein Haus mit mehreren Eigentümern und deren Anteilen
+- Geerbte und geschenkte Häuser, eigene Nutzung, Gebäude ohne Wohnungen
+- Kürzere Nutzungsdauer laut Gutachten, höhere Abschreibung bei Neubau und Denkmal
+- Weitere Paragrafen für Vermieter in die beobachteten Gesetzestexte aufnehmen, nach gemeinsamer Auswahl
+
+### Mieter und Bank
+- Schreiben an mehrere Mieter auf einmal, mit Vorschau je Empfänger und ohne Versand
+- Nebenkosten: Heizkosten selbst verteilen, abweichendes Abrechnungsjahr
+- Sammelbuchungen in camt.053, ältere MT940-Dateien, direkte Anbindung nur lesend
+
+### Technik
+- Eigene Wissensnotizen verschlüsseln
+- Lizenz für den Quellcode festlegen
+- Branches `release/0.3.0` und `feature/local-ollama` löschen, sie sind vollständig enthalten (nur nach Freigabe)
+
+## Spätere Ideen
+
+- Eigenes Feintuning des Sprachmodells

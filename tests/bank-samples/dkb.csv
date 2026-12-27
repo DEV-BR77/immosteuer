@@ -1,0 +1,8 @@
+Konto;TEST
+Zeitraum;Februar 2024
+Kontostand;0,00 EUR
+
+"Buchungsdatum";"Wertstellung";"Status";"Zahlungspflichtige*r";"Zahlungsempfänger*in";"Verwendungszweck";"Umsatztyp";"IBAN";"Betrag (€)";"Gläubiger-ID";"Mandatsreferenz";"Kundenreferenz"
+29.02.24;01.03.24;Gebucht;TEST-A;EIGEN;Test;;;1.234,56;;;
+29.02.24;01.03.24;Gebucht;EIGEN;TEST-B;Test;;;-1234,56;;;
+01.03.24;02.03.24;Vorgemerkt;EIGEN;TEST-B;Test;;;-8,20;;;

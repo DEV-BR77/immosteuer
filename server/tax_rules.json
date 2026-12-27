@@ -1,0 +1,333 @@
+{
+  "version": "2026-12-27.5",
+  "sources": {
+    "tariff_2024_2025": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/Broschueren_Bestellservice/datensammlung-zur-steuerpolitik-2026.pdf?__blob=publicationFile&channel=MSN&v=8#page=33",
+    "tariff_2026": "https://www.gesetze-im-internet.de/estg/__32a.html",
+    "employment": "https://magazin.minijob-zentrale.de/minijob-2027-alle-aenderungen/",
+    "childcare": "https://www.gesetze-im-internet.de/estg/__10.html",
+    "childcare_history": "https://www.bundesfinanzministerium.de/Content/DE/Standardartikel/Themen/Steuern/das-aendert-sich-2025.html"
+  },
+  "tariffs": {
+    "2024": [
+      11784,
+      17005,
+      66760,
+      "954.80",
+      "181.19",
+      "991.21",
+      "10636.31",
+      "18971.06"
+    ],
+    "2025": [
+      12096,
+      17443,
+      68480,
+      "932.30",
+      "176.64",
+      "1015.13",
+      "10911.92",
+      "19246.67"
+    ],
+    "2026": [
+      12348,
+      17799,
+      69878,
+      "914.51",
+      "173.10",
+      "1034.87",
+      "11135.63",
+      "19470.38"
+    ]
+  },
+  "employment": {
+    "2024": {
+      "limit": 538,
+      "min": 12.41,
+      "ag": 31.4,
+      "assumption": true
+    },
+    "2025": {
+      "limit": 556,
+      "min": 12.82,
+      "ag": 31.47,
+      "assumption": true
+    },
+    "2026": {
+      "limit": 603,
+      "min": 13.9,
+      "ag": 31.17
+    },
+    "2027": {
+      "limit": 633,
+      "min": 14.6,
+      "ag": 35.64,
+      "assumption": true
+    }
+  },
+  "rental": {
+    "sources": {
+      "depreciation": "https://www.gesetze-im-internet.de/estg/__7.html",
+      "repairs": "https://www.gesetze-im-internet.de/estg/__6.html",
+      "trips": "https://www.gesetze-im-internet.de/estg/__9.html",
+      "relatives": "https://www.gesetze-im-internet.de/estg/__21.html",
+      "repair_spread": "https://www.gesetze-im-internet.de/estdv_1955/__82b.html",
+      "planned_purchase": "https://www.gesetze-im-internet.de/estg/__7g.html",
+      "rental_costs": "https://www.gesetze-im-internet.de/estg/__9.html",
+      "small_assets": "https://www.gesetze-im-internet.de/estg/__6.html",
+      "home_day": "https://www.gesetze-im-internet.de/estg/__4.html",
+      "property_tax_relief": "https://www.gesetze-im-internet.de/grstg_1973/__34.html",
+      "reserve": "https://www.bundesfinanzhof.de/de/presse/pressemeldungen/detail/noch-kein-steuerabzug-fuer-hausgeldzahlungen-in-die-erhaltungsruecklage"
+    },
+    "depreciation": [
+      {"built_until": 1924, "percent": 2.5},
+      {"built_until": 2022, "percent": 2},
+      {"built_until": 9999, "percent": 3}
+    ],
+    "repair_limit": 0.15,
+    "repair_years": 3,
+    "trip_rate": 0.3,
+    "repair_spread_years": [2, 5],
+    "relatives": {"full_from": 0.66, "split_below": 0.5},
+    "planned_purchase": {"share": 0.5, "profit_limit": 200000, "business_use": 0.9, "years": 3},
+    "small_asset_net": 800,
+    "home_day": {"day": 6, "year": 1260},
+    "meal_day": 14,
+    "property_tax_relief": {"half": 0.25, "full": 0.5}
+  },
+  "formulas": {
+    "difference": [
+      "-",
+      "a",
+      "b"
+    ],
+    "tax_effect": [
+      "*",
+      "amount",
+      "rate"
+    ],
+    "after_tax": [
+      "-",
+      "amount",
+      [
+        "*",
+        "amount",
+        "rate"
+      ]
+    ],
+    "km_cost": [
+      "*",
+      "km",
+      "rate"
+    ],
+    "allocated_cost": [
+      "*",
+      "cost",
+      "share"
+    ],
+    "annual_afa": [
+      "*",
+      "basis",
+      "rate"
+    ],
+    "staff_cost": [
+      "+",
+      [
+        "*",
+        [
+          "*",
+          "wage",
+          12
+        ],
+        [
+          "+",
+          1,
+          "employer_rate"
+        ]
+      ],
+      "extra"
+    ],
+    "hourly": [
+      "/",
+      "wage",
+      "hours"
+    ],
+    "repair_ratio": [
+      "*",
+      100,
+      [
+        "/",
+        "cost",
+        "basis"
+      ]
+    ],
+    "investment_half": [
+      "*",
+      "amount",
+      0.5
+    ],
+    "vehicle_months": [
+      "max",
+      0,
+      [
+        "-",
+        [
+          "min",
+          [
+            "+",
+            "year_start",
+            12
+          ],
+          [
+            "+",
+            "purchase_start",
+            [
+              "*",
+              "life",
+              12
+            ]
+          ]
+        ],
+        [
+          "max",
+          "year_start",
+          "purchase_start"
+        ]
+      ]
+    ],
+    "vehicle_afa": [
+      "*",
+      [
+        "/",
+        "price",
+        "life"
+      ],
+      [
+        "/",
+        "months",
+        12
+      ]
+    ],
+    "vehicle_base": [
+      "+",
+      "running",
+      "afa"
+    ],
+    "private_use": [
+      "*",
+      "base",
+      [
+        "-",
+        1,
+        "share"
+      ]
+    ],
+    "vehicle_one_percent": [
+      "*",
+      [
+        "*",
+        [
+          "floor",
+          [
+            "/",
+            "list_price",
+            100
+          ]
+        ],
+        100
+      ],
+      [
+        "*",
+        0.01,
+        "months"
+      ]
+    ],
+    "structure_basis": [
+      "-",
+      [
+        "-",
+        "income",
+        "cost"
+      ],
+      "afa"
+    ],
+    "cash_after_tax": [
+      "-",
+      [
+        "-",
+        "income",
+        "cost"
+      ],
+      "tax"
+    ],
+    "tax_on_positive": [
+      "*",
+      [
+        "max",
+        0,
+        "basis"
+      ],
+      "rate"
+    ],
+    "switch_difference": [
+      "-",
+      [
+        "-",
+        "private_tax",
+        "trade_tax"
+      ],
+      "switch_cost"
+    ],
+    "net_pay": [
+      "*",
+      [
+        "*",
+        "wage",
+        12
+      ],
+      [
+        "-",
+        1,
+        "employee_rate"
+      ]
+    ],
+    "childcare_deduction": [
+      "min",
+      [
+        "/",
+        [
+          "*",
+          "cost",
+          "numerator"
+        ],
+        "denominator"
+      ],
+      "cap"
+    ]
+  },
+  "childcare": {
+    "2024": {
+      "numerator": 2,
+      "denominator": 3,
+      "cap": 4000,
+      "planning": false
+    },
+    "2025": {
+      "numerator": 4,
+      "denominator": 5,
+      "cap": 4800,
+      "planning": false
+    },
+    "2026": {
+      "numerator": 4,
+      "denominator": 5,
+      "cap": 4800,
+      "planning": false
+    },
+    "2027": {
+      "numerator": 4,
+      "denominator": 5,
+      "cap": 4800,
+      "planning": true
+    }
+  }
+}
