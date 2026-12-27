@@ -8,7 +8,7 @@ const card=(label,value,detail)=>`<div class="card kpi"><div class="label">${lab
 
 function field(k,l,v,type='number'){return `<div><label for="${k}">${l}</label><input id="${k}" type="${type}" min="0" step="any" value="${esc(v)}"></div>`}
 function download(n,s,t='text/plain'){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:t}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-function modal(title,html,fn){$('#modal').classList.remove('wide-dialog');$('#modalcontent').innerHTML=`<h2>${title}</h2>${html}<div class="actions" style="margin-top:20px;justify-content:end"><button type="button" id="cancel">Abbrechen</button><button type="submit" class="primary">Speichern</button></div>`;$('#cancel').onclick=()=>$('#modal').close();$('#modalform').onsubmit=e=>{e.preventDefault();fn(new FormData(e.target));$('#modal').close();save();render()};$('#modal').showModal()}
+function modal(title,html,fn){$('#modal').classList.remove('wide-dialog');$('#modalcontent').innerHTML=`<h2>${title}</h2>${html}<div class="actions" style="margin-top:20px;justify-content:end"><button type="button" id="cancel">Abbrechen</button><button type="submit" class="primary">Speichern</button></div>`;$('#cancel').onclick=()=>$('#modal').close();$('#modalform').onsubmit=e=>{e.preventDefault();if(fn(new FormData(e.target))===false)return;$('#modal').close();save();render()};$('#modal').showModal()}
 const input=(name,label,type='text',value='')=>`<div><label>${label}</label><input name="${name}" type="${type}" value="${esc(value)}" required ${type==='number'?'min="0" step="0.01"':''}></div>`;
 
 const apiAvailable=()=>location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname);

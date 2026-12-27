@@ -1,3 +1,4 @@
+import json
 import base64, io, unittest, zipfile, sys
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -37,4 +38,19 @@ class ImportTests(unittest.TestCase):
         with self.assertRaises(ValueError):parse_workbook(workbook(data))
     def test_duplicate(self):
         with self.assertRaises(ValueError):parse_workbook(workbook({'Mieter':[['M-001','A','B'],['M-001','C','D']]}))
+
+    def test_shipped_files_can_be_imported(self):
+        docs=Path(__file__).resolve().parents[1]/'docs'
+        read=lambda name:parse_workbook(base64.b64encode((docs/name).read_bytes()).decode())
+        self.assertFalse(any(read('ImmoSteuer-Stammdatenimport.xlsx').values()))
+        # import-test.cjs works with this copy.
+        expected=json.loads((Path(__file__).parent/'import-example.json').read_text(encoding='utf-8'))
+        self.assertEqual(read('ImmoSteuer-Stammdatenimport-Beispiel.xlsx'),expected)
+
+    def test_unknown_reference_names_the_row(self):
+        rows=json.loads((Path(__file__).parent/'import-example.json').read_text(encoding='utf-8'))
+        rows['Wohnungen'][1]['Haus-ID']='H-9'
+        with self.assertRaisesRegex(ValueError,'Wohnungen, W-002: Haus-ID „H-9“'):validate(rows)
+
+
 if __name__=='__main__':unittest.main()

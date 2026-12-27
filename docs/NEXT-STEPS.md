@@ -32,12 +32,9 @@ Alle bereits vereinbarten Funktionen gehören zum Umsetzungsumfang. Diese Liste 
 - Gesetzesänderungen je Steuerjahr versionieren, Quellen und fachkundige Prüfung; keine pauschalen garantierten Einsparungen.
 - Zusammengefasste, priorisierte Steuerempfehlungen mit Nachweisen, Steuer-/Liquiditätswirkung und ohne doppelte Anrechnung.
 
-## Demo und echte Daten, geführter Start (Anforderung vom 27.12.2026)
-- Umschalter oben in der App zwischen Demo und echten Daten mit getrennten Beständen. Es muss jederzeit erkennbar sein, welcher Bestand offen ist.
-- Demo gezielt löschen, ohne die echten Daten zu berühren. Vorhandene Tresore bleiben erhalten.
-- Geführter Start im echten Bestand: Die App sagt, welche Daten als Nächstes fehlen (Vermieter, Häuser, Wohnungen, Mieter, Mietverträge), und schlägt den Excel-Import mit der Vorlage `docs/ImmoSteuer-Stammdatenimport.xlsx` vor. Manuelle Pflege bleibt möglich.
-- Beim Bau prüfen: Übernimmt der Import alle Reiter der Vorlage? Kann er einen bereits gefüllten Bestand ergänzen, mit Vorschau und Dublettenprüfung? Bisher ist nur die Übernahme in einen leeren Bestand vorgesehen.
-- Vorgeschlagene Einordnung: eigenes Paket direkt nach Einstieg und Menü, vor der Belegerkennung.
+## Demo und eigene Daten, geführter Start (0.4)
+- Umgesetzt: getrennte Bestände mit Umschalter, Kacheln beim Start, geführte Einrichtung, Excel-Import auch in einen gefüllten Bestand.
+- Offen vor der Weitergabe an andere: Test einer frischen Installation auf einem fremden Windows-Rechner, Freigabe nach `main` (der ZIP-Download von GitHub liefert immer `main`), Verschlüsselung der Wissensnotizen, Lizenz für den Quellcode.
 
 ## Belege automatisch auslesen (Anforderung vom 27.12.2026)
 - Ziel: Belege werden beim Import ohne Auswahl einer Vorlage ausgelesen. Ein einmal angelernter Lieferant wird beim nächsten Beleg selbst erkannt; Korrekturen werden für diesen Lieferanten gemerkt, ebenso Kategorie, Haus und Fahrzeug als Vorschlag. Übernahme weiterhin erst nach Bestätigung.

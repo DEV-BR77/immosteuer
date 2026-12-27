@@ -11,6 +11,17 @@ Alle relevanten Änderungen werden hier verständlich beschrieben. Die technisch
 - Kontoauszüge: getrennte EUR-Bankbewegungen aus CSV und einfachen camt.053-XML-Dateien, Vorschau, Bankreferenz-/Dublettenprüfung und expliziter Abgleich vorhandener Ist-Buchungen. Keine automatische Buchung/Mahnung. Originaldateiarchivierung und Vertrags-Soll/Ist weiterhin offen.
 - Sperren des Datentresors leert zusätzlich KI-Frage/Antwort, Dokumentvorschau und Dialogzustand; isolierter Browsertest für Kontoauszüge, Zuordnung und erneutes Entsperren bestanden.
 
+### Demo, eigene Daten und geführter Start (2026-12-27)
+
+- Beim ersten Start wählst du über Kacheln zwischen Demo und eigenen Daten, danach die Nutzungsart (angestellt, private oder gewerbliche Vermietung, mehrere möglich).
+- Demo und eigene Daten liegen in getrennten Dateien (`data/demo.sqlite3` und `data/vault.sqlite3`). Oben lässt sich jederzeit umschalten. Die Demo braucht kein Passwort, passt sich der Nutzungsart an und lässt sich zurücksetzen oder löschen, ohne die eigenen Daten zu berühren.
+- Vorhandene Tresore bleiben unverändert. Liegt dort noch der Musterbestand, bietet die Startseite an, ihn in die Demo zu verschieben.
+- Geführte Einrichtung mit Fortschritt: Vermieter, Häuser, Wohnungen, Mieter, Mietverträge, bei Gewerbe Fahrzeuge, und die automatische Sicherung.
+- Nach dem Neuladen der Seite ist keine neue Passworteingabe nötig. Der Schlüssel liegt dafür nur verpackt im Arbeitsspeicher des lokalen Servers, das Gegenstück nur im geöffneten Browser-Tab. Sperren, Schließen des Tabs, Beenden des Servers oder acht Stunden ohne Neuladen verlangen wieder das Passwort.
+- Excel-Import ergänzt jetzt auch einen gefüllten Bestand. Vorhandene Einträge werden erkannt und nie überschrieben, widersprüchliche IDs gemeldet. Leere Vorlage und ausgefülltes Beispiel gibt es direkt in der App; Fehlermeldungen nennen Reiter und Eintrag.
+- Stammdaten zeigen Namen statt technischer IDs. Beim Mietvertrag wird der Mieter gleich mit ausgewählt.
+- Installation: `install.cmd` weist auf eine nicht entpackte ZIP-Datei hin. Der Python-Platzhalter von Windows bricht die Installation nicht mehr ab. Windows-Skripte haben im Download die passenden Zeilenenden.
+
 ### Einstieg und Menü (2026-12-27)
 
 - Beim ersten Entsperren fragt die App, was zutrifft: angestellt, private Vermietung, gewerbliche Vermietung oder Gewerbe. Mehrere Antworten sind möglich, „Alles anzeigen“ blendet nichts aus. Änderbar unter Einstellungen → Mein Profil. Seiten mit vorhandenen Daten bleiben immer sichtbar.

@@ -36,10 +36,10 @@ Optional überwacht ImmoSteuer öffentlich zugängliche amtliche Rechtsquellen w
 
 ### Schnelleinstieg (kein Programmierwissen nötig)
 
-1. Auf GitHub **Code → Download ZIP** wählen oder das Repository klonen und entpacken.
-2. In den entpackten Ordner wechseln und **`install.cmd`** doppelklicken.
+1. Auf GitHub **Code → Download ZIP** wählen. Dann Rechtsklick auf die ZIP-Datei und **Alle extrahieren**.
+2. Im entpackten Ordner **`install.cmd`** doppelklicken. Zeigt Windows einen Schutzhinweis, auf **Weitere Informationen → Trotzdem ausführen** klicken.
 3. Das Skript richtet Python (3.10+, bevorzugt 3.12), eine projektlokale virtuelle Umgebung, Ollama, Qwen3 4B, faster-whisper small, Piper Thorsten Medium sowie PDF-/OCR-Assets ein. Falls nötig verwendet es Windows Package Manager (`winget`). Modelle und Bibliotheken werden beim ersten Start aus dem Internet geladen; einige GB Download und Zeit einplanen.
-4. Nach erfolgreicher Installation öffnet sich die App im Browser auf der im Startfenster angezeigten lokalen Adresse. Für weitere Starts genügt **`start.cmd`**. Das Startfenster offen lassen; mit `Strg+C` den eigenen Webserver beenden. Ollama kann weiter im Hintergrund laufen.
+4. Nach erfolgreicher Installation öffnet sich die App im Browser. Dort wählst du **Demo ansehen** oder **Mit meinen Daten starten**, die App führt dich weiter. Für weitere Starts genügt **`start.cmd`**. Das Startfenster offen lassen; mit `Strg+C` den eigenen Webserver beenden. Ollama kann weiter im Hintergrund laufen.
 
 Die `.cmd`-Dateien nutzen eine Ausführungsrichtlinie ausschließlich für diesen PowerShell-Prozess, verändern nicht die systemweite Richtlinie und benötigen keine automatische Administratorfreigabe. Die Skripte können vor dem Start in einem Texteditor überprüft werden.
 
@@ -109,7 +109,7 @@ Das Modell lernt nicht automatisch durch neue Dokumente. Die Wissensbasis erweit
 
 - Lokaler Server bindet nur an `127.0.0.1`; kein Internet- oder Cloud-KI-Fallback (öffentliche Rechtsquellen separat optional), keine Schlüssel im Code. HTTPS-Webzugriff aus der KI ist nicht eingebaut.
 - Ohne initiale Downloads funktionieren Ollama/PDF/OCR/Sprachmodelle nicht. Im installierten lokalen Modus werden PDF/OCR-Assets aus `dist/vendor` geladen; die ältere, reine statische Demo kann CDNs verwenden.
-- **SQLite**: Buchungen, Stammdaten und Belege liegen verschlüsselt in `data/vault.sqlite3`. Der Browser ver- und entschlüsselt, der lokale Server speichert nur verschlüsselte Werte und kennt das Passwort nicht. Eigene Wissenseinträge liegen unverschlüsselt in `data/knowledge.sqlite3`, Modelle und Konfiguration ebenfalls in `data/`. **Der Ordner `data/` gehört nicht zu Git: Wer den Projektordner löscht oder mit `git clean -x` bereinigt, löscht den Tresor.** Nicht GoBD-zertifiziert, noch nicht produktiv freigegeben. Der CSV-Export enthält keine Originaldateien.
+- **SQLite**: Buchungen, Stammdaten und Belege liegen verschlüsselt in `data/vault.sqlite3`. Die Demo liegt getrennt in `data/demo.sqlite3` und ist nicht durch ein eigenes Passwort geschützt. Der Browser ver- und entschlüsselt, der lokale Server speichert nur verschlüsselte Werte und kennt das Passwort nicht. Eigene Wissenseinträge liegen unverschlüsselt in `data/knowledge.sqlite3`, Modelle und Konfiguration ebenfalls in `data/`. **Der Ordner `data/` gehört nicht zu Git: Wer den Projektordner löscht oder mit `git clean -x` bereinigt, löscht den Tresor.** Nicht GoBD-zertifiziert, noch nicht produktiv freigegeben. Der CSV-Export enthält keine Originaldateien.
 - Keine realen persönlichen Daten bis zur sicheren Datenhaltung, Backup-/Wiederherstellung, Zugriffskontrolle und Datenschutzprüfung verwenden. Eigene Daten und Modelldownloads sind in `.gitignore` ausgeschlossen.
 - Rechtsänderungen müssen weiterhin manuell geprüft und versioniert eingetragen werden. Die KI kann trotz Kontext falsche Aussagen machen. Keine autonome Anstellung, Umstrukturierung, Forderung oder Mietanpassung.
 
@@ -124,6 +124,7 @@ node tests/ui-test.cjs
 node tests/auto-analysis-test.cjs
 node tests/vault-test.cjs
 node tests/menu-test.cjs
+node tests/import-test.cjs
 python -m unittest discover -s tests -p "test_*.py"
 ```
 
@@ -171,8 +172,8 @@ Für einen risikofreien Einstieg kann die App mit rein fiktiven Daten ausprobier
 - 8 Häuser mit je 4 Wohnungen, Kaltmieten zwischen 450 und 600 €, modellhafte Jahresmiete 201.120 €.
 - 44.392 € beispielhafte laufende Ausgaben 2026; 2027 ist als Planung markiert.
 - Zwei fiktive Fahrzeuge, Anschaffung im Dezember 2025: Pkw 40.000 €, Werkstattwagen 25.000 €. Nutzungsdauer und Privatanteile sind Modellannahmen.
-- **Initial-Reset** in Einstellungen leert den lokalen Browserbestand nach Bestätigung `RESET`. Kein Ersatz für eine Sicherung. Musterbestand nur in einen leeren Bestand laden.
-- [Excel-Stammdatenvorlage](docs/ImmoSteuer-Stammdatenimport.xlsx): initiale Befüllung vorbereiten; der geprüfte XLSX-Import ist in 0.4 in Entwicklung.
+- Demo und eigene Daten sind getrennt. Oben rechts umschalten, Demo in den Einstellungen zurücksetzen oder löschen.
+- [Leere Excel-Vorlage](docs/ImmoSteuer-Stammdatenimport.xlsx) und [ausgefülltes Beispiel](docs/ImmoSteuer-Stammdatenimport-Beispiel.xlsx), in der App unter **Aus Excel übernehmen**.
 
 Die Beispiele dienen nur dem Funktionstest. Sie gehören nicht zum fachlichen Umfang einer echten Steueranalyse.
 

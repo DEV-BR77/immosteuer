@@ -1,5 +1,7 @@
 ﻿# Shared Windows setup functions. No permanent execution-policy changes.
 function Find-Python {
+    # Without Python, Windows offers a Store placeholder that writes to stderr. With 'Stop' that would abort the installation.
+    $ErrorActionPreference='Continue'
     foreach ($candidate in @((Get-Command python.exe -ErrorAction SilentlyContinue).Source, "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe", "$env:ProgramFiles\Python312\python.exe")) {
         if (!$candidate -or !(Test-Path -LiteralPath $candidate)) { continue }
         $result = & $candidate -c 'import sys; assert sys.version_info >= (3,10); print(sys.executable)' 2>$null

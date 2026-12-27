@@ -122,6 +122,14 @@ class VaultStore:
             return revision
         return {'revision': self._transaction(action)}
 
+    def clear(self) -> dict:
+        """Remove data set and documents. Only offered for the demo store."""
+        def action(con):
+            con.execute('DELETE FROM files')
+            con.execute('DELETE FROM vault')
+        self._transaction(action)
+        return {'revision': 0}
+
     def put_file(self, body: dict) -> dict:
         row = (_key(body.get('key')), *_file(body.get('file')))
         self._transaction(lambda con: con.execute('INSERT OR REPLACE INTO files (key,iv,ciphertext) VALUES (?,?,?)', row))

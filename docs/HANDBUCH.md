@@ -5,8 +5,14 @@
 2. Den Modell- und Bibliotheksdownload abwarten. Bei Fehlermeldung nicht ignorieren: nach Behebung `install.cmd` erneut starten.
 3. Die Web-App öffnet auf `http://127.0.0.1:8765`. Danach genügt `start.cmd`. Startfenster offen lassen; beim Schließen endet die App. `stop.cmd` beendet sie ebenfalls. Die Modelle können im Hintergrund von Ollama geladen bleiben.
 4. Im Header das Steuerjahr und die Farbdarstellung (System/Hell/Dunkel) auswählen. 2027-Mietwerte sind Musterplanung, keine tatsächlichen Zahlungseingänge.
-5. In Einstellungen das Steuerprofil erst nach Sichtung der Unterlagen festlegen. Zum Üben stehen acht Musterhäuser mit je vier Wohnungen bereit.
-6. Beim ersten Entsperren fragt die App, was auf dich zutrifft: angestellt, private Vermietung, gewerbliche Vermietung oder Gewerbe. Mehrere Antworten sind möglich. **Alles anzeigen** blendet nichts aus. Ändern unter **Einstellungen → Mein Profil**. Seiten mit vorhandenen Daten bleiben immer sichtbar. Die Auswahl ist keine steuerliche Einordnung.
+5. In Einstellungen das Steuerprofil erst nach Sichtung der Unterlagen festlegen. Zum Üben gibt es die Demo mit acht Musterhäusern.
+6. **Demo oder eigene Daten:** Beim ersten Start wählst du eine Kachel. Die Demo enthält Beispieldaten und braucht kein Passwort. Für eigene Daten legst du ein Passwort fest; ohne dieses Passwort sind die Daten nicht wiederherstellbar. Oben rechts schaltest du später zwischen **Demo** und **Meine Daten** um. Beide Bestände sind getrennt.
+7. **Nutzungsart:** Angestellt, private Vermietung, gewerbliche Vermietung oder Gewerbe. Mehrere Kacheln sind möglich, ändern unter **Einstellungen → Mein Profil**. Seiten mit vorhandenen Daten bleiben immer sichtbar. Die Auswahl ist keine steuerliche Einordnung.
+8. **Einrichtung:** Danach entscheidest du dich für **Aus Excel übernehmen** oder **Von Hand eingeben**. Auf **Start** siehst du, welche Schritte noch fehlen.
+9. **Demo löschen:** **Einstellungen → Demo löschen**. Deine eigenen Daten bleiben unverändert.
+
+### Excel-Import
+Vorlage im Fenster **Aus Excel übernehmen** herunterladen, ausfüllen und dort wieder auswählen. Jeder Vermieter, jedes Haus und jede Wohnung bekommt eine eigene ID, etwa V-001, H-001, W-001; über diese IDs verweisen die Reiter aufeinander. Das ausgefüllte Beispiel zeigt es. Die App prüft die Datei und zeigt, was neu ist und was es schon gibt. Du kannst später weitere Dateien einlesen; vorhandene Einträge werden nicht geändert.
 
 ### Menü
 **Start**, **Immobilien**, **Geld**, **Belege**, **Steuern** und **Einstellungen**. Die Unterseiten stehen als Reiter unter der Überschrift, z. B. Buchungen und Kontoauszüge unter **Geld**. Auf **Start** stehen die nächsten Aufgaben mit einem Knopf zur passenden Seite.
@@ -62,6 +68,7 @@ Objekte, Buchungen, Einstellungen und Originaldateien liegen verschlüsselt in `
 
 - **Übernahme aus dem Browser:** Lag der Tresor bisher im Browser, einfach mit dem bisherigen Passwort entsperren. Die App übernimmt Daten und Belege. Danach alles prüfen, eine Sicherung erstellen und erst dann unter **Einstellungen → Frühere Tresor-Kopie im Browser** die alte Kopie löschen.
 - **Automatische Sicherung:** Unter **Einstellungen → Automatische Sicherung konfigurieren** oder über die Aufgabe auf **Start** auf **Ordner wählen …** klicken. Es öffnet sich das Auswahlfenster von Windows, einen neuen Ordner legst du dort oben links mit **Neuer Ordner** an. Nach dem Speichern erstellt die App sofort die erste Sicherung.
+- **Passwort:** Nach dem Neuladen der Seite bleibt der Tresor offen. Das Passwort ist wieder nötig, wenn du den Tresor sperrst, den Browser-Tab schließt oder `start.cmd` neu startest. Am gemeinsam genutzten Rechner **Einstellungen → Datentresor sperren** verwenden.
 - **Projektordner:** Jeder Projektordner hat einen eigenen Tresor. Vor dem Löschen, Neuherunterladen oder Bereinigen des Ordners (`git clean -x`) eine Sicherung erstellen oder den Ordner `data/` mitnehmen.
 - **Mehrere Fenster:** Meldet die App eine Änderung in einem anderen Fenster, die Seite neu laden und die letzte Eingabe wiederholen.
 

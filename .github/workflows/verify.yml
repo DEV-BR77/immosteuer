@@ -25,6 +25,7 @@ jobs:
           node tests/auto-analysis-test.cjs
           node tests/vault-test.cjs
           node tests/menu-test.cjs
+          node tests/import-test.cjs
       - name: Python backend tests
         run: python -m unittest discover -s tests -p 'test_*.py'
       - name: Git history and event summary
