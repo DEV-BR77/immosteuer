@@ -22,6 +22,13 @@ Alle relevanten Änderungen werden hier verständlich beschrieben. Die technisch
 - Stammdaten zeigen Namen statt technischer IDs. Beim Mietvertrag wird der Mieter gleich mit ausgewählt.
 - Installation: `install.cmd` weist auf eine nicht entpackte ZIP-Datei hin. Der Python-Platzhalter von Windows bricht die Installation nicht mehr ab. Windows-Skripte haben im Download die passenden Zeilenenden.
 
+### Assistent (2026-12-27)
+
+- Ollama läuft ohne Fenster im Hintergrund. Ist es beendet, startet die App es beim Öffnen des Assistenten oder bei der nächsten Frage selbst neu und wiederholt die Frage.
+- Beim Öffnen des Assistenten wird das Sprachmodell schon geladen und bleibt danach 15 statt 5 Minuten bereit. Die Anzeige „Lokal bereit“ erscheint erst, wenn das stimmt.
+- Während die KI arbeitet, zeigt der Assistent eine laufende Sekundenanzeige.
+- Mehr Fragen werden direkt aus den Buchungen beantwortet, zum Beispiel „Wie hoch waren meine Ausgaben dieses Jahr?“ oder „Wie hoch waren die Ausgaben für Reparaturen?“. „Dieses Jahr“, „letztes Jahr“ und genannte Jahreszahlen werden beachtet.
+
 ### Einstieg und Menü (2026-12-27)
 
 - Beim ersten Entsperren fragt die App, was zutrifft: angestellt, private Vermietung, gewerbliche Vermietung oder Gewerbe. Mehrere Antworten sind möglich, „Alles anzeigen“ blendet nichts aus. Änderbar unter Einstellungen → Mein Profil. Seiten mit vorhandenen Daten bleiben immer sichtbar.

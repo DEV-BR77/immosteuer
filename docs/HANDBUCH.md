@@ -78,7 +78,7 @@ Lokale Wissensnotizen werden separat und unverschlüsselt in `data/knowledge.sql
 | Problem | Maßnahme |
 |---|---|
 | App öffnet nicht | `start.cmd` starten; Port 8765, eigene lokale Firewall/Portbelegung prüfen. Alternativ `start.cmd -Port 8766` (neue Browser-Origin). |
-| Ollama nicht verbunden | Windows-Ollama öffnen, `install.cmd` bei fehlendem Modell ausführen; im Assistent Verbindung prüfen. |
+| Ollama nicht verbunden | Die App startet Ollama selbst, ein Ollama-Fenster ist nicht nötig. Im Assistenten **Prüfen** klicken; hilft das nicht, einmal `install.cmd` ausführen. |
 | Modelldownload scheitert | Internet, Speicher und Modellstatus prüfen, Download bewusst erneut starten. Keine privaten Daten in Downloads enthalten. |
 | OCR-Dateien fehlen | `install.cmd` ohne `-SkipOcrAssets` erneut ausführen. |
 | Spracherkennung nicht verfügbar | Auf **Aufnehmen** klicken, die App nennt den Grund. Fehlt die Einrichtung, `start.cmd` beenden und `install.cmd` im selben Ordner ausführen; bei CUDA-Problemen CPU auswählen. |
