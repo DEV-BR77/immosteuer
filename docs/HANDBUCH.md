@@ -4,44 +4,51 @@
 1. Herunterladen, entpacken und `install.cmd` öffnen, wie in der [README](../README.md#-herunterladen-und-starten) beschrieben. Internet ist für die Einrichtung erforderlich.
 2. Den Modell- und Bibliotheksdownload abwarten. Bei Fehlermeldung nicht ignorieren: nach Behebung `install.cmd` erneut starten.
 3. Die Web-App öffnet auf `http://127.0.0.1:8765`. Danach genügt `start.cmd`. Startfenster offen lassen; beim Schließen endet die App. `stop.cmd` beendet sie ebenfalls. Ollama läuft ohne Fenster im Hintergrund weiter; das Sprachmodell gibt den Speicher nach 15 Minuten ohne Frage frei.
-4. Im Header das Steuerjahr und die Farbdarstellung (System/Hell/Dunkel) auswählen. 2027-Mietwerte sind Musterplanung, keine tatsächlichen Zahlungseingänge.
+4. **Hell oder dunkel:** Mit dem Knopf Sonne/Mond unten links umschalten. Beim ersten Start richtet sich die App nach Windows.
 5. In Einstellungen das Steuerprofil erst nach Sichtung der Unterlagen festlegen. Zum Üben gibt es die Demo mit acht Musterhäusern.
-6. **Demo oder eigene Daten:** Beim ersten Start wählst du eine Kachel. Die Demo enthält Beispieldaten und braucht kein Passwort. Für eigene Daten legst du ein Passwort fest; ohne dieses Passwort sind die Daten nicht wiederherstellbar. Oben rechts schaltest du später zwischen **Demo** und **Meine Daten** um. Beide Bestände sind getrennt.
-7. **Nutzungsart:** Private Vermietung, gewerbliche Vermietung oder Gewerbe. Der Bereich **Angestellt** ist noch eine Beta, seine Fragen und Empfehlungen kommen mit Version 2. Mehrere Kacheln sind möglich, ändern unter **Einstellungen → Mein Profil**. Seiten mit vorhandenen Daten bleiben immer sichtbar. Die Auswahl ist keine steuerliche Einordnung.
+6. **Demo oder eigene Daten:** Beim ersten Start wählst du eine Kachel. Die Demo enthält Beispieldaten und braucht kein Passwort. Für eigene Daten legst du ein Passwort fest; ohne dieses Passwort sind die Daten nicht wiederherstellbar. Mit dem Schalter links über dem Menü wechselst du später zwischen **Demo** und **Meine Daten**. Beide Bestände sind getrennt. Nach dem Wechsel in die Demo und zurück brauchst du kein Passwort.
+7. **Nutzungsart:** Private Vermietung, gewerbliche Vermietung oder Gewerbe. **Angestellt** ist eine Beta zum Ausprobieren. Mehrere Kacheln sind möglich, ändern unter **Einstellungen → Mein Profil**. Seiten mit vorhandenen Daten bleiben immer sichtbar. Die Auswahl ist keine steuerliche Einordnung.
 8. **Einrichtung:** Eine Liste zeigt, was die App wissen möchte: Vermieter, Haus, Kauf, Darlehen, Wohnung und Mieter, Fahrten, Sicherung. Bei Gewerbe kommen Fahrzeug und geplante Anschaffungen dazu. Fehlt dir etwas, trag ein, was du hast, und klicke auf **Speichern** oder **Später**. Trifft ein Schritt nicht zu, gibt es dafür einen eigenen Knopf, zum Beispiel **Kein Darlehen**. Erledigte Schritte änderst du mit **Bearbeiten**. Bei vielen Wohnungen hilft **Aus Excel übernehmen** unter der Liste.
-9. **Demo löschen:** **Einstellungen → Demo löschen**. Deine eigenen Daten bleiben unverändert.
+9. **Demo löschen:** **Einstellungen → Daten → Demo löschen**. Deine eigenen Daten bleiben unverändert.
 
 ### Excel-Import
 Vorlage im Fenster **Aus Excel übernehmen** herunterladen, ausfüllen und dort wieder auswählen. Jeder Vermieter, jedes Haus und jede Wohnung bekommt eine eigene ID, etwa V-001, H-001, W-001; über diese IDs verweisen die Reiter aufeinander. Das ausgefüllte Beispiel zeigt es. Die App prüft die Datei und zeigt, was neu ist und was es schon gibt. Du kannst später weitere Dateien einlesen; vorhandene Einträge werden nicht geändert.
 
 ### Menü
-**Start**, **Immobilien**, **Geld**, **Belege**, **Steuern** und **Einstellungen**. Die Unterseiten stehen als Reiter unter der Überschrift, z. B. Buchungen und Kontoauszüge unter **Geld**. Auf **Start** stehen die Zahlen des Jahres, unter **Als Nächstes** offene Punkte und unter **Steuern sparen** deine wichtigsten Empfehlungen. Diagramm und Zahlen je Haus öffnest du mit **Zahlen im Detail**.
+**Start**, **Immobilien**, **Finanzen**, **Dokumente**, **Steuern** und **Einstellungen**. Die Unterseiten stehen als Reiter unter der Überschrift, z. B. Buchungen und Kontoauszüge unter **Finanzen**. Auf **Start** stehen die Zahlen des Jahres, unter **Als Nächstes** offene Punkte und unter **Steuern sparen** deine wichtigsten Empfehlungen. Diagramm und Zahlen je Haus öffnest du mit **Zahlen im Detail**.
+
+Die App arbeitet immer mit dem laufenden Jahr. Ein anderes Jahr wählst du nur unter **Steuern**.
+
+### Suchen, filtern und sortieren
+Alle längeren Listen funktionieren gleich. Über der Liste steht eine Zeile mit Suchfeld und Filtern, bei Buchungen zum Beispiel Zeitraum, Objekt und Kategorie. Die Suche findet Text aus allen Spalten. Ein Klick auf eine Spaltenüberschrift sortiert, ein zweiter dreht die Reihenfolge um. Rechts steht, wie viele Einträge passen, bei Buchungen auch der Überschuss. **Zurücksetzen** erscheint, sobald ein Filter aktiv ist.
 
 ## 2. Immobilien verwalten
-Unter **Immobilien → Objekte & Wohnungen** zeigt die Liste je Haus die Zahl der Wohnungen, Einnahmen, erfasste Kosten und Zahlungssaldo. Ein Klick auf eine Spaltenüberschrift sortiert auf- bzw. absteigend. Häuser und Wohnungen über die jeweiligen Plus-Schaltflächen ergänzen. Hausübergreifende Kosten werden nicht automatisch auf Wohnungen verteilt.
+Unter **Immobilien → Objekte & Wohnungen** zeigt die Liste je Haus die Zahl der Wohnungen, Einnahmen, Ausgaben und den Überschuss. Häuser und Wohnungen über die jeweiligen Plus-Schaltflächen ergänzen. Hausübergreifende Kosten werden nicht automatisch auf Wohnungen verteilt.
 
 **Haus, Wohnung oder Mieter ändern:** In der Liste beim Haus auf **Bearbeiten** klicken. Auf der Seite des Hauses stehen Baujahr, Kauf, Darlehen und Fahrten, darunter jede Wohnung mit Mieter und Miete. Jede Zeile hat einen Knopf **Bearbeiten**. Benennst du eine Wohnung um, bleiben Buchungen und Vertrag erhalten. Löschen geht nur, solange keine Buchungen, Belege oder Verträge dazugehören.
 
 **Mieter** kannst du auch unter **Immobilien → Stammdaten** anlegen: Haus und Wohnung auswählen, Mietbeginn und Miete eintragen. Der Mietvertrag entsteht dabei von selbst. Gibt es für die Wohnung schon einen laufenden Vertrag, fragt die App, ob der neue Mieter dort mit aufgenommen werden soll. Bei einem Mieterwechsel zuerst im alten Vertrag das Mietende eintragen.
 
-## 3. Belege einlesen
-1. **Belege → PDF / Scan importieren** und eine Datei wählen. Die App liest sie selbst aus, eine Vorlage musst du nicht auswählen. Bei PDF-Dateien bis zu zehn Seiten, bei Scans und Fotos bis zu drei.
+## 3. Dokumente
+### Beleg einlesen
+1. **Dokumente → Dokument hinzufügen** und eine Datei wählen. Die App liest sie selbst aus, eine Vorlage musst du nicht auswählen. Bei PDF-Dateien bis zu zehn Seiten, bei Scans und Fotos bis zu drei.
 2. **Lieferant:** Neue Lieferanten erkennt die App meist am Briefkopf. Beim Speichern merkt sie sich, wo die Angaben stehen. Beim nächsten Beleg steht dort „wiedererkannt“, und die Felder sind ausgefüllt.
 3. **Etwas stimmt nicht?** Feld anklicken und den Wert eintippen oder im Beleg einen Rahmen darum ziehen. Übernommen wird nur der Wert, nicht die Beschriftung. Die Korrektur gilt beim nächsten Beleg dieses Lieferanten. Hat sich die App etwas Falsches gemerkt, **Gemerktes vergessen** anklicken.
 4. **Speichern und buchen** öffnet gleich die passende Buchung. Kategorie, Haus, Wohnung und Fahrzeug schlägt die App aus den letzten Buchungen dieses Lieferanten vor. Gebucht wird erst, wenn du speicherst. Das Rechnungsdatum ist nicht immer der Tag der Zahlung. **Nur speichern** legt den Beleg ohne Buchung ab.
 5. Gibt es die Rechnungsnummer dieses Lieferanten schon, warnt die App vor dem doppelten Beleg.
 
-Erkannte Werte sind Vorschläge und müssen geprüft werden. Früher gespeicherte Vorlagen gelten weiter, wenn ihr Name im Beleg steht. Elektronische Rechnungen (XRechnung, ZUGFeRD) und einzelne Rechnungspositionen liest die App noch nicht aus.
+Erkannte Werte sind Vorschläge und müssen geprüft werden. Früher gespeicherte Vorlagen gelten weiter, wenn ihr Name im Beleg steht.
 
-### Archiv
-- Im Archiv nach Dateiname/Feldern, Typ, Objekt, Jahr und Monat filtern. Spaltenköpfe sortieren. Dokument öffnen, um die Originalvorschau und Felder anzusehen. Erzeugte Schreiben werden ebenfalls als eigene Dokumenttypen abgelegt.
-- **Buchung erzeugen** öffnet dieselbe Buchung auch später aus dem Archiv. Mehrere Buchungen pro Original sind möglich; Doppelerfassung vermeiden. Buchungen zeigen den Link „Dokument öffnen“. Beim Löschen verknüpfter Dokumente erst die Verknüpfung in Buchungen lösen.
+### Gespeicherte Dokumente
+- Rechnungen, Mietverträge, Bescheide und erzeugte Schreiben stehen in einer Liste. Dokument öffnen, um das Original und die Felder anzusehen.
+- **Buchung erzeugen** öffnet dieselbe Buchung auch später aus der Liste. Mehrere Buchungen pro Original sind möglich; Doppelerfassung vermeiden. Buchungen zeigen den Link „Dokument öffnen“. Beim Löschen verknüpfter Dokumente erst die Verknüpfung in Buchungen lösen.
 
-## 4. Buchungen / CSV
+## 4. Finanzen
 - **+ Buchung**: Für Zahlungen ohne Dokument oder manuelle Korrekturen; Objekt/Wohnung, Art, Datum, Betrag und optional vorhandenes Dokument angeben.
+- **Ändern und löschen**: **Bearbeiten** oder **Löschen** in der Zeile der Buchung. Vor dem Löschen fragt die App nach. Änderst du Datum, Art oder Betrag, löst die App die Zuordnung zur Kontobewegung.
 - **Kategorien**: Feste Auswahl für Einnahmen und Ausgaben. Beim Import werden eindeutige Bezeichnungen vereinheitlicht (z. B. „Instandhaltung“ zu „Reparatur“), andere bleiben stehen. Über **Kategorien zuordnen** lassen sich freie Kategorien gesammelt einer festen zuweisen. „Miete“ muss selbst als Kalt- oder Warmmiete zugeordnet werden.
-- **CSV exportieren**: Export der gefilterten Zahlungen mit Dokument-ID und Dateiname. Enthält keine Originaldateien.
-- **CSV importieren**: UTF-8-Kopfzeile, semikolon-, komma- oder tabgetrennt, Anführungszeichen werden unterstützt. Spalten zuordnen, Vorschau prüfen. Datum und Betrag erforderlich; vorhandene Beträge ohne Art werden anhand des Vorzeichens eingestuft, positive als Einnahmen. Zum Anlegen unbekannter Häuser/Wohnungen das Kontrollkästchen bestätigen. Fehlerzeilen blockieren Import. Bereits vorhandene Buchungen werden als Dubletten übersprungen. Wiederholt sich eine Zahlung innerhalb der Datei, nennt die Vorschau die Zeilen; mit **Gleiche Zeilen innerhalb der Datei als eigene Zahlungen übernehmen** werden echte Doppelzahlungen gebucht. „1.234“ gilt als 1.234 €, nicht eindeutige Beträge wie „1,234“ und Einnahmen mit negativem Betrag werden als Fehler gemeldet. Abweichend gebuchte tatsächliche Duplikate müssen weiterhin geprüft werden. Keine automatische Bankabstimmung.
+- **Als CSV speichern**: Export der gefilterten Zahlungen mit Dokument-ID und Dateiname. Enthält keine Originaldateien.
+- **Aus CSV übernehmen**: UTF-8-Kopfzeile, semikolon-, komma- oder tabgetrennt, Anführungszeichen werden unterstützt. Spalten zuordnen, Vorschau prüfen. Datum und Betrag erforderlich; vorhandene Beträge ohne Art werden anhand des Vorzeichens eingestuft, positive als Einnahmen. Zum Anlegen unbekannter Häuser/Wohnungen das Kontrollkästchen bestätigen. Fehlerzeilen blockieren Import. Bereits vorhandene Buchungen werden als Dubletten übersprungen. Wiederholt sich eine Zahlung innerhalb der Datei, nennt die Vorschau die Zeilen; mit **Gleiche Zeilen innerhalb der Datei als eigene Zahlungen übernehmen** werden echte Doppelzahlungen gebucht. „1.234“ gilt als 1.234 €, nicht eindeutige Beträge wie „1,234“ und Einnahmen mit negativem Betrag werden als Fehler gemeldet. Abweichend gebuchte tatsächliche Duplikate müssen weiterhin geprüft werden. Keine automatische Bankabstimmung.
 
 Beispiel für CSV:
 
@@ -52,7 +59,7 @@ Datum;Objekt;Einheit;Art;Kategorie;Beschreibung;Betrag
 ```
 
 ## 5. Mietdokumente
-Zahlungserinnerung/Mahnung, Mietanpassung nach § 558 BGB oder freiwillige Zahlungsvereinbarung auswählen. Objekt, Wohnung, Empfänger, Absender, Zeitraum, geprüften Betrag, Frist und Begründung eingeben. Die App zeigt erfasste Mietzahlungen als Anhaltspunkt; geplante Zahlungen sind keine echten Einnahmen und begründen keinen Rückstand. Bestätige erst nach Abgleich des tatsächlichen Sollbetrages, Vertrages und Zahlungseingangs. Die App erstellt nur einen editierbaren Entwurf; sie versendet nichts. Als TXT oder druckbare HTML-Datei herunterladen (Browserdruck → PDF), oder im Dokumentenarchiv speichern. Eine juristische Prüfung von Vergleichsmiete, Kappungsgrenze und Fristen ist weiterhin erforderlich.
+Zahlungserinnerung/Mahnung, Mietanpassung nach § 558 BGB oder freiwillige Zahlungsvereinbarung auswählen. Objekt, Wohnung, Empfänger, Absender, Zeitraum, geprüften Betrag, Frist und Begründung eingeben. Die App zeigt erfasste Mietzahlungen als Anhaltspunkt; geplante Zahlungen sind keine echten Einnahmen und begründen keinen Rückstand. Bestätige erst nach Abgleich des tatsächlichen Sollbetrages, Vertrages und Zahlungseingangs. Die App erstellt nur einen editierbaren Entwurf; sie versendet nichts. Als TXT oder druckbare HTML-Datei herunterladen (Browserdruck → PDF), oder unter Dokumente speichern. Eine juristische Prüfung von Vergleichsmiete, Kappungsgrenze und Fristen ist weiterhin erforderlich.
 
 ## 6. Steuern sparen
 Die Seite rechnet aus deinen Angaben und Buchungen, was du im gewählten Jahr abziehen kannst. Jede Empfehlung hat einen Betrag, eine kurze Erklärung und einen Knopf. Unter **Dafür fehlt noch etwas** steht, welche Angabe die nächste Empfehlung bringt.
@@ -69,11 +76,14 @@ Die Seite rechnet aus deinen Angaben und Buchungen, was du im gewählten Jahr ab
 Wählst du deinen Steuersatz, zeigt die App auch die ungefähre Ersparnis. Alle Beträge sind Schätzungen und ersetzen keine Steuerberatung. Hast du ein Haus geerbt oder geschenkt bekommen, gelten andere Regeln, die App berechnet dafür keine Abschreibung.
 
 ### Für Fortgeschrittene: Steueranalyse und Szenariorechner
-Unter Steueranalyse werden Befund, Status, möglicher Prüfweg, erforderliche Daten und Rechtsquelle angezeigt. „Daten ergänzen“ öffnen und nur nachgewiesene Werte eingeben. Leer bedeutet unbekannt, nicht Null. Die Szenariorechnung trennt Liquidität und angenommene Steuerwirkung. Ein Personalmodell muss den tatsächlichen Lohn, Arbeitszeit, Arbeitgeberabgaben und eingesparte Fremdleistungen berücksichtigen. Die drei wichtigsten Prüfpunkte stehen oben, die übrigen unter **weitere Prüfpunkte**. Für dein Profil ausgeblendete Themen werden darunter genannt. Keine Empfehlung zum Wechsel der Rechtsform ohne geprüfte individuelle Ausgangslage. Rechtsnotizen wurden zuletzt am 27.12.2026 geprüft; kein automatischer Rechtsdienst.
+Unter Steueranalyse werden Befund, Status, möglicher Prüfweg, erforderliche Daten und Rechtsquelle angezeigt. „Daten ergänzen“ öffnen und nur nachgewiesene Werte eingeben. Leer bedeutet unbekannt, nicht Null. Die Szenariorechnung trennt Liquidität und angenommene Steuerwirkung. Ein Personalmodell muss den tatsächlichen Lohn, Arbeitszeit, Arbeitgeberabgaben und eingesparte Fremdleistungen berücksichtigen. Die drei wichtigsten Prüfpunkte stehen oben, die übrigen unter **weitere Prüfpunkte**. Für dein Profil ausgeblendete Themen werden darunter genannt. Keine Empfehlung zum Wechsel der Rechtsform ohne geprüfte individuelle Ausgangslage. Rechtsnotizen wurden zuletzt am 27.12.2026 geprüft.
+
+### Gesetze & Urteile
+Unter **Steuern → Gesetze & Urteile** zeigt die App neue Meldungen von Bundesfinanzministerium, Bundesfinanzhof und Bundesgesetzblatt, dazu Änderungen an wichtigen Gesetzestexten. Mit **Jetzt einschalten und prüfen** geht es los. Oben steht, was Vermieter betrifft, darunter die weiteren Meldungen. **Mehr** öffnet eine Meldung mit Link zum Original; **In einfachen Worten erklären** fasst sie auf deinem Rechner zusammen. **Wo die App nachsieht** zeigt je Quelle, wann sie zuletzt gelesen wurde oder warum es nicht ging. Eine Meldung ändert nie von selbst, wie die App rechnet.
 
 ## 7. KI, Stimmen und Modelldownloads
 ### Modellmanager
-In **Einstellungen → KI- und Sprachmodelle verwalten**:
+In **Einstellungen → Assistent & Sprache**:
 - Modellname, ungefähre Downloadgröße und Status sehen.
 - **Installieren** anklicken und den Internetdownload bestätigen; Status wird lokal aktualisiert. Währenddessen läuft der lokale Dienst weiter; nicht beenden. Kein unerwarteter Download bei reiner Inferenz.
 - Installiertes Modell mit **Auswählen** aktivieren. Qwen3 4B ist Standard, Qwen3 8B ist eine größere Variante. Für Whisper sind small, medium und large-v3 möglich, für Piper Thorsten Medium/High.
@@ -84,19 +94,19 @@ Auf jeder Seite unten rechts **Assistent** öffnen und eine Frage bzw. Aufgabe e
 
 - **Aufnehmen**: Browser-Mikrofonberechtigung einmalig bestätigen. Aufnahme manuell beenden oder automatisch maximal 60 Sekunden. Whisper transkribiert lokal. Transkript kontrollieren, anschließend absenden.
 - **Antwort vorlesen**: Piper wandelt den Antworttext lokal in WAV um (max. 3.500 Zeichen). Bei blockiertem Autoplay den Audio-Player starten. **Tagesüberblick vorlesen** spricht die deterministische Jahresauswertung.
-- **Senden**: Nach Diktat oder Texteingabe z. B. "Öffne Buchungen" oder "Öffne Dokumentenarchiv". Nur bestätigte Navigation zu vorgesehenen Menüpunkten, keine Änderung/Versand/Löschung. Schnellzugriff, Spracheingabe und automatisches Vorlesen werden separat in den Einstellungen aktiviert.
-- Direkte Datenabfragen ohne Modell: „Wie hoch waren meine Ausgaben dieses Jahr?“, „Zeige Einnahmen für Lindenstraße 8“, „Wie hoch waren die Ausgaben für Reparaturen?“ oder „Finde Rechnungen für Heizung“. Die Antwort kommt sofort aus deinen Daten. LLM-Fragen wie „Welche Angaben fehlen für die Fahrzeugoptimierung?“ nutzen Rechenkern und Quellen. Komplexere Tool-Calling-Abfragen, automatische Mahnungsaktionen und Erinnerungsplanung sind nächste Ausbaustufen.
+- **Senden**: Nach Diktat oder Texteingabe z. B. "Öffne Buchungen" oder "Öffne Dokumente". Nur bestätigte Navigation zu vorgesehenen Menüpunkten, keine Änderung/Versand/Löschung. Schnellzugriff, Spracheingabe und automatisches Vorlesen werden separat in den Einstellungen aktiviert.
+- Direkte Datenabfragen ohne Modell: „Wie hoch waren meine Ausgaben dieses Jahr?“, „Zeige Einnahmen für Lindenstraße 8“, „Wie hoch waren die Ausgaben für Reparaturen?“ oder „Finde Rechnungen für Heizung“. Die Antwort kommt sofort aus deinen Daten. LLM-Fragen wie „Welche Angaben fehlen für die Fahrzeugoptimierung?“ nutzen Rechenkern und Quellen.
 
 ## 8. Datenspeicherung und Datenschutz
 Objekte, Buchungen, Einstellungen und Originaldateien liegen verschlüsselt in `data/vault.sqlite3` im Projektordner. Das Passwort bleibt im Browser; ohne Passwort sind die Daten nicht wiederherstellbar.
 
-- **Übernahme aus dem Browser:** Lag der Tresor bisher im Browser, einfach mit dem bisherigen Passwort entsperren. Die App übernimmt Daten und Belege. Danach alles prüfen, eine Sicherung erstellen und erst dann unter **Einstellungen → Frühere Tresor-Kopie im Browser** die alte Kopie löschen.
-- **Automatische Sicherung:** Unter **Einstellungen → Automatische Sicherung konfigurieren** oder über die Aufgabe auf **Start** auf **Ordner wählen …** klicken. Es öffnet sich das Auswahlfenster von Windows, einen neuen Ordner legst du dort oben links mit **Neuer Ordner** an. Nach dem Speichern erstellt die App sofort die erste Sicherung.
-- **Passwort:** Nach dem Neuladen der Seite bleibt der Tresor offen. Das Passwort ist wieder nötig, wenn du den Tresor sperrst, den Browser-Tab schließt oder `start.cmd` neu startest. Am gemeinsam genutzten Rechner **Einstellungen → Datentresor sperren** verwenden.
+- **Übernahme aus dem Browser:** Lag der Tresor bisher im Browser, einfach mit dem bisherigen Passwort entsperren. Die App übernimmt Daten und Belege. Danach alles prüfen, eine Sicherung erstellen und erst dann unter **Einstellungen → Daten** die alte Kopie löschen.
+- **Automatische Sicherung:** Unter **Einstellungen → Sicherung** oder über die Aufgabe auf **Start** auf **Ordner wählen …** klicken. Es öffnet sich das Auswahlfenster von Windows, einen neuen Ordner legst du dort oben links mit **Neuer Ordner** an. Danach erstellt die App sofort die erste Sicherung. Änderungen in den Einstellungen gelten immer sofort.
+- **Passwort:** Nach dem Neuladen der Seite bleibt der Tresor offen. Das Passwort ist wieder nötig, wenn du den Tresor sperrst, den Browser-Tab schließt oder `start.cmd` neu startest. Am gemeinsam genutzten Rechner **Einstellungen → Daten → Jetzt sperren** verwenden.
 - **Projektordner:** Jeder Projektordner hat einen eigenen Tresor. Vor dem Löschen des Ordners eine Sicherung erstellen oder den Ordner `data/` mitnehmen. So geht der [Wechsel auf eine neue Version](../README.md#-auf-eine-neue-version-wechseln).
 - **Mehrere Fenster:** Meldet die App eine Änderung in einem anderen Fenster, die Seite neu laden und die letzte Eingabe wiederholen.
 
-Lokale Wissensnotizen werden separat und unverschlüsselt in `data/knowledge.sqlite3` gespeichert. `data/`, `.venv/`, `dist/vendor/` und Modelle gehören nicht in Git. Export der JSON-Metadaten/CSV ist noch kein vollständiges Backup. Vor dem Betrieb mit echten Mieterdaten stehen die Abnahme unter Windows, ein Wiederherstellungstest und die Verschlüsselung der Wissensnotizen noch aus. Nur Testdaten verwenden.
+Lokale Wissensnotizen werden separat und unverschlüsselt in `data/knowledge.sqlite3` gespeichert. `data/`, `.venv/`, `dist/vendor/` und Modelle gehören nicht in Git. Für eine vollständige Sicherung immer **Einstellungen → Sicherung** verwenden, ein CSV-Export enthält nur Buchungen. In die Wissensnotizen bitte nichts Persönliches eintragen.
 
 ## Fehlerbehebung
 | Problem | Maßnahme |
@@ -112,13 +122,13 @@ Lokale Wissensnotizen werden separat und unverschlüsselt in `data/knowledge.sql
 
 ## Kontoauszüge
 
-Unter **Kontoauszüge → Kontoauszug importieren** ein gleichbleibendes Konto-Kürzel eintragen. Unterstützt sind einfache camt.053-Dateien (ein Kontoauszug, EUR, keine aufgesplitteten Sammelbuchungen) und CSV mit `Buchungsdatum;Betrag;Verwendungszweck;Bankreferenz;Währung` (Beträge mit Vorzeichen, nur EUR, Referenz/Währung optional; bei fehlender Währung vorab EUR sicherstellen). Der Bankexport muss nötigenfalls auf diese Spalten gebracht werden.
+Unter **Finanzen → Kontoauszüge → + Kontoauszug** ein gleichbleibendes Konto-Kürzel eintragen. Unterstützt sind einfache camt.053-Dateien (ein Kontoauszug, EUR, keine aufgesplitteten Sammelbuchungen) und CSV mit `Buchungsdatum;Betrag;Verwendungszweck;Bankreferenz;Währung` (Beträge mit Vorzeichen, nur EUR, Referenz/Währung optional; bei fehlender Währung vorab EUR sicherstellen). Der Bankexport muss nötigenfalls auf diese Spalten gebracht werden.
 
-Vorschau prüfen; Bankreferenz-Dubletten sind gesperrt, mögliche Dubletten einzeln prüfen. Importierte Bewegungen werden als separate Daten im Tresor gespeichert, nicht als Buchungen. Über **Zuordnen** eine bereits erfasste Ist-Buchung mit gleicher Richtung, gleichem Betrag und Datum innerhalb von sieben Tagen bestätigen; Muster- und Planbuchungen sind ausgeschlossen. Zuordnung ist lösbar. Originaldatei gesondert aufbewahren; automatische Archivierung und Miet-Soll/Ist-Prüfung folgen noch. Nur Testdaten verwenden.
+Vorschau prüfen; Bankreferenz-Dubletten sind gesperrt, mögliche Dubletten einzeln prüfen. Importierte Bewegungen werden als separate Daten im Tresor gespeichert, nicht als Buchungen. Über **Zuordnen** eine bereits erfasste Ist-Buchung mit gleicher Richtung, gleichem Betrag und Datum innerhalb von sieben Tagen bestätigen; Muster- und Planbuchungen sind ausgeschlossen. Zuordnung ist lösbar. Die Originaldatei bitte selbst aufbewahren.
 
-## Rechtsquellenarchiv und Bescheidvergleich
+## Rechtsquellen und Bescheide speichern
 
-Unter **Dokumentenarchiv → Rechtsquelle erfassen** einen öffentlichen Originaltext oder Auszug mit HTTPS-Quellenlink eingeben. Alternativ einen Quellenhinweis in der Steueranalyse öffnen, den Text prüfen und archivieren. Thema, Fundstelle, Rechtsstatus, Gültigkeit und Prüfjahr kontrollieren. Die separate Regelübernahme erfordert bei dokumentiertem Status eine tatsächliche Regelversion und ein Datum; Änderungen werden protokolliert. Im Archiv nach Typ Rechtsquelle und per Textsuche nach Themen, Quelle oder Aktenzeichen suchen. Öffnen zeigt den gespeicherten Text; die HTML-Druckvorlage kann im Browser als PDF gespeichert werden. Kein automatischer Volltextabruf und kein amtlich beglaubigtes PDF.
+Unter **Dokumente → Gesetz oder Urteil ablegen** einen öffentlichen Originaltext oder Auszug mit HTTPS-Quellenlink eingeben. Alternativ einen Quellenhinweis in der Steueranalyse öffnen, den Text prüfen und speichern. Thema, Fundstelle, Rechtsstatus, Gültigkeit und Prüfjahr kontrollieren. Die separate Regelübernahme erfordert bei dokumentiertem Status eine tatsächliche Regelversion und ein Datum; Änderungen werden protokolliert. Unter Dokumente nach Typ Rechtsquelle und per Textsuche nach Themen, Quelle oder Aktenzeichen suchen. Öffnen zeigt den gespeicherten Text; die HTML-Druckvorlage kann im Browser als PDF gespeichert werden. Kein automatischer Volltextabruf und kein amtlich beglaubigtes PDF.
 
 Bei Steuerbescheiden **Bescheid prüfen** wählen, das Veranlagungsjahr und Werte am Original kontrollieren, eigene Vergleichswerte eingeben und bestätigen. Abweichungen sind Prüfhinweise, keine verbindliche Rechtsprüfung; fehlende Werte bleiben offen.
 

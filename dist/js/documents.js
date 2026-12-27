@@ -29,7 +29,7 @@ async function saveReceipt(book){
   await putBlob(current.id,current.file);const {file,newImport,...d}=current;
   d.extractedText=Object.keys(current.textByPage||{}).length?Object.entries(current.textByPage).map(([p,t])=>'Seite '+p+':\n'+t).join('\n\n'):'';
   data.docs=data.docs.filter(x=>x.id!==d.id);data.docs.push(d);rememberReceipt(d,receiptText(d));
-  await save('Dokument archiviert');notice('Beleg gespeichert.');go('Dokumentenarchiv');if(book)bookingFromDoc(d.id);
+  await save('Dokument gespeichert');notice('Beleg gespeichert.');go('Dokumente');if(book)bookingFromDoc(d.id);
  }catch(e){notice('Speichern fehlgeschlagen: '+e.message)}
 }
 // Einem Feld den markierten Bereich zuordnen und nur den Wert daraus übernehmen.

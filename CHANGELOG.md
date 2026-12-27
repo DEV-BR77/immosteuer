@@ -8,6 +8,24 @@ Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheite
 
 **Kurz gesagt:** Beim ersten Start wählst du Demo oder eigene Daten, und die App führt dich durch die Einrichtung. Das Menü ist aufgeräumt, der Assistent ist auf jeder Seite da, und deine Daten liegen verschlüsselt auf deinem Rechner.
 
+### Listen, Menü und Bedienung (2026-12-27)
+
+- **Neue Namen:** **Finanzen** statt Geld, **Dokumente** statt Belege. Jede Seite hat genau eine Überschrift, und die heißt wie der Menüpunkt.
+- **Suchen, filtern, sortieren:** Alle längeren Listen haben eine schmale Zeile mit Suche und Filtern. Jede Spalte lässt sich sortieren.
+- **Buchungen** lassen sich bearbeiten und mit Rückfrage löschen. Datumsangaben stehen in deutscher Schreibweise.
+- **Demo und Meine Daten** wechselst du mit einem Schalter links über dem Menü. Zurück zu den eigenen Daten geht es ohne neue Passworteingabe.
+- **Hell und dunkel** schaltest du mit dem Knopf Sonne/Mond unten links um. Beim ersten Start gilt die Einstellung von Windows.
+- **Jahr:** Die App nimmt immer das laufende Jahr. Auswählen lässt es sich nur noch unter **Steuern**. Ist im neuen Jahr noch nichts eingetragen, bleibt das letzte Jahr sichtbar.
+
+### Gesetze, Urteile und Einstellungen (2026-12-27)
+
+- **Gesetze & Urteile:** Neue Seite unter Steuern. Oben steht, was Vermieter betrifft, mit Link zum Original und auf Wunsch einer Erklärung in einfachen Worten.
+- **Mehr Paragrafen:** Die App beobachtet jetzt 36 Gesetzestexte. Neu dabei sind unter anderem Sonderabschreibung, Denkmal, Verkauf, verteilte Reparaturen, Umsatzsteuer, Grundsteuer, Mieterhöhung und Betriebskosten.
+- Ist eine amtliche Seite nicht erreichbar, nennt die App den genaueren Grund.
+- Die Einrichtung fragt, ob die App regelmäßig nachsehen soll. Ist die Suche aus, sagt die Seite das und bietet einen Knopf zum Einschalten.
+- Kann eine Quelle nicht gelesen werden, nennt die App den Grund und versucht es am nächsten Tag noch einmal.
+- **Einstellungen** sind in Mein Profil, Sicherung, Daten, Assistent & Sprache und Rechtsquellen aufgeteilt. Änderungen gelten sofort.
+
 ### Einrichtung, Startseite und Steuern vereinfacht (2026-12-27)
 
 - **Einrichtung als eine Liste:** Vermieter, Haus, Kauf, Darlehen, Wohnung und Mieter, Fahrten und Sicherung. Bei Gewerbe kommen Fahrzeug und geplante Anschaffungen dazu. Jeder Schritt lässt sich halb ausgefüllt speichern, auf später legen oder als nicht zutreffend abhaken.

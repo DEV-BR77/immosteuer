@@ -60,7 +60,7 @@ function dataSettings(){
  ${browserVaultMarkup()}${legacyMarkup()}
  ${settingsList('Löschen',[
   settingsRow('Demo','Entfernt nur die Beispieldaten.',btn('demoDelete','Demo löschen')),
-  settingsRow('Alle meine Daten','Entfernt deine Häuser, Buchungen und Belege endgültig. Vorher am besten sichern.',plainButton('reset','Alles löschen','danger'))])}</div>`;
+  settingsRow('Alle meine Daten','Entfernt deine Häuser, Buchungen und Dokumente endgültig. Vorher am besten sichern.',plainButton('reset','Alles löschen','danger'))])}</div>`;
 }
 
 const checkSetting=(key,title,text)=>settingsRow(title,text,`<input type="checkbox" role="switch" class="switch" data-pref="${key}" aria-label="${esc(title)}" ${assistantPrefs()[key]?'checked':''}>`);
@@ -72,7 +72,7 @@ function voiceSettings(){
  <div class="card"><h2>Falsch verstandene Wörter</h2><p class="muted">Versteht die App einen Namen beim Sprechen falsch, trägst du hier ein, was gemeint ist.</p><div id="voiceCorrectionRows">${voiceCorrectionRows()}</div>${voiceCorrectionFields('voiceSettings')}</div>
  <details class="advanced"><summary>Erweitert</summary>${settingsList('Verhalten',[
   checkSetting('tools','Mit deinen Zahlen rechnen','Der Assistent darf Buchungen nachschlagen und geprüfte Rechenwege nutzen.'),
-  checkSetting('semantic','Ähnliche Begriffe finden','Sucht in Belegen auch nach verwandten Wörtern. Braucht das Modell „Semantische Suche“.')])}
+  checkSetting('semantic','Ähnliche Begriffe finden','Sucht in Dokumenten auch nach verwandten Wörtern. Braucht das Modell „Semantische Suche“.')])}
  <div class="card"><h2>KI- und Sprachmodelle</h2><div id="modelManager">Modellliste wird geladen …</div></div></details></div>`;
  C.querySelectorAll('[data-pref]').forEach(box=>box.onchange=()=>{data.assistantPrefs={...assistantPrefs(),[box.dataset.pref]:box.checked};saveSetting();updateQuickButton()});
  bindVoiceCorrections();modelManager();

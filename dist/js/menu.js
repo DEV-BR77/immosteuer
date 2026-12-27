@@ -2,7 +2,7 @@
 // Zielgruppen, Einstieg, Menü mit Unterseiten und die nächsten Aufgaben.
 
 const AUDIENCES=[
-  {key:'landlord',label:'Private Vermietung',text:'Häuser, Mieter, Schreiben, Zahlungen und Belege.'},
+  {key:'landlord',label:'Private Vermietung',text:'Häuser, Mieter, Schreiben, Zahlungen und Dokumente.'},
  {key:'business',label:'Gewerbliche Vermietung oder Gewerbe',text:'Zusätzlich Fahrzeuge, Personal, Investitionen und Umsatzsteuer.'},
  {key:'employed',label:'Angestellt',beta:true,text:'Belege sammeln geht schon. Fragen und Empfehlungen für Angestellte kommen mit Version 2.'}
 ];
@@ -18,8 +18,8 @@ const advancedTax=()=>['Steueranalyse','Szenariorechner'].includes(page);
 const MENU=[
  {name:'Start',icon:'◫',pages:[{page:'Übersicht',also:['Einstieg']},{page:'Einrichtung',show:()=>page==='Einrichtung'||setupVisible()}]},
  {name:'Immobilien',icon:'⌂',pages:[{page:'Objekte & Wohnungen',also:['Haus'],show:letsProperty},{page:'Stammdaten',show:()=>letsProperty()||hasMasterData()},{page:'Mietdokumente',show:letsProperty}]},
- {name:'Geld',icon:'▤',pages:[{page:'Buchungen'},{page:'Kontoauszüge'}]},
- {name:'Belege',icon:'▧',pages:[{page:'Dokumentenarchiv',also:['Dokument anlernen']}]},
+ {name:'Finanzen',icon:'▤',pages:[{page:'Buchungen'},{page:'Kontoauszüge'}]},
+ {name:'Dokumente',icon:'▧',pages:[{page:'Dokumente',also:['Dokument anlernen']}]},
  {name:'Steuern',icon:'◈',pages:[{page:'Steuern sparen'},{page:'Gesetze & Urteile',show:letsProperty},{page:'Steueranalyse',show:advancedTax},{page:'Szenariorechner',show:advancedTax},{page:'Fahrzeuge',show:()=>isAudience('business')||data.vehicles.length>0}]},
  {name:'Einstellungen',icon:'⚙',pages:['Mein Profil','Sicherung','Daten','Assistent & Sprache','Rechtsquellen'].map(page=>({page}))}
 ];
@@ -67,7 +67,7 @@ function nextTasks(){
  }
  if(categories)add(plural(categories,'Buchung braucht','Buchungen brauchen')+' eine feste Kategorie.','categoryReview','Kategorien zuordnen');
  if(bank)add(plural(bank,'Kontobewegung ist','Kontobewegungen sind')+' noch nicht zugeordnet.','bankOpen','Kontoauszüge öffnen');
- if(invoices)add(plural(invoices,'Rechnung ist','Rechnungen sind')+' noch nicht gebucht.','archiveOpen','Belege öffnen');
+ if(invoices)add(plural(invoices,'Rechnung ist','Rechnungen sind')+' noch nicht gebucht.','archiveOpen','Dokumente öffnen');
  const news=legalPending().length;if(news)add(plural(news,'neue Meldung','neue Meldungen')+' zu Gesetzen und Urteilen für Vermieter.','legalOpen','Ansehen');
  if(!guided&&!demoMode&&!backupActive())add('Es läuft keine automatische Sicherung.','vaultBackupConfig','Sicherung einrichten');
  return tasks;

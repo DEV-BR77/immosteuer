@@ -1,6 +1,17 @@
-# Entwicklungsplanung – Stammdaten, Mietzahlungen und Dokumente
+# Geplante Ausbaustufen
 
-> Geplante Funktionen; noch nicht produktiv implementiert. Echte Mieterdaten und Kontoauszüge erst nach geprüfter verschlüsselter Datenhaltung, Zugriffsschutz und Wiederherstellung verwenden.
+Hier steht, was noch dazukommt. Was die App heute kann, beschreibt das [Handbuch](HANDBUCH.md).
+
+- **Mieterverwaltung:** Erwartete und bezahlte Miete je Vertrag. Fehlt etwas, liegt die Zahlungserinnerung fertig ausgefüllt bereit.
+- **Bank:** Weitere Kontoauszug-Formate, Sammelbuchungen und auf Wunsch eine direkte Anbindung, die nur lesen darf
+- **Steuern:** Geerbte und verbilligt vermietete Häuser, Neubau und Denkmal, Prüfung von Steuerbescheiden
+- **Fahrzeuge:** Fahrtenbuch und Vergleich der Abrechnungsarten
+- **Lieferanten und Preise:** Einzelne Rechnungspositionen, elektronische Rechnungen, Preisverlauf
+- **Zugang und Aktualisierung:** Schlüssel für ein vergessenes Passwort, neue Version per Knopf
+- **Version 2:** Steuererklärung für Angestellte
+- **Spätere Idee:** Ein eigenes Feintuning des Sprachmodells
+
+# Einzelheiten für die Umsetzung
 
 ## 0.4 – Sichere Stammdaten und Zahlungsabgleich
 
