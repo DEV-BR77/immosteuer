@@ -19,6 +19,7 @@ const YEAR_PAGES=['Auswertung','Steuern sparen','Anlage V','Spielraum','Fahrzeug
 // Zur Wahl stehen nur Jahre mit Daten, zum Beispiel für die Erklärung des Vorjahres.
 function yearChoices(){
  if(!YEAR_PAGES.includes(page))return [];const now=today().slice(0,4);
- return [...new Set([...dataYears().filter(y=>y<=now),now,year])].sort().reverse();
+ const driven=['Fahrzeuge','Fahrtenbuch'].includes(page)?(data.logbook||[]).map(t=>t.date.slice(0,4)):[];
+ return [...new Set([...dataYears().filter(y=>y<=now),...driven,now,year])].sort().reverse();
 }
 function renderYear(){const choices=yearChoices();$('#yearBox').innerHTML=choices.length>1?`<label class="year-pick">Jahr <select id="year">${opts(choices,year)}</select></label>`:''}

@@ -108,8 +108,30 @@ jobs:
           if($LASTEXITCODE -ne 0){Get-Content "$app\data\server-start.err.log";throw 'The first use failed'}
           cmd /c "`"$app\stop.cmd`" < nul"
           if($LASTEXITCODE -ne 0){throw 'stop.cmd failed'}
+  # The version people use today, updated with the button in the app to this package. Their data must survive.
+  upgrade:
+    needs: package
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Browser control for the check
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\browser" | Out-Null
+          Set-Location "$env:RUNNER_TEMP\browser"
+          npm install --no-save --no-audit --no-fund playwright-core@1.56.1
+          if($LASTEXITCODE -ne 0){throw 'npm failed'}
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+      - name: Update from the current release
+        shell: powershell
+        env:
+          VERSION: ${{ needs.package.outputs.version }}
+        run: ./tests/windows-upgrade-test.ps1 -Package ImmoSteuer.zip -Version $env:VERSION
   publish:
-    needs: [package, windows]
+    needs: [package, windows, upgrade]
     if: needs.package.outputs.publish == 'true'
     runs-on: ubuntu-latest
     permissions:

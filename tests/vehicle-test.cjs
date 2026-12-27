@@ -29,7 +29,7 @@ assert.strictEqual(ways({...car,commuteKm:10,commuteDays:100}).book,null);
 assert.strictEqual(run(`commuteAllowance(30,1,'2025')`),20*.3+10*.38);
 // Bis 50 %: keine 1-%-Regel, dafür die Pauschale. Unter 10 % nur noch die Pauschale.
 assert.deepStrictEqual(ways({...car,share:40,yearKm:10000}),{flat:null,book:3600,distance:1200});assert.deepStrictEqual(ways({...car,share:5,yearKm:10000}),{flat:null,book:null,distance:150});
-assert.strictEqual(ways({...car,type:'Lkw'}).flat,null);
+assert.strictEqual(ways({...car,type:'Lkw'}).flat,null);assert.strictEqual(ways({...car,type:'Transporter'}).flat,4200);
 // Verkauf im Juni: sechs Monate Abschreibung, danach nichts mehr.
 context.v={...car,saleDate:'2027-06-10'};assert.deepStrictEqual(plain(`['2026','2027','2028'].map(y=>vehicleDepreciation(v,y))`),[6000,3000,0]);assert.strictEqual(run(`vehicleBookValue(v,'2027')`),27000);
 
@@ -46,6 +46,8 @@ assert.strictEqual(Math.round(ways(car).book),6750);
 const first=plain(`logbookOf('a')`)[0].id;run(`act('tripEdit:${first}')`);submit({date:'2026-01-10',kind:'private',startKm:'100',endKm:'400',place:'',reason:''});
 assert.strictEqual(plain(`logbookOf('a')`).length,4);assert(plain('data.logbook').find(t=>t.id===first).voidedAt);assert.strictEqual(plain('data.logbook').at(-1).replaces,first);
 assert(get('#logbookRows').innerHTML.includes('spät eingetragen'));run(`act('delvehicle:a')`);assert.strictEqual(plain('data.vehicles').length,1);
+// Ein Jahr, in dem es nur Fahrten gibt, steht zur Wahl.
+run(`data.logbook.push({id:'alt',vehicleId:'a',date:'2024-05-01',kind:'private',startKm:1,endKm:2,createdAt:'2024-05-01T10:00:00Z'});go('Fahrtenbuch')`);assert(plain('yearChoices()').includes('2024'));
 // Die Demo zeigt ein lückenloses Jahr.
 run(`data=makeDemo()`);const demo=plain(`logbookYear('demo-pkw','2026')`);assert(demo.complete&&!plain(`logbookGaps('demo-pkw')`).length&&!demo.late);
 console.log('Fahrzeuge und Fahrtenbuch: ok');

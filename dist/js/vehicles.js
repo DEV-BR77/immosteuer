@@ -4,8 +4,8 @@
 const vehicleRules=rentalRules.vehicles;
 function vehicleSelect(value=''){return `<div><label>Fahrzeug (optional)</label><select name="vehicleId">${opts([{value:'',label:'Kein Fahrzeug'},...data.vehicles.map(v=>({value:v.id,label:v.name}))],value)}</select></div>`}
 const VEHICLE_TYPES=['Pkw','Transporter','Werkstattwagen','Lkw','Anhänger','Motorrad'];
-// Für Lkw und reine Werkstattwagen gilt die 1-%-Regel nicht.
-const LIST_PRICE_TYPES=['Pkw','Motorrad'];
+// Für Lkw, Anhänger und reine Werkstattwagen gilt die 1-%-Regel nicht.
+const LIST_PRICE_TYPES=['Pkw','Transporter','Motorrad'];
 const DRIVES=[{value:'fuel',label:'Benzin, Diesel, Hybrid'},{value:'electric',label:'Elektro'},{value:'plugin',label:'Hybrid mit Stecker'}];
 const boughtIn=(list,day)=>list.find(x=>day<=x.bought_until);
 const fastElectric=v=>v.drive==='electric'&&v.purchaseDate>=vehicleRules.electric_depreciation.from&&v.purchaseDate<=vehicleRules.electric_depreciation.until;
@@ -66,8 +66,8 @@ function vehicleModel(v,y){
  const partText=part<1?`, davon ${part===.25?'ein Viertel':'die Hälfte'}, weil es ein ${v.drive==='electric'?'Elektroauto':'Hybrid mit Stecker'} ist`:'';
  const listed=Math.floor(v.listPrice*part/100+1e-9)*100,monthly=coreFormula('vehicle_one_percent',{list_price:listed,months}),commuteList=listed*vehicleRules.commute_share*commuteKm*months,flat=Math.min(monthly+commuteList,cost);
  const usable=LIST_PRICE_TYPES.includes(v.type)&&v.listPrice>0&&business>vehicleRules.one_percent_above;
- ways.push({key:'flat',title:'1-%-Regel',text:'Kein Fahrtenbuch nötig',amount:usable&&months?base-flat+allowance:null,
-  why:!LIST_PRICE_TYPES.includes(v.type)?'Gilt nur für Autos und Motorräder, die auch privat genutzt werden können.':business<=vehicleRules.one_percent_above?`Geht nur, wenn das Fahrzeug zu mehr als ${percent(vehicleRules.one_percent_above*100)} betrieblich fährt.`:'Trag beim Fahrzeug den Listenpreis ein.',
+ ways.push({key:'flat',title:'1-%-Regel',text:v.type==='Transporter'?'Gilt, wenn er sich für private Fahrten eignet, zum Beispiel mit Rückbank':'Kein Fahrtenbuch nötig',amount:usable&&months?base-flat+allowance:null,
+  why:!LIST_PRICE_TYPES.includes(v.type)?'Gilt nur für Fahrzeuge, die sich auch für private Fahrten eignen.':business<=vehicleRules.one_percent_above?`Geht nur, wenn das Fahrzeug zu mehr als ${percent(vehicleRules.one_percent_above*100)} betrieblich fährt.`:'Trag beim Fahrzeug den Listenpreis ein.',
   rows:[all,['Private Fahrten',`1 % von ${roundEuro(listed)} Listenpreis${partText} × ${countOf(months,'Monat','Monate')}`,'− '+euro(Math.min(monthly,cost))],...(commuteList?[['Weg zum Betrieb',`0,03 % vom Listenpreis × ${kmText(commuteKm)} × ${countOf(months,'Monat','Monate')}`,'− '+euro(flat-Math.min(monthly,cost))]]:[]),...(monthly+commuteList>cost?[['Begrenzt','Der private Teil ist nie höher als die Kosten selbst','']]:[]),...extra]});
  const unknown=commuteKm>0&&!total;
  ways.push({key:'book',title:'Fahrtenbuch',text:book.total?`${percent(work*100)} betrieblich`:'Hier mit deiner Schätzung gerechnet',amount:business>=vehicleRules.must_be_private_below&&!unknown&&months?base-(1-work)*cost+allowance:null,
