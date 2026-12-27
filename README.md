@@ -161,3 +161,7 @@ Bei Installationen mit faster-whisper 1.2.1 und PyAV 19 kann die Audio-Dekodieru
 - [EStG – vollständige Gesetzesübersicht](https://www.gesetze-im-internet.de/estg/) (geltender Gesetzestext; Änderungen und Anwendungszeitraum separat prüfen)
 
 Der automatische Monitor nutzt die fest konfigurierte Teilmenge in `server/legal_monitor.py`, nicht sämtliche Inhalte dieser Übersichten.
+
+## Gemeinsamer Steuerkern (Entwicklung ab 0.3)
+
+Im Szenariorechner greifen Personal-, Struktur- und Einkommensteuermodelle auf dieselben lokalen Berechnungsfunktionen zu wie die KI-Werkzeuge. Jahresregeln sind zentral versioniert. Die tarifliche Einkommensteuer aus bereits steuerlich abgegrenzten Eingaben ist ein Modell, keine vollständige Erklärung. Details: [Architektur und Grenzen](docs/STEUERKERN.md).

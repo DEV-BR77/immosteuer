@@ -1,0 +1,65 @@
+{
+  "version": "2026-12-27.1",
+  "sources": {
+    "tariff_2024_2025": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/Broschueren_Bestellservice/datensammlung-zur-steuerpolitik-2026.pdf?__blob=publicationFile&channel=MSN&v=8#page=33",
+    "tariff_2026": "https://www.gesetze-im-internet.de/estg/__32a.html",
+    "employment": "https://magazin.minijob-zentrale.de/minijob-2027-alle-aenderungen/"
+  },
+  "tariffs": {
+    "2024": [
+      11784,
+      17005,
+      66760,
+      "954.80",
+      "181.19",
+      "991.21",
+      "10636.31",
+      "18971.06"
+    ],
+    "2025": [
+      12096,
+      17443,
+      68480,
+      "932.30",
+      "176.64",
+      "1015.13",
+      "10911.92",
+      "19246.67"
+    ],
+    "2026": [
+      12348,
+      17799,
+      69878,
+      "914.51",
+      "173.10",
+      "1034.87",
+      "11135.63",
+      "19470.38"
+    ]
+  },
+  "employment": {
+    "2024": {
+      "limit": 538,
+      "min": 12.41,
+      "ag": 31.17,
+      "assumption": true
+    },
+    "2025": {
+      "limit": 556,
+      "min": 12.82,
+      "ag": 31.17,
+      "assumption": true
+    },
+    "2026": {
+      "limit": 603,
+      "min": 13.9,
+      "ag": 31.17
+    },
+    "2027": {
+      "limit": 633,
+      "min": 14.6,
+      "ag": 35.64,
+      "assumption": true
+    }
+  }
+}

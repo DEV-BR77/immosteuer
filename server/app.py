@@ -18,6 +18,7 @@ from urllib.parse import urlsplit
 from initial_import import parse_workbook
 from vault_backup import write_backup
 from legal_monitor import LegalMonitor
+from tax_core import calculate as calculate_tax
 from assistant_tools import ToolContext, TOOLS, TOOL_NAMES
 from voice import voice_status, transcribe, speak
 from model_manager import catalogue, start_download, job_status, write_config
@@ -375,6 +376,8 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_json(200,{'text':transcribe(self.server.db_path.parent,body.get('audio'),safe_text(body.get('mime'),100,'Audioformat'),safe_text(body.get('model','small'),30,'Modell'),safe_text(body.get('device','cpu'),10,'Gerät'))})
             elif path=='/api/voice/speak':
                 self.send_json(200,{'audio':speak(self.server.db_path.parent,safe_text(body.get('text'),3500,'Vorlesetext'),safe_text(body.get('voice','de_DE-thorsten-medium'),50,'Stimme')),'mime':'audio/wav'})
+            elif path=='/api/tax/calculate':
+                self.send_json(200,calculate_tax(body))
             elif path=='/api/chat':
                 self.send_json(200,process_chat(self.server.db_path,self.server.seed,self.server.model,body))
             else:self.send_json(404,{'error':'Nicht gefunden.'})

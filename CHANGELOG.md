@@ -21,6 +21,8 @@ Alle relevanten Änderungen werden hier verständlich beschrieben. Die technisch
 
 - Anwendergepflegtes lokales Wörterbuch für Sprachkorrekturen: im Assistenten speichern, in Einstellungen löschen/ergänzen; keine Audioaufzeichnung oder Modellnachtrainierung.
 
+- Gemeinsamer serverseitiger Steuerkern (Decimal) für Personal, Strukturvergleich und Einkommensteuer; Szenarioansicht und Ollama-Werkzeuge nutzen dieselben Methoden. Versionierter Jahresregel-Katalog, Browser-Jahresparameter generiert. Tarifmodelle 2024–2026, 2027 als Planung; Einzel-/Zusammenveranlagung und isolierter Abzugvergleich. Noch keine vollständige Steuerfestsetzung, keine automatische Übernahme von Zahlungssalden als Einkünften.
+
 ## [0.2.10] - 2026-12-27 (Automatische Steuerprüfung und Rechtsquellenmonitor)
 
 - Automatische lokale Regelprüfung beim Start und nach Speichervorgängen, zusätzlich alle 30 Minuten bei geöffneter App. Neue/geänderte/entfallene Prüfpunkte je Steuerjahr, sichtbare Cockpit-Hinweise und manuelle Kenntnisnahme; keine automatische Buchung oder endgültige Steuerentscheidung.
