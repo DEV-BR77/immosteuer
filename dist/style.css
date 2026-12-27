@@ -126,3 +126,5 @@ nav button .ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;s
 .list-table td.keep{white-space:nowrap}
 #calcResult{margin-top:16px}.dialog-table td{white-space:normal}.fields+.actions{margin-top:12px}
 #yearBox{display:flex;gap:12px;flex-wrap:wrap}@media(min-width:900px){#yearBox{flex-wrap:nowrap}}
+.bank-text{white-space:normal!important;overflow-wrap:anywhere;min-width:200px}
+#bankResult:not(:empty){margin-top:16px}

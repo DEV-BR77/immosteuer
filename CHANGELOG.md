@@ -8,6 +8,12 @@ Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheite
 
 **Kurz gesagt:** Beim ersten Start wählst du Demo oder eigene Daten, und die App führt dich durch die Einrichtung. Das Menü ist aufgeräumt, der Assistent ist auf jeder Seite da, und deine Daten liegen verschlüsselt auf deinem Rechner.
 
+### Kontoauszüge deiner Bank (2026-12-27)
+
+- **CSV-Dateien vieler Banken** liest die App jetzt so, wie sie aus dem Online-Banking kommen. Das Format erkennt sie selbst, auch bei getrennten Spalten für Soll und Haben. Welche Banken das sind, steht im [Handbuch](docs/HANDBUCH.md#kontoauszüge).
+- Vorgemerkte Umsätze und Kontostände werden weggelassen. Nicht eindeutige Zeilen übernimmt die App nicht und nennt den Grund.
+- Schon verwendete Konten schlägt die App beim nächsten Auszug vor.
+
 ### Neue Oberfläche, Hinweise und Steuer je Vermieter (2026-12-27)
 
 - **Hinweise:** Eine Glocke im Menü zeigt, was du beachten solltest, wo du sparen kannst und was noch zu tun ist. Die App vergleicht dafür deine Buchungen, Häuser und Verträge mit geprüften Steuerregeln.

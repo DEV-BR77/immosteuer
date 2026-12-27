@@ -1,0 +1,3 @@
+Type,Product,Started Date,Completed Date,Description,Amount,Fee,Currency,State,Balance
+TRANSFER,Current,2024-02-28 08:00:00,2024-02-29 12:00:00,Test,-1234.56,0,EUR,COMPLETED,0
+TRANSFER,Current,2024-02-28 12:00:00,,Test,-15,0,EUR,PENDING,0

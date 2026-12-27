@@ -144,7 +144,14 @@ Lokale Wissensnotizen werden separat und unverschlüsselt in `data/knowledge.sql
 
 ## Kontoauszüge
 
-Unter **Finanzen → Kontoauszüge → + Kontoauszug** ein gleichbleibendes Konto-Kürzel eintragen. Unterstützt sind einfache camt.053-Dateien (ein Kontoauszug, EUR, keine aufgesplitteten Sammelbuchungen) und CSV mit `Buchungsdatum;Betrag;Verwendungszweck;Bankreferenz;Währung` (Beträge mit Vorzeichen, nur EUR, Referenz/Währung optional; bei fehlender Währung vorab EUR sicherstellen). Der Bankexport muss nötigenfalls auf diese Spalten gebracht werden.
+1. Im Online-Banking die Umsätze als CSV-Datei herunterladen. Die Datei nicht mit Excel öffnen und speichern, sonst ändern sich Datum und Beträge.
+2. In der App **Finanzen → Kontoauszüge → + Kontoauszug** öffnen.
+3. Einen Namen für das Konto eintragen, zum Beispiel "Mietkonto". Beim nächsten Mal schlägt die App ihn vor. Bitte immer denselben Namen verwenden, sonst erkennt die App doppelte Bewegungen nicht.
+4. Datei auswählen und **Prüfen** drücken.
+
+Die App erkennt das Format selbst. Geprüft mit Beispielauszügen von Sparkasse, Volksbank, Sparda-Bank West, GLS, DKB, ING, Commerzbank, Postbank, TARGOBANK, Vivid und Finom. Nach veröffentlichten Beschreibungen eingebaut sind comdirect, N26, Deutsche Bank, BW-Bank, HypoVereinsbank, Santander, apoBank, VW Bank, 1822direkt, C24, Revolut, Consorsbank und Trade Republic. Andere Banken gehen, wenn die Datei Spalten für Datum, Verwendungszweck und Betrag hat. Außerdem liest die App einfache XML-Dateien (camt.053) mit einem Kontoauszug und ohne Sammelbuchungen.
+
+Vorgemerkte Umsätze und Kontostände lässt die App weg. Zeilen, die nicht eindeutig sind, übernimmt sie nicht und nennt Zeile und Grund. Das gilt auch für andere Währungen als Euro und für Zeilen mit Betrag 0.
 
 Vorschau prüfen; Bankreferenz-Dubletten sind gesperrt, mögliche Dubletten einzeln prüfen. Importierte Bewegungen werden als separate Daten im Tresor gespeichert, nicht als Buchungen. Über **Zuordnen** eine bereits erfasste Ist-Buchung mit gleicher Richtung, gleichem Betrag und Datum innerhalb von sieben Tagen bestätigen; Muster- und Planbuchungen sind ausgeschlossen. Zuordnung ist lösbar. Die Originaldatei bitte selbst aufbewahren.
 
