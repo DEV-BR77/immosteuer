@@ -21,7 +21,7 @@ function updateUI(){
 }
 async function installUpdate(){
  if(updateBusy)return;updateBusy=true;
- const m=$('#modal'),say=text=>{$('#updateProgress').textContent=text},buttons=[$('#updateCancel'),$('#updateStart')],stay=e=>e.preventDefault();
+ const m=$('#modal'),say=text=>{$('#updateProgress').textContent=text},buttons=[$('#updateCancel'),$('#updateStart'),$('#modalClose')],stay=e=>e.preventDefault();
  buttons.forEach(b=>b.disabled=true);m.addEventListener('cancel',stay);
  try{
   await vaultQueue;if(vaultError)throw Error('Die letzte Änderung ist noch nicht gespeichert. Bitte zuerst speichern.');

@@ -96,6 +96,10 @@ Vermieter stehen unter **Einstellungen → Mein Profil**. Jeder hat eigene Häus
 ### Spielraum
 Die Seite zeigt, was in diesem Jahr noch möglich ist: Kosten, die im letzten Jahr gebucht waren und jetzt fehlen, vergessene Fahrten, die Reparaturgrenze je Haus (15 % des Gebäudewerts in den ersten drei Jahren nach dem Kauf, ohne Umsatzsteuer), günstige Miete an Angehörige und Minijobs. Fahrzeuge und geplante Anschaffungen erscheinen nur bei Gewerbe. Ein Beleg zählt immer für das Haus, in dem du das Material verbraucht hast.
 
+**Fahrten zum Haus:** Mit **Ausrechnen** trägst du Entfernung und Zahl der Fahrten ein. Gerechnet wird Fahrten × Entfernung × 2 × 0,30 €. Schreib dir zu jeder Fahrt Datum, Anlass und Kilometer auf.
+
+**Wird oft vergessen** ist eine Prüfliste mit weiteren Kosten und je einer Quelle. **Habe ich** merkt sich den Punkt für dieses Jahr, mit **Buchen** trägst du den Betrag ein. Bereits gebuchte Kosten erkennt die App an Kategorie und Beschreibung. **Trifft nicht zu** gilt auch für die nächsten Jahre und lässt sich über **Geprüfte zeigen** zurücknehmen.
+
 ### Vergleiche
 Hier rechnest du Fragen durch: Reparatur sofort oder verteilt abziehen, Hilfe einstellen oder beauftragen, geplante Anschaffung, privat oder gewerblich vermieten und persönliche Abzüge. Das Ergebnis ändert sich beim Tippen. Ein Wechsel der Rechtsform gehört vorher zur Steuerberatung.
 

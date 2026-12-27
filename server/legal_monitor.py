@@ -8,7 +8,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, build_opener, ProxyHandler, HTTPRedirectHandler
 from xml.etree import ElementTree as ET
-import hashlib, json, os, re, socket, ssl, threading, time
+import hashlib, io, json, os, re, socket, ssl, subprocess, sys, threading, time
 from legal_review import rental_topics, screen_text
 
 SOURCES = {
@@ -32,7 +32,7 @@ PAGES={'bmf':'https://www.bundesfinanzministerium.de/Web/DE/Themen/Steuern/_Voll
 HOSTS={urlsplit(x[1]).hostname for x in SOURCES.values()}
 MAX_BYTES=5_000_000
 MAX_NEW=40 # je Quelle und Abruf; Quellen nennen die neuesten zuerst
-BROWSER_ONLY='Die Seite lässt nur Besuche mit dem Browser zu. Bitte über den Link öffnen.'
+BROWSER_ONLY='Diese Seite lässt keine automatischen Abfragen zu. Neue Meldungen liest du dort über den Link.'
 KINDS={'Ungeklärt','Entwurf','Verkündet','Gerichtsentscheidung','Verwaltungsinformation','Nicht relevant'}
 
 class OfficialRedirect(HTTPRedirectHandler):
@@ -42,6 +42,29 @@ class OfficialRedirect(HTTPRedirectHandler):
         if target.scheme!='https' or target.hostname not in HOSTS or target.port not in (None,443):raise ValueError('Die Quelle leitet auf eine fremde Adresse weiter.')
         return super().redirect_request(req,fp,code,msg,headers,newurl)
 OPENER=build_opener(ProxyHandler({}),OfficialRedirect())
+def windows_open(req):
+    """Holt die Seite über curl.exe aus Windows, das Zertifikate mit Windows selbst prüft.
+
+    Windows kennt mehr Stammzertifikate als Python, weil es fehlende bei Microsoft nachschlägt. Die Prüfung bleibt vollständig:
+    Lehnt Windows die Seite ab, liefert curl nichts und die Funktion gibt None zurück. Weiterleitungen folgt sie nicht."""
+    curl=Path(os.environ.get('SystemRoot',r'C:\Windows'))/'System32'/'curl.exe'
+    if sys.platform!='win32' or not curl.is_file():return None
+    command=[str(curl),'--disable','--silent','--proto','=https','--noproxy','*','--max-time','20','--max-filesize',str(MAX_BYTES),'--write-out','%{stderr}%{http_code}']
+    for name,value in req.header_items():command+=['--header',f'{name}: {value}']
+    try:done=subprocess.run([*command,req.full_url],stdin=subprocess.DEVNULL,capture_output=True,timeout=30,creationflags=subprocess.CREATE_NO_WINDOW)
+    except (OSError,subprocess.SubprocessError):return None
+    if done.returncode:return None
+    code=int(done.stderr.strip() or 0);body=io.BytesIO(done.stdout)
+    if code!=200:raise HTTPError(req.full_url,code,'',None,body)
+    return body
+def open_checked(req):
+    try:return OPENER.open(req,timeout=20)
+    except HTTPError:raise
+    except URLError as error:
+        if not isinstance(error.reason,ssl.SSLCertVerificationError):raise
+        res=windows_open(req)
+        if res is None:raise
+        return res
 def now():return datetime.now(timezone.utc).isoformat()
 def digest(s):return hashlib.sha256(s.encode('utf-8')).hexdigest()
 def clean(s):return ' '.join((s or '').split())
@@ -71,7 +94,7 @@ def failure_reason(error):
 def fetch(url):
     if url not in {x[1] for x in SOURCES.values()}:raise ValueError('Quelle nicht freigegeben.')
     req=Request(url,headers={'User-Agent':'ImmoSteuer-Rechtsmonitor/1.0','Accept':'application/rss+xml, application/xml, text/html'})
-    try:res=OPENER.open(req,timeout=20)
+    try:res=open_checked(req)
     except HTTPError as error:
         # Eine Sicherheitsabfrage für Menschen wird nicht umgangen. Die Oberfläche verweist auf die Seite selbst.
         if b'Security Check' in error.read(2000):raise ValueError(BROWSER_ONLY) from None

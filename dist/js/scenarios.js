@@ -14,9 +14,9 @@ function comparisonsUI(){
   settingsRow('Persönliche Abzüge','Vorsorge, Krankenversicherung und Kinderbetreuung durchrechnen.',btn('personalOpen','Öffnen'))].join('')}</ol></div><p class="muted">Alle Ergebnisse sind Schätzungen und ersetzen keine Steuerberatung.</p></div>`;
 }
 // fields: [key,Text,Wert,Zusatz,Auswahl]; result(values) liefert Zeilen für den Rechenweg oder einen Hinweistext.
-function calcDialog(title,fields,result,note,save_){
+function calcDialog(title,fields,result,note,save_,saveLabel='Betrag merken'){
  const field=([key,label,value,hint='',choices])=>`<div><label for="calc_${key}">${esc(label)}${hint?`<small>${esc(hint)}</small>`:''}</label>${choices?`<select id="calc_${key}">${opts(choices,value)}</select>`:`<input id="calc_${key}" type="number" min="0" step="any" value="${esc(value??'')}">`}</div>`;
- infoDialog(title,`<div class="fields" id="calcFields">${fields.map(field).join('')}</div><div id="calcResult" aria-live="polite"></div><p class="muted">${note}</p>`,save_?'<button type="button" id="calcSave">Betrag merken</button>':'');
+ infoDialog(title,`<div class="fields" id="calcFields">${fields.map(field).join('')}</div><div id="calcResult" aria-live="polite"></div><p class="muted">${note}</p>`,save_?'<button type="button" id="calcSave">'+esc(saveLabel)+'</button>':'');
  const values=()=>Object.fromEntries(fields.map(([key])=>[key,amountOf($('#calc_'+key).value)])),draw=()=>{const out=result(values());$('#calcResult').innerHTML=typeof out==='string'?`<p class="note">${esc(out)}</p>`:calcRows(out)};
  $('#calcFields').oninput=draw;draw();if(save_)$('#calcSave').onclick=()=>{save_(values());$('#modal').close();save();render();notice('Gespeichert.')};
 }
