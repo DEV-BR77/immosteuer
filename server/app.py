@@ -14,6 +14,8 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from initial_import import parse_workbook
+from vault_backup import write_backup
 from voice import voice_status, transcribe, speak
 from model_manager import catalogue, start_download, job_status, write_config
 
@@ -243,7 +245,12 @@ class Handler(SimpleHTTPRequestHandler):
             body=json.loads(self.rfile.read(length))
             if not isinstance(body,dict):raise ValueError('JSON-Objekt erforderlich')
             path=urlsplit(self.path).path
-            if path=='/api/knowledge':
+            if path=='/api/vault/backup':
+                self.send_json(200,write_backup(body))
+            elif path=='/api/initial-import/preview':
+                result=parse_workbook(body.get('file'))
+                self.send_json(200,{'sheets':result,'counts':{k:len(v) for k,v in result.items()}})
+            elif path=='/api/knowledge':
                 item=add_knowledge(self.server.db_path,*(safe_text(body.get(k),m,k) for k,m in [('title',200),('source',500),('as_of',10),('content',100_000)]))
                 self.send_json(201,{'id':item})
             elif path=='/api/knowledge/delete':

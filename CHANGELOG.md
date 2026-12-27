@@ -2,6 +2,12 @@
 
 Alle relevanten Änderungen werden hier verständlich beschrieben. Die technische Historie und Branch-/Merge-Referenzen werden über `python scripts/git_history.py` aus Git generiert; GitHub Actions protokolliert die auslösenden Push-/PR-Ereignisse separat.
 
+## [0.4.0] - in Entwicklung (nicht produktiv)
+
+- XLSX-Erstimport mit strikter lokaler Validierung, Vorschau und Übernahme in leeren Testbestand; Stammdatenpflege und Vertragszuordnung im Aufbau.
+- Getrennter passwortgeschützter Browser-Datentresor (AES-GCM, PBKDF2), verschlüsselte Originaldateien und versionierte Backup-Automatik im Aufbau; Wiederherstellung nur in leeren Tresor. Keine Produktivfreigabe.
+- Tests: leere und gefüllte Vorlage, Referenzfehler und Dubletten, AES-GCM-Roundtrip und Fehlerschlüssel, Backup-Rotation. Browser- und Wiederherstellungstests, Wissensdatenbankverschlüsselung sowie Migration offen.
+
 ## [0.3.0] - in Entwicklung
 
 - Kompakter KI-Assistent mit gemeinsamer Eingabe fuer Text und Sprache, direkter Antwort und optionalen Kontextdetails.
