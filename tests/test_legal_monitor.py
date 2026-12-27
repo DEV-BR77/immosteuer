@@ -66,6 +66,24 @@ class MonitorTests(unittest.TestCase):
         self.assertEqual([iso_date(x) for x in ('1.2.2026','2026-12-23T10:00:00Z','31.02.2026','Testdatum','')],['2026-02-01','2026-12-23','','',''])
         self.assertIn('404',failure_reason(HTTPError('https://x',404,'',{},None)))
         self.assertEqual(failure_reason(TimeoutError()),'Keine Verbindung zur Seite.')
+    def test_security_check_is_not_bypassed(self):
+        import io,legal_monitor
+        class Blocked:
+            def open(self,req,timeout):raise HTTPError(req.full_url,503,'x',{},io.BytesIO(b'<title>Security Check</title>'))
+        before,legal_monitor.OPENER=legal_monitor.OPENER,Blocked()
+        try:
+            with self.assertRaisesRegex(ValueError,'mit dem Browser'):fetch(SOURCES['bmf'][1])
+        finally:legal_monitor.OPENER=before
+    def test_silent_host_is_asked_once(self):
+        import urllib.error
+        asked=[]
+        def silent(url):asked.append(url);raise urllib.error.URLError('timed out')
+        with tempfile.TemporaryDirectory() as d:
+            m=LegalMonitor(Path(d)/'x.json',silent);m.state['enabled']=True;m.check()
+            self.assertEqual(len(asked),len({u.split('/')[2] for u in asked}))
+            self.assertTrue(all(x['reason']=='Keine Verbindung zur Seite.' for x in m.status()['sources'].values()))
+            # Die Einstellung bleibt nach einem Neustart erhalten.
+            self.assertTrue(LegalMonitor(Path(d)/'x.json',silent).status()['enabled'])
     def test_redirect_stays_official(self):
         with self.assertRaises(ValueError):OfficialRedirect().redirect_request(None,None,302,'',{},'https://example.com/')
         with self.assertRaises(ValueError):OfficialRedirect().redirect_request(None,None,302,'',{},'http://www.recht.bund.de/')
