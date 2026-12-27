@@ -4,6 +4,13 @@ Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheite
 
 **Aktuell ist Version 0.4.0.** [Herunterladen](https://github.com/DEV-BR77/immosteuer/releases/latest). Vorabversionen zum Testen stehen in der [Liste aller Versionen](https://github.com/DEV-BR77/immosteuer/releases).
 
+## [0.8.1] - 2026-12-27, Vorabversion
+
+**Kurz gesagt:** Zwei Korrekturen beim Preisvergleich.
+
+- **Behoben:** Stehen auf einer Rechnung Artikel mit 7 % und mit 19 % Umsatzsteuer, rechnet die App nicht mehr mit einem Mischsatz. Bei elektronischen Rechnungen nimmt sie den Satz der Position. Sonst steht „Umsatzsteuer unklar“ dabei und der Artikel wird nicht verglichen.
+- **Behoben:** Gelesene Positionen gelten nach dem Speichern nicht mehr von selbst als geprüft. Mit **Positionen stimmen** bestätigst du sie.
+
 ## [0.8.0] - 2026-12-27, Vorabversion
 
 **Kurz gesagt:** Die App liest die einzelnen Positionen deiner Rechnungen und zeigt, wo derselbe Artikel wie viel gekostet hat.

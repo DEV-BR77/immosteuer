@@ -26,7 +26,7 @@ async function saveReceipt(book){
  if(!current)return notice('Kein Dokument geöffnet.');if(current.demo&&!current.file)return notice('Die Musterrechnung lässt sich nicht speichern. Öffne dafür eine eigene Testdatei.');
  const twin=duplicateReceipt(current);if(twin&&!confirm(`Diese Rechnung gibt es schon: „${twin.name}“. Trotzdem speichern?`))return;
  try{
-  await putBlob(current.id,current.file);const {file,newImport,eInvoice,rowsByPage,...d}=current;if(d.type!=='Rechnung'&&d.itemsSource==='read'){delete d.items;delete d.itemsSource;delete d.itemBasis}else if(d.items){d.items=d.items.filter(i=>i.label&&i.qty>0);if(d.items.length)d.itemsSource='checked'}
+  await putBlob(current.id,current.file);const {file,newImport,eInvoice,rowsByPage,...d}=current;if(d.type!=='Rechnung'&&d.itemsSource==='read'){delete d.items;delete d.itemsSource;delete d.itemBasis}else if(d.items)d.items=d.items.filter(i=>i.label&&i.qty>0);
   d.extractedText=Object.keys(current.textByPage||{}).length?Object.entries(current.textByPage).map(([p,t])=>'Seite '+p+':\n'+t).join('\n\n'):'';
   data.docs=data.docs.filter(x=>x.id!==d.id);data.docs.push(d);rememberReceipt(d,receiptText(d));
   await save('Dokument gespeichert');notice('Beleg gespeichert.');go('Dokumente');if(book)bookingFromDoc(d.id);

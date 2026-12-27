@@ -79,16 +79,16 @@ const xmlNode=(node,path)=>xmlAll(node,path)[0],xmlText=(node,...paths)=>{for(co
 const germanMoney=text=>text===''||!Number.isFinite(Number(text))?'':Number(text).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const germanDate=text=>{const m=text.match(/^(\d{4})-?(\d{2})-?(\d{2})/);return m?`${m[3]}.${m[2]}.${m[1]}`:''};
 function readEInvoice(source){
- const root=parseXml(source),row=(line,qtyPath,totalPath,pick)=>{const quantity=xmlNode(line,qtyPath),qty=Number(quantity?.text),total=Number(xmlText(line,totalPath));return qty>0&&total>0&&pick.label?[{...pick,qty,unit:UNIT_CODES[quantity.attrs.unitCode]||quantity.attrs.unitCode||'Stück',price:roundCents(total/qty),total}]:[]},ean=(line,path)=>{const code=xmlText(line,path);return validEan(code)?code:''};
+ const root=parseXml(source),row=(line,qtyPath,totalPath,vatPath,pick)=>{const rate=xmlText(line,vatPath),quantity=xmlNode(line,qtyPath),qty=Number(quantity?.text),total=Number(xmlText(line,totalPath));return qty>0&&total>0&&pick.label?[{...pick,qty,unit:UNIT_CODES[quantity.attrs.unitCode]||quantity.attrs.unitCode||'Stück',price:roundCents(total/qty),total,...(rate!==''&&Number(rate)>=0?{vat:Number(rate)}:{})}]:[]},ean=(line,path)=>{const code=xmlText(line,path);return validEan(code)?code:''};
  let fields,items;
  if(root.name==='Invoice'){
   const seller=xmlNode(root,'AccountingSupplierParty/Party'),sum=xmlNode(root,'LegalMonetaryTotal');
   fields={Rechnungsnummer:xmlText(root,'ID'),Datum:germanDate(xmlText(root,'IssueDate')),Lieferant:xmlText(seller,'PartyLegalEntity/RegistrationName','PartyName/Name'),Netto:germanMoney(xmlText(sum,'TaxExclusiveAmount')),Umsatzsteuer:germanMoney(xmlText(root,'TaxTotal/TaxAmount')),Brutto:germanMoney(xmlText(sum,'TaxInclusiveAmount'))};
-  items=xmlAll(root,'InvoiceLine').flatMap(l=>row(l,'InvoicedQuantity','LineExtensionAmount',{article:xmlText(l,'Item/SellersItemIdentification/ID'),ean:ean(l,'Item/StandardItemIdentification/ID'),label:xmlText(l,'Item/Name','Item/Description')}));
+  items=xmlAll(root,'InvoiceLine').flatMap(l=>row(l,'InvoicedQuantity','LineExtensionAmount','Item/ClassifiedTaxCategory/Percent',{article:xmlText(l,'Item/SellersItemIdentification/ID'),ean:ean(l,'Item/StandardItemIdentification/ID'),label:xmlText(l,'Item/Name','Item/Description')}));
  }else if(root.name==='CrossIndustryInvoice'){
   const deal=xmlNode(root,'SupplyChainTradeTransaction'),sum=xmlNode(deal,'ApplicableHeaderTradeSettlement/SpecifiedTradeSettlementHeaderMonetarySummation');
   fields={Rechnungsnummer:xmlText(root,'ExchangedDocument/ID'),Datum:germanDate(xmlText(root,'ExchangedDocument/IssueDateTime/DateTimeString')),Lieferant:xmlText(deal,'ApplicableHeaderTradeAgreement/SellerTradeParty/Name'),Netto:germanMoney(xmlText(sum,'TaxBasisTotalAmount')),Umsatzsteuer:germanMoney(xmlText(sum,'TaxTotalAmount')),Brutto:germanMoney(xmlText(sum,'GrandTotalAmount'))};
-  items=xmlAll(deal,'IncludedSupplyChainTradeLineItem').flatMap(l=>row(l,'SpecifiedLineTradeDelivery/BilledQuantity','SpecifiedLineTradeSettlement/SpecifiedTradeSettlementLineMonetarySummation/LineTotalAmount',{article:xmlText(l,'SpecifiedTradeProduct/SellerAssignedID'),ean:ean(l,'SpecifiedTradeProduct/GlobalID'),label:xmlText(l,'SpecifiedTradeProduct/Name')}));
+  items=xmlAll(deal,'IncludedSupplyChainTradeLineItem').flatMap(l=>row(l,'SpecifiedLineTradeDelivery/BilledQuantity','SpecifiedLineTradeSettlement/SpecifiedTradeSettlementLineMonetarySummation/LineTotalAmount','SpecifiedLineTradeSettlement/ApplicableTradeTax/RateApplicablePercent',{article:xmlText(l,'SpecifiedTradeProduct/SellerAssignedID'),ean:ean(l,'SpecifiedTradeProduct/GlobalID'),label:xmlText(l,'SpecifiedTradeProduct/Name')}));
  }else throw Error('Das ist keine elektronische Rechnung. Lesbar sind XRechnung und ZUGFeRD.');
  for(const [k,v] of Object.entries(fields))if(!v)delete fields[k];
  return {fields,items:items.map(i=>({...i,label:i.label.replace(/\s+/g,' ').slice(0,160)})),basis:'net'};
@@ -105,7 +105,8 @@ const invoiceRows=x=>[...Object.entries(x.fields).map(([k,v])=>`${k}: ${v}`),'',
 // ---- Positionen am Beleg ----
 const docAmount=(doc,name)=>parseMoney((doc.fields||[]).find(f=>f.name===name)?.value||'');
 function suggestItems(doc){
- if(doc.items&&doc.itemsSource!=='read')return;
+ // Gespeicherte Positionen bleiben, wie sie sind. Neu gelesen wird nur beim Einlesen und auf Wunsch.
+ if(doc.items&&(doc.itemsSource!=='read'||!doc.newImport))return;
  const read=doc.eInvoice;if(read)return Object.assign(doc,{items:read.items,itemBasis:read.basis,itemsSource:'invoice'});
  const pages=Object.keys(doc.textByPage||{}),rows=pages.map(p=>doc.rowsByPage?.[p]||doc.textByPage[p]).join('\n'),items=readItems(rows||doc.extractedText);
  Object.assign(doc,{items,itemBasis:itemBasis(items,docAmount(doc,'Netto'),docAmount(doc,'Brutto')),itemsSource:'read'});
@@ -114,11 +115,12 @@ const ITEM_BASIS=[{value:'',label:'Unklar'},{value:'gross',label:'Mit Umsatzsteu
 function showItems(){
  const box=$('#itemList');if(!box)return;const doc=current,items=doc?.items||[],sum=items.reduce((n,i)=>n+(Number(i.total)||0),0),goal=doc&&(doc.itemBasis==='net'?docAmount(doc,'Netto'):docAmount(doc,'Brutto')),fits=typeof goal==='number'&&Math.abs(sum-goal)<=.02+items.length*.01;
  box.innerHTML=`${items.length?`<p class="muted">Bitte mit dem Beleg vergleichen. Menge und Summe ergeben den Einzelpreis.</p>${items.map((i,n)=>`<div class="item-row"><input data-item="${n}:label" aria-label="Bezeichnung" value="${esc(i.label)}"><label>Artikelnummer<input data-item="${n}:article" value="${esc(i.article||i.ean||'')}"></label><label>Menge<input data-item="${n}:qty" type="number" min="0" step="any" value="${esc(i.qty)}"></label><label>Einheit<select data-item="${n}:unit">${opts([...new Set([...ITEM_UNITS.map(u=>u[0]),i.unit])],i.unit)}</select></label><label>Summe in €<input data-item="${n}:total" type="number" min="0" step="0.01" value="${esc(i.total)}"></label><button type="button" data-item-remove="${n}" aria-label="Position ${esc(i.label)} entfernen">×</button></div>`).join('')}
- <p>${euro(sum)} zusammen. ${fits?'Das passt zum Beleg.':typeof goal==='number'?`Auf dem Beleg stehen ${euro(goal)}. Versand, Rabatt oder eine Position können fehlen.`:''}</p><div><label for="itemBasis">Preise auf dem Beleg</label><select id="itemBasis">${opts(ITEM_BASIS,doc.itemBasis||'')}</select></div>`:'<p class="muted">Keine Positionen erkannt. Du brauchst sie nur für den Preisvergleich.</p>'}<div class="actions"><button type="button" id="itemAdd">+ Position</button>${items.length||!doc?.textByPage&&!doc?.extractedText?'':'<button type="button" id="itemRead">Positionen lesen</button>'}</div>`;
+ <p>${euro(sum)} zusammen. ${fits?'Das passt zum Beleg.':typeof goal==='number'?`Auf dem Beleg stehen ${euro(goal)}. Versand, Rabatt oder eine Position können fehlen.`:''}</p><div><label for="itemBasis">Preise auf dem Beleg</label><select id="itemBasis">${opts(ITEM_BASIS,doc.itemBasis||'')}</select></div>`:'<p class="muted">Keine Positionen erkannt. Du brauchst sie nur für den Preisvergleich.</p>'}<div class="actions"><button type="button" id="itemAdd">+ Position</button>${items.length||!doc?.textByPage&&!doc?.extractedText?'':'<button type="button" id="itemRead">Positionen lesen</button>'}${items.length&&doc.itemsSource==='read'?'<button type="button" id="itemOk">Positionen stimmen</button>':''}</div>`;
  const touch=()=>{doc.itemsSource='checked'};
  box.querySelectorAll('[data-item]').forEach(e=>e.onchange=()=>{const [n,key]=e.dataset.item.split(':'),i=items[n];touch();if(key==='article')Object.assign(i,validEan(e.value.trim())?{ean:e.value.trim(),article:''}:{article:e.value.trim(),ean:''});else i[key]=['qty','total'].includes(key)?Math.max(0,Number(e.value)||0):e.value.trim();if(i.qty>0)i.price=roundCents(i.total/i.qty);showItems()});
  box.querySelectorAll('[data-item-remove]').forEach(e=>e.onclick=()=>{items.splice(Number(e.dataset.itemRemove),1);touch();showItems()});
  $('#itemAdd').onclick=()=>{if(!current)return notice('Öffne zuerst ein Dokument.');(current.items||=[]).push({article:'',ean:'',label:'',qty:1,unit:'Stück',price:0,total:0});current.itemsSource='checked';showItems()};
- if($('#itemRead'))$('#itemRead').onclick=()=>{doc.itemsSource='read';suggestItems(doc);showItems();if(!doc.items.length)notice('In diesem Beleg wurden keine Positionen erkannt.')};
+ if($('#itemOk'))$('#itemOk').onclick=()=>{touch();showItems();notice('Geprüft. Bitte noch speichern.')};
+ if($('#itemRead'))$('#itemRead').onclick=()=>{delete doc.items;suggestItems(doc);showItems();if(!doc.items.length)notice('In diesem Beleg wurden keine Positionen erkannt.')};
  if($('#itemBasis'))$('#itemBasis').onchange=e=>{doc.itemBasis=e.target.value;touch();showItems()};
 }

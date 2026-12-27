@@ -42,4 +42,11 @@ run(`act(${JSON.stringify('articleSplit:'+joined.key)})`);assert.strictEqual(cal
 assert.deepStrictEqual(call('supplierRows').map(s=>[s.name,s.receipts]),[['Nord GmbH',2],['Süd AG',2]]);
 // Alte Belege ohne Positionen lassen sich nachträglich lesen.
 context.old={id:'o',name:'o',type:'Rechnung',fields:[{name:'Netto',value:'100,00'},{name:'Brutto',value:'119,00'}],textByPage:{1:text}};run(`data.docs=[old];act('pricesRead')`);assert.deepStrictEqual([call('articles').length,run('data.docs[0].itemBasis'),run('unreadReceipts().length')],[2,'net',0]);
+// Verschiedene Steuersätze: aus der elektronischen Rechnung je Position, sonst kein Vergleich.
+assert.strictEqual(call('readEInvoice',ubl.replace('<cbc:Name>','<cac:ClassifiedTaxCategory><cbc:Percent>7</cbc:Percent></cac:ClassifiedTaxCategory><cbc:Name>')).items[0].vat,7);
+const mixed=doc('m','Nord GmbH','2026-11-01','200,00','226,00','net',['7','Pflanzerde',1,100],['19','Pinsel',1,100]);mixed.items[0].vat=7;
+context.docs=[mixed,doc('n','Nord GmbH','2026-05-01','100,00','119,00','net',['19','Pinsel',1,100])];run('data.docs=docs');
+list=call('articles');const [soil,brush]=['Pflanzerde','Pinsel'].map(l=>list.find(a=>a.label===l));assert.deepStrictEqual([soil.last.price,soil.last.unclear,brush.last.unclear,brush.before??null,brush.change],[107,false,true,null,null]);
+// Gelesene Positionen gelten erst als geprüft, wenn sie bestätigt wurden, und werden beim Öffnen nicht neu gelesen.
+context.kept={items:[{label:'A',qty:1,total:5}],itemsSource:'read',textByPage:{1:text}};run('suggestItems(kept)');assert.deepStrictEqual([context.kept.items.length,context.kept.itemsSource],[1,'read']);
 console.log('Positionen und Preisvergleich: ok');

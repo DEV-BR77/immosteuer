@@ -41,7 +41,7 @@ Erkannte Werte sind Vorschläge und müssen geprüft werden. Früher gespeichert
 
 **Elektronische Rechnungen:** Eine XRechnung wählst du als .xml-Datei aus, eine ZUGFeRD-Rechnung als PDF. Lieferant, Beträge und Positionen kommen dann direkt aus der Rechnung und müssen nicht erraten werden.
 
-**Positionen für den Preisvergleich** aufklappen, um Artikel, Menge und Summe zu prüfen. Darunter steht, ob alles zusammen zum Beleg passt. Für die Buchung brauchst du die Positionen nicht.
+**Positionen für den Preisvergleich** aufklappen, um Artikel, Menge und Summe zu prüfen. Darunter steht, ob alles zusammen zum Beleg passt. Mit **Positionen stimmen** gelten sie als geprüft, bis dahin steht im Preisvergleich „gelesen, nicht geprüft“. Für die Buchung brauchst du die Positionen nicht.
 
 ### Gespeicherte Dokumente
 - Rechnungen, Mietverträge, Bescheide und erzeugte Schreiben stehen in einer Liste. Dokument öffnen, um das Original und die Felder anzusehen.
