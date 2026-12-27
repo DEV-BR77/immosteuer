@@ -42,12 +42,19 @@ def _envelope(value) -> tuple[bytes, bytes]:
 
 
 def _metadata(value) -> tuple[bytes, bytes, bytes]:
-    if not isinstance(value, dict) or set(value) != {'version', 'salt', 'payload'} or value['version'] != 1:
+    if not isinstance(value, dict) or set(value) - {'recovery'} != {'version', 'salt', 'payload'} or value['version'] != 1:
         raise ValueError('Ungültige Tresor-Metadaten.')
     salt = _decode(value['salt'], 'salt')
     if len(salt) != 16:
         raise ValueError('Ungültige Tresor-Metadaten.')
     return (salt, *_envelope(value['payload']))
+
+
+def _recovery(value) -> tuple[bytes, bytes, bytes]:
+    # The data key, wrapped by the recovery key. The recovery key itself never leaves the browser.
+    if not isinstance(value, dict) or set(value) != {'salt', 'payload'} or len(_decode(value['salt'], 'salt')) != 16:
+        raise ValueError('Ungültiger Wiederherstellungsschlüssel.')
+    return (_decode(value['salt'], 'salt'), *_envelope(value['payload']))
 
 
 def _file(value) -> tuple[bytes, bytes]:
@@ -72,6 +79,8 @@ class VaultStore:
                 raise RuntimeError('Der Datentresor stammt aus einer neueren ImmoSteuer-Version.')
             con.execute('CREATE TABLE IF NOT EXISTS vault (id INTEGER PRIMARY KEY CHECK (id=1), revision INTEGER NOT NULL, salt BLOB NOT NULL, iv BLOB NOT NULL, ciphertext BLOB NOT NULL, updated_at TEXT NOT NULL)')
             con.execute('CREATE TABLE IF NOT EXISTS files (key TEXT PRIMARY KEY, iv BLOB NOT NULL, ciphertext BLOB NOT NULL)')
+            # An extra table keeps the schema version, so an older app still opens the vault after a failed update.
+            con.execute('CREATE TABLE IF NOT EXISTS recovery (id INTEGER PRIMARY KEY CHECK (id=1), salt BLOB NOT NULL, iv BLOB NOT NULL, ciphertext BLOB NOT NULL)')
             if version != SCHEMA_VERSION:  # writing it at every start would change the file for nothing
                 con.execute(f'PRAGMA user_version={SCHEMA_VERSION}')
 
@@ -83,19 +92,28 @@ class VaultStore:
     def read(self) -> dict:
         with closing(self._connect()) as con:
             row = con.execute('SELECT revision,salt,iv,ciphertext FROM vault').fetchone()
+            wrapped = con.execute('SELECT salt,iv,ciphertext FROM recovery').fetchone()
         if not row:
             return {'revision': 0, 'metadata': None}
         revision, salt, iv, ciphertext = row
-        return {'revision': revision, 'metadata': {'version': 1, 'salt': _encode(salt), 'payload': {'iv': _encode(iv), 'ciphertext': _encode(ciphertext)}}}
+        metadata = {'version': 1, 'salt': _encode(salt), 'payload': {'iv': _encode(iv), 'ciphertext': _encode(ciphertext)}}
+        if wrapped:
+            metadata['recovery'] = {'salt': _encode(wrapped[0]), 'payload': {'iv': _encode(wrapped[1]), 'ciphertext': _encode(wrapped[2])}}
+        return {'revision': revision, 'metadata': metadata}
 
     def _write_metadata(self, con, body) -> int:
         base = body.get('revision')
         if not isinstance(base, int) or isinstance(base, bool):
             raise ValueError('Tresorstand fehlt.')
-        row = con.execute('SELECT revision FROM vault').fetchone()
+        row = con.execute('SELECT revision,salt FROM vault').fetchone()
         if (row[0] if row else 0) != base:
             raise VaultConflict('Der Datentresor wurde in einem anderen Fenster geändert. Bitte die Seite neu laden.')
         salt, iv, ciphertext = _metadata(body.get('metadata'))
+        # The salt changes with the password. A recovery key made for the old password must not stay behind.
+        if 'recovery' in body['metadata']:
+            con.execute('INSERT OR REPLACE INTO recovery (id,salt,iv,ciphertext) VALUES (1,?,?,?)', _recovery(body['metadata']['recovery']))
+        elif row and row[1] != salt:
+            con.execute('DELETE FROM recovery')
         con.execute('INSERT OR REPLACE INTO vault (id,revision,salt,iv,ciphertext,updated_at) VALUES (1,?,?,?,?,?)',
                     (base + 1, salt, iv, ciphertext, datetime.now(timezone.utc).isoformat()))
         return base + 1
@@ -128,6 +146,7 @@ class VaultStore:
         def action(con):
             con.execute('DELETE FROM files')
             con.execute('DELETE FROM vault')
+            con.execute('DELETE FROM recovery')
         self._transaction(action)
         return {'revision': 0}
 

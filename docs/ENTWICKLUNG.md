@@ -29,6 +29,7 @@ data/                                Nur lokal: Tresor, Demo, Wissensnotizen, Sp
 ```
 
 - Der Browser ver- und entschlüsselt mit AES-GCM (Schlüssel aus dem Passwort per PBKDF2). Der Server speichert nur verschlüsselte Werte in `data/vault.sqlite3` und kennt das Passwort nicht.
+- Der Wiederherstellungsschlüssel (`dist/js/recovery.js`) verpackt denselben Datenschlüssel ein zweites Mal. Die Tabelle `recovery` enthält nur diese Verpackung. Ein neues Passwort bedeutet einen neuen Datenschlüssel, alles wird neu verschlüsselt.
 - Damit das Neuladen der Seite kein Passwort verlangt, hält der Server den Schlüssel verpackt im Arbeitsspeicher. Das Gegenstück liegt nur im geöffneten Browser-Tab (`server/session_store.py`).
 - `data/knowledge.sqlite3` ist nicht verschlüsselt.
 

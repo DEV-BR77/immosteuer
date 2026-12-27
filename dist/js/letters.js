@@ -127,9 +127,10 @@ const LETTER_PRINT='@page{size:A4;margin:20mm 20mm 18mm 25mm}body{font:11pt/1.45
 const letterPage=l=>`<!doctype html><html lang="de"><meta charset="utf-8"><title>${esc(letterName(l))}</title><style>${LETTER_PRINT}</style><body>${l.plain?`<pre>${esc(l.text)}</pre>`:`<pre class="sender">${esc(l.sender)}</pre><pre class="recipient">${esc(l.recipient)}</pre><pre class="date">${showDate(l.date)}</pre><h1>${esc(l.subject)}</h1><pre>${esc(l.text)}</pre>${l.tables.map(letterTable).join('')}<pre class="closing">${esc(l.closing)}</pre>`}</body></html>`;
 const letterName=l=>[l.type,l.recipient.split('\n')[0]||(l.object?name(l.object):''),l.date].filter(Boolean).join(', ');
 // Der Druckdialog von Windows kann auch „Als PDF speichern“.
-function printLetter(letter){
- const frame=document.createElement('iframe'),title=document.title;frame.className='print-frame';frame.setAttribute('aria-hidden','true');frame.srcdoc=letterPage(letter);
- frame.onload=()=>{document.title=letterName(letter);frame.contentWindow.onafterprint=()=>{document.title=title;setTimeout(()=>frame.remove())};frame.contentWindow.focus();frame.contentWindow.print()};
+const printLetter=letter=>printPage(letterName(letter),letterPage(letter));
+function printPage(name,html){
+ const frame=document.createElement('iframe'),title=document.title;frame.className='print-frame';frame.setAttribute('aria-hidden','true');frame.srcdoc=html;
+ frame.onload=()=>{document.title=name;frame.contentWindow.onafterprint=()=>{document.title=title;setTimeout(()=>frame.remove())};frame.contentWindow.focus();frame.contentWindow.print()};
  document.querySelectorAll('.print-frame').forEach(old=>old.remove());document.body.append(frame);
 }
 function readLetter(){

@@ -12,7 +12,9 @@ def write_backup(body):
     if not isinstance(backup,dict) or backup.get('format')!='immosteuer-vault-backup-v1':raise ValueError('Ungültige verschlüsselte Sicherung.')
     metadata=backup.get('metadata');files=backup.get('files')
     def envelope(x):return isinstance(x,dict) and set(x)=={'iv','ciphertext'} and all(isinstance(v,str) for v in x.values())
-    if not isinstance(metadata,dict) or set(metadata)!={'version','salt','payload'} or metadata.get('version')!=1 or not isinstance(metadata.get('salt'),str) or not envelope(metadata.get('payload')):raise ValueError('Ungültige Metadaten.')
+    if not isinstance(metadata,dict) or set(metadata)-{'recovery'}!={'version','salt','payload'} or metadata.get('version')!=1 or not isinstance(metadata.get('salt'),str) or not envelope(metadata.get('payload')):raise ValueError('Ungültige Metadaten.')
+    recovery=metadata.get('recovery',{'salt':'','payload':metadata['payload']})
+    if not isinstance(recovery,dict) or set(recovery)!={'salt','payload'} or not isinstance(recovery['salt'],str) or not envelope(recovery['payload']):raise ValueError('Ungültige Metadaten.')
     if not isinstance(files,dict) or any(not isinstance(v,dict) or set(v)!={'payload'} or not envelope(v['payload']) for v in files.values()):raise ValueError('Ungültige Archivdaten.')
     # Never overwrite arbitrary files; rotate only exact own backup filename format.
     target=target.resolve();stamp=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ');name=f'immosteuer-vault-backup-{stamp}-{uuid.uuid4().hex[:8]}.json'

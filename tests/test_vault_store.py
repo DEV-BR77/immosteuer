@@ -45,6 +45,25 @@ class VaultStoreTests(unittest.TestCase):
         self.assertIsNone(self.store.get_file({'key':'alt'})['file'])
         self.assertEqual(self.store.get_file({'key':'neu'}),{'file':file('neu')})
 
+    def test_recovery_key_stays_until_the_password_changes(self):
+        wrapped={'salt':b64(b'r'*16),'payload':envelope('schluessel')}
+        self.store.save({'revision':0,'metadata':{**metadata('eins'),'recovery':wrapped}})
+        self.store.save({'revision':1,'metadata':metadata('zwei')})
+        self.assertEqual(self.store.read()['metadata'],{**metadata('zwei'),'recovery':wrapped})
+        with self.assertRaises(ValueError):self.store.save({'revision':2,'metadata':{**metadata('x'),'recovery':{'salt':'','payload':envelope('x')}}})
+        self.assertEqual(self.store.read()['revision'],2)
+        self.store.replace({'revision':2,'metadata':{**metadata('drei'),'salt':b64(b'n'*16)},'files':{}})
+        self.assertNotIn('recovery',self.store.read()['metadata'])
+
+    def test_vault_of_the_previous_version_opens_in_both(self):
+        path=Path(self.dir.name)/'alt.sqlite3'
+        with closing(sqlite3.connect(path)) as con,con:
+            con.execute('CREATE TABLE vault (id INTEGER PRIMARY KEY CHECK (id=1), revision INTEGER NOT NULL, salt BLOB NOT NULL, iv BLOB NOT NULL, ciphertext BLOB NOT NULL, updated_at TEXT NOT NULL)')
+            con.execute('CREATE TABLE files (key TEXT PRIMARY KEY, iv BLOB NOT NULL, ciphertext BLOB NOT NULL)')
+            con.execute("INSERT INTO vault VALUES (1,7,?,?,?,'')",(b's'*16,b'i'*12,b'alt'.ljust(16,b'.')));con.execute('PRAGMA user_version=1')
+        self.assertEqual(VaultStore(path).read(),{'revision':7,'metadata':metadata('alt')})
+        with closing(sqlite3.connect(path)) as con:self.assertEqual(con.execute('PRAGMA user_version').fetchone()[0],1,'the old app still opens it')
+
     def test_rejects_anything_but_envelopes(self):
         extra=metadata('x');extra['payload']['klartext']='Miete'
         for bad in (None,{},{'version':2,'salt':b64(b's'*16),'payload':envelope('x')},extra,{**metadata('x'),'salt':'kein base64!'}):
