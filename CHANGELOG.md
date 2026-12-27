@@ -8,6 +8,15 @@ Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheite
 
 **Kurz gesagt:** Beim ersten Start wählst du Demo oder eigene Daten, und die App führt dich durch die Einrichtung. Das Menü ist aufgeräumt, der Assistent ist auf jeder Seite da, und deine Daten liegen verschlüsselt auf deinem Rechner.
 
+### Einrichtung, Startseite und Steuern vereinfacht (2026-12-27)
+
+- **Einrichtung als eine Liste:** Vermieter, Haus, Kauf, Darlehen, Wohnung und Mieter, Fahrten und Sicherung. Bei Gewerbe kommen Fahrzeug und geplante Anschaffungen dazu. Jeder Schritt lässt sich halb ausgefüllt speichern, auf später legen oder als nicht zutreffend abhaken.
+- **Bearbeiten:** Jedes Haus hat eine eigene Seite mit allen Angaben, Wohnungen und Mietern. Auch erledigte Schritte lassen sich wieder öffnen.
+- **Startseite:** Zahlen des Jahres, höchstens drei nächste Schritte und drei Empfehlungen. Diagramm und Tabelle stehen unter **Zahlen im Detail**.
+- **Steuern sparen:** Beträge aus deinen eigenen Angaben, mit kurzer Erklärung und einem Knopf je Empfehlung. Die ausführliche Analyse und der Szenariorechner stehen unter **Für Fortgeschrittene**.
+- **Angestellt** ist als Beta gekennzeichnet und kommt mit Version 2.
+- Vorhandene Daten bleiben erhalten. Kaufdatum, Gebäude- und Grundstückswert aus Excel übernimmt die App.
+
 ### Belege lesen sich selbst aus (2026-12-27)
 
 - Keine Vorlage mehr auswählen: Die App erkennt den Lieferanten am Beleg und füllt die Felder aus. Das gilt für PDF-Dateien, Scans und Fotos, auch über mehrere Seiten.

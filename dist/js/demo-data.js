@@ -7,7 +7,7 @@ const streetNames=['Lindenstraße 8','Parkweg 12','Gartenstraße 3','Birkenweg 4
 function makeDemo(audience){
  const d=fullDemo();if(!audience||audience.business||!Object.values(audience).some(Boolean))return d;
  d.vehicles=[];d.entries=d.entries.filter(e=>!e.vehicleId);if(audience.landlord)return d;
- d.objects=[];d.entries=[];d.master={};
+ d.objects=[];d.entries=[];d.master={};d.houseYears={};
  const add=(date,kind,category,label,amount,supplier='')=>d.entries.push({id:id(),date,object:'',unit:'',kind,category,label,amount,supplier,demo:true,planned:false});
  for(let m=1;m<=12;m++)add(`2026-${String(m).padStart(2,'0')}-28`,'Einnahme','Sonstige Einnahme','Nettogehalt · Muster',2850);
  add('2026-02-10','Ausgabe','Arbeitsmittel und Ausstattung','Bürostuhl · Muster',249,'Muster-Möbelhaus');add('2026-05-19','Ausgabe','Arbeitsmittel und Ausstattung','Fachbuch · Muster',59.9,'Muster-Buchhandlung');add('2026-09-03','Ausgabe','Beratung und Büro','Fortbildung · Muster',420,'Muster-Akademie');
@@ -18,7 +18,8 @@ function addDemoTenants(d){
  const first=['Anna','Ben','Clara','David','Eva','Felix','Greta','Hannes'],last=['Musterfrau','Beispiel','Probst','Testmann'];
  const table=d.master={'Vermieter':[{'Vermieter-ID':'V-001',Typ:'Privatperson','Name / Firma':'Erika Muster','Straße und Hausnummer':'Musterweg 1',PLZ:'12345',Ort:'Musterstadt'}],'Häuser':[],'Wohnungen':[],'Mieter':[],'Mietverträge':[],'Vertragspartner':[]};
  for(const [i,o] of d.objects.entries()){
-  o.ownerId='V-001';table['Häuser'].push({'Haus-ID':o.id,'Vermieter-ID':'V-001',Bezeichnung:o.name});
+  o.ownerId='V-001';table['Häuser'].push({'Haus-ID':o.id,'Vermieter-ID':'V-001',Bezeichnung:o.name,Baujahr:1958+i*7,Erwerbsdatum:`${i===7?2025:2012+i}-0${1+i}-01`,'Kaufpreis EUR':310000+i*18000,'Nebenkosten Kauf EUR':27000+i*1500,'Grundstücksanteil %':20,'Entfernung km':6+i*3});
+  for(const y of [2026,2027])((d.houseYears||={})[y]||={})[o.id]={interest:3900+i*260,trips:12};
   for(const [j,unit] of o.units.entries()){
    const no=String(i*4+j+1).padStart(3,'0'),rent=rentMatrix[i][j];
    table['Wohnungen'].push({'Wohnungs-ID':'W-'+no,'Haus-ID':o.id,Bezeichnung:unit});

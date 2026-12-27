@@ -10,16 +10,17 @@ const run=code=>vm.runInContext(code,context),same=(a,b)=>assert.deepStrictEqual
 const pages=()=>run('MENU.flatMap(s=>visiblePages(s).map(p=>p.page))');
 
 same(run('MENU.map(s=>s.name)'),['Start','Immobilien','Geld','Belege','Steuern','Einstellungen']);
-const all=['Übersicht','Objekte & Wohnungen','Stammdaten','Mietdokumente','Buchungen','Kontoauszüge','Dokumentenarchiv','Steueranalyse','Szenariorechner','Fahrzeuge','Einstellungen'];
+const all=['Übersicht','Objekte & Wohnungen','Stammdaten','Mietdokumente','Buchungen','Kontoauszüge','Dokumentenarchiv','Steuern sparen','Fahrzeuge','Einstellungen'];
 
 // Ohne Auswahl und mit „Alles anzeigen“ bleibt jede Seite erreichbar.
-run('data=emptyPortfolio()');assert.strictEqual(run('startPage()'),'Einstieg');same(pages(),all);
-run('data.audience={}');assert.strictEqual(run('startPage()'),'Übersicht');same(pages(),all);
+const guided=[all[0],'Einrichtung',...all.slice(1)];
+run('data=emptyPortfolio()');assert.strictEqual(run('startPage()'),'Einstieg');same(pages(),guided);
+run('data.audience={};data.setupHidden=true');assert.strictEqual(run('startPage()'),'Übersicht');same(pages(),all);
 same(run('analysisFindings().map(x=>x.title)'),JSON.parse(JSON.stringify(run('analysisFindings(year,true).map(x=>x.title)'))));
 
 // Angestellte sehen keine leeren Vermieterseiten, vorhandene Daten bleiben immer sichtbar.
 run('data.audience={employed:true}');
-same(pages(),['Übersicht','Buchungen','Kontoauszüge','Dokumentenarchiv','Steueranalyse','Szenariorechner','Einstellungen']);
+same(pages(),['Übersicht','Buchungen','Kontoauszüge','Dokumentenarchiv','Steuern sparen','Einstellungen']);
 assert(!run('navMarkup()').includes('Immobilien'));
 assert(!run('analysisFindings().map(x=>x.title)').includes('Gewerbesteuer & Strukturwechsel'));
 assert(run('analysisFindings().map(x=>x.title)').includes('Ausgaben & Belegabdeckung'));
@@ -31,7 +32,7 @@ run('data=emptyPortfolio();data.audience={landlord:true}');
 assert(pages().includes('Stammdaten')&&!pages().includes('Fahrzeuge'));
 assert(run('analysisFindings().map(x=>x.title)').includes('Gebäudeabschreibung (AfA)'));
 assert(!run('analysisFindings().map(x=>x.title)').includes('Investitionen & § 7g'));
-run('data.audience={landlord:true,business:true}');same(pages(),all);
+run('data.setupHidden=true;data.audience={landlord:true,business:true}');same(pages(),all);
 // Ein errechneter Vorteil wird nie ausgeblendet.
 run('data.audience={employed:true}');assert(run(`relevantFinding({title:'Investitionen & § 7g',status:'Optimierungspotenzial'})`));
 
@@ -45,12 +46,15 @@ assert.strictEqual(get('#section').textContent,'Geld');assert(get('#subnav').inn
 run(`page='Dokument anlernen';renderNavigation()`);assert.strictEqual(get('#section').textContent,'Belege');assert.strictEqual(get('#subnav').innerHTML,'');
 same(run(`['Öffne Geld','Zeige Stammdaten','Öffne Unbekanntes'].map(assistantNavigation)`),['Buchungen','Stammdaten',null]);
 
+// Rechenmodelle erscheinen erst, wenn sie geöffnet sind; das Menü führt zurück.
+run(`go('Steueranalyse')`);same(run('visiblePages(sectionOf(page)).map(p=>p.page)'),['Steuern sparen','Steueranalyse','Szenariorechner','Fahrzeuge']);
+
 // Beispieldaten laden behält die Auswahl; Aufgaben auf der Startseite führen auf vorhandene Seiten.
 run(`data.audience={landlord:true};data.objects[0].units.push('Neu');go('Übersicht')`);
-assert(get('#content').innerHTML.includes('Nächste Aufgaben'));
+assert(get('#content').innerHTML.includes('Als Nächstes'));
 assert(run('nextTasks()').some(t=>t.action==='contracts'));
 run('data=emptyPortfolio();data.audience={landlord:true};data.setupHidden=true');assert.strictEqual(run('nextTasks()[0].action'),'objects');
-for(const p of all){run(`go(${JSON.stringify(p)})`);assert.doesNotThrow(()=>JSON.parse(run('aiContext()')),p)}
+for(const p of [...all,'Einrichtung','Steueranalyse','Szenariorechner']){run(`go(${JSON.stringify(p)})`);assert.doesNotThrow(()=>JSON.parse(run('aiContext()')),p)}
 // „Aufnehmen“ reagiert auch ohne eingerichtete Spracheingabe und nennt den Grund.
 context.navigator={mediaDevices:{}};
 run(`openQuickAssistant();aiState.voice={}`);run('toggleRecording()');assert(get('#voiceHint').textContent.includes('install.cmd'));

@@ -48,11 +48,11 @@ Python, [Ollama](https://ollama.com/download/windows) mit dem Sprachmodell Qwen3
 
 | Menü | Dort findest du |
 |---|---|
-| **Start** | Deine nächsten Aufgaben und die wichtigsten Zahlen des Jahres |
-| **Immobilien** | Häuser, Wohnungen, Vermieter, Mieter und Mietverträge, dazu Entwürfe für Mahnung, Mietanpassung und Zahlungsvereinbarung |
+| **Start** | Die Zahlen des Jahres, deine nächsten Schritte und die wichtigsten Empfehlungen |
+| **Immobilien** | Häuser mit Kaufdaten und Darlehen, Wohnungen, Vermieter, Mieter und Mietverträge, dazu Entwürfe für Mahnung, Mietanpassung und Zahlungsvereinbarung |
 | **Geld** | Einnahmen und Ausgaben, Import aus CSV, Kontoauszüge zum Abgleichen |
 | **Belege** | Rechnungen, Bescheide und Verträge als PDF oder Scan einlesen. Die App erkennt Lieferanten wieder und schlägt die Buchung vor. |
-| **Steuern** | Prüfpunkte mit Rechenweg und Quelle, Vergleichsrechnungen, Fahrzeuge |
+| **Steuern** | Was du dieses Jahr abziehen kannst, in einfacher Sprache. Für Fortgeschrittene Prüfpunkte mit Quellen und Vergleichsrechnungen |
 | **Einstellungen** | Dein Profil, automatische Sicherung, KI- und Sprachmodelle, Demo löschen |
 
 - **Demo und eigene Daten** sind getrennt. Oben rechts schaltest du um.
