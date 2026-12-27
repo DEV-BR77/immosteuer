@@ -8,6 +8,9 @@ Alle relevanten Änderungen werden hier verständlich beschrieben. Die technisch
 - Getrennter passwortgeschützter Browser-Datentresor (AES-GCM, PBKDF2), verschlüsselte Originaldateien und versionierte Backup-Automatik im Aufbau; Wiederherstellung nur in leeren Tresor. Keine Produktivfreigabe.
 - Tests: leere und gefüllte Vorlage, Referenzfehler und Dubletten, AES-GCM-Roundtrip und Fehlerschlüssel, Backup-Rotation. Browser- und Wiederherstellungstests, Wissensdatenbankverschlüsselung sowie Migration offen.
 
+- Kontoauszüge: getrennte EUR-Bankbewegungen aus CSV und einfachen camt.053-XML-Dateien, Vorschau, Bankreferenz-/Dublettenprüfung und expliziter Abgleich vorhandener Ist-Buchungen. Keine automatische Buchung/Mahnung. Originaldateiarchivierung und Vertrags-Soll/Ist weiterhin offen.
+- Sperren des Datentresors leert zusätzlich KI-Frage/Antwort, Dokumentvorschau und Dialogzustand; isolierter Browsertest für Kontoauszüge, Zuordnung und erneutes Entsperren bestanden.
+
 ## [0.3.0] - in Entwicklung
 
 - Kompakter KI-Assistent mit gemeinsamer Eingabe fuer Text und Sprache, direkter Antwort und optionalen Kontextdetails.

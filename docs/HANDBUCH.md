@@ -65,3 +65,9 @@ Objekte, Buchungen, Einstellungen und Dokumentmetadaten liegen im jeweiligen Bro
 | Spracherkennung nicht verfügbar | Mikrofonberechtigung, installierte Modelle und Python-Sprachpakete prüfen; bei CUDA-Problemen CPU auswählen. |
 | Vorlesen stumm | Audioplayer manuell starten, Piper-Stimme auswählen, Lautstärke selbst prüfen. |
 | Daten fehlen nach Wechsel | Identischen Browser, Browserprofil und dieselbe URL/Port nutzen; HTML-Demo und localhost speichern getrennt. |
+
+## Kontoauszüge (0.4 Entwicklungsstand)
+
+Unter **Kontoauszüge → Kontoauszug importieren** ein gleichbleibendes Konto-Kürzel eintragen. Unterstützt sind einfache camt.053-Dateien (ein Kontoauszug, EUR, keine aufgesplitteten Sammelbuchungen) und CSV mit `Buchungsdatum;Betrag;Verwendungszweck;Bankreferenz;Währung` (Beträge mit Vorzeichen, nur EUR, Referenz/Währung optional; bei fehlender Währung vorab EUR sicherstellen). Der Bankexport muss nötigenfalls auf diese Spalten gebracht werden.
+
+Vorschau prüfen; Bankreferenz-Dubletten sind gesperrt, mögliche Dubletten einzeln prüfen. Importierte Bewegungen werden als separate Daten im Tresor gespeichert, nicht als Buchungen. Über **Zuordnen** eine bereits erfasste Ist-Buchung mit gleicher Richtung, gleichem Betrag und Datum innerhalb von sieben Tagen bestätigen; Muster- und Planbuchungen sind ausgeschlossen. Zuordnung ist lösbar. Originaldatei gesondert aufbewahren; automatische Archivierung und Miet-Soll/Ist-Prüfung folgen noch. Nur Testdaten verwenden.

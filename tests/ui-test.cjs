@@ -65,3 +65,9 @@ evalJS(`rememberVoiceCorrection('Mieteinnahmen','Nicht erneut anwenden')`);
 assert.strictEqual(evalJS(`applyVoiceCorrections('Mietnamen')`),'Mieteinnahmen');
 assert.throws(()=>evalJS(`rememberVoiceCorrection('','x')`));
 console.log('Explicit voice dictionary: Unicode boundaries, longest phrase, no cascading replacement OK.');
+
+const bankInput='Buchungsdatum;Betrag;Verwendungszweck;Bankreferenz;Währung\n15.03.2026;-123,45;Test;R1;EUR\n16.03.2026;50,00;Test;R2;USD';const bank=JSON.parse(evalJS('JSON.stringify(parseBankCSV('+JSON.stringify(bankInput)+',"Demo"))'));
+assert.strictEqual(bank.rows.length,1);assert.strictEqual(bank.rows[0].cents,-12345);assert.strictEqual(bank.errors.length,1);
+const duplicates=JSON.parse(evalJS(`JSON.stringify(classifyBankRows(${JSON.stringify(bank.rows)},${JSON.stringify(bank.rows)}))`));assert(duplicates[0].duplicate);
+assert.throws(()=>evalJS(`bankCents('1.234')`));
+console.log('Bank import: signed EUR, currency rejection, reference duplicate, ambiguous amounts rejected OK.');
