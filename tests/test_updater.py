@@ -68,6 +68,16 @@ class UpdaterTests(unittest.TestCase):
         self.assertIn('dist/vendor/ocr.js',after);self.assertIn('notiz.txt',after);self.assertTrue((self.root/'data/vault.sqlite3').is_file())
         updater.rollback(self.root);self.assertEqual(self.program(),before)
 
+    def test_power_loss_never_leaves_a_partial_rollback_source(self):
+        shutil.copytree(self.new,self.root/'data/update/new')
+        old=self.root/'data/update/old'
+        with patch.object(updater.shutil,'copy2',side_effect=OSError('Strom weg')),self.assertRaises(OSError):updater.apply(self.root)
+        self.assertFalse(old.exists())
+        updater.apply(self.root);self.assertTrue(old.exists())
+        with patch.object(updater.shutil,'rmtree'):updater.finish(self.root/'data','done')
+        self.assertFalse(old.exists())
+        updater.finish(self.root/'data','done');self.assertEqual([p.name for p in (self.root/'data/update').iterdir() if p.is_dir()],[])
+
     def test_rejects_changed_or_unsafe_downloads(self):
         good=package(self.new);before=self.program()
         with self.assertRaisesRegex(ValueError,'beschädigt'):self.prepare(good+b'x',self.release(good))

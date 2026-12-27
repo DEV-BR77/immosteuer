@@ -179,11 +179,15 @@ def apply(root: Path = ROOT, data: Path | None = None) -> None:
     # Only folders the new version also has are tidied up, so a file someone added at the top stays.
     folders = {p.name for p in new.iterdir() if p.is_dir()}
     current = {p for p in program_files(root) if len(p.parts) == 1 or p.parts[0] in folders}
+    # start.ps1 rolls back whenever "old" exists. Renaming makes it appear and disappear as a whole, even if the power fails.
+    copy = work / 'old-incomplete'
     shutil.rmtree(old, ignore_errors=True)
+    shutil.rmtree(copy, ignore_errors=True)
     (work / 'added.json').write_text(json.dumps([p.as_posix() for p in program_files(new) - current]), encoding='utf-8')
     for relative in current:
-        (old / relative).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(root / relative, old / relative)
+        (copy / relative).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(root / relative, copy / relative)
+    copy.rename(old)
     swap(new, root, {p for p in current - program_files(new) if len(p.parts) > 1})
 
 
@@ -195,9 +199,13 @@ def rollback(root: Path = ROOT, data: Path | None = None) -> None:
 
 
 def finish(data: Path, result: str) -> None:
-    for name in ('new', 'old'):
-        shutil.rmtree(data / 'update' / name, ignore_errors=True)
-    (data / 'update' / 'result.txt').write_text(result, encoding='utf-8')
+    work = data / 'update'
+    if (work / 'old').is_dir():
+        shutil.rmtree(work / 'old-finished', ignore_errors=True)
+        (work / 'old').rename(work / 'old-finished')
+    for name in ('new', 'old-finished', 'old-incomplete'):
+        shutil.rmtree(work / name, ignore_errors=True)
+    (work / 'result.txt').write_text(result, encoding='utf-8')
 
 
 if __name__ == '__main__':
