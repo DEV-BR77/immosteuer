@@ -22,12 +22,18 @@ Unter **Immobilien → Objekte & Wohnungen** zeigt die Liste je Haus die Zahl de
 
 **Mieter** unter **Immobilien → Stammdaten** anlegen: Haus und Wohnung auswählen, Mietbeginn und Miete eintragen. Der Mietvertrag entsteht dabei von selbst. Gibt es für die Wohnung schon einen laufenden Vertrag, fragt die App, ob der neue Mieter dort mit aufgenommen werden soll. Bei einem Mieterwechsel zuerst im alten Vertrag das Mietende eintragen.
 
-## 3. Dokumentenarchiv, PDF und OCR
-1. **Dokumentenarchiv → PDF / Scan importieren**: PDF oder Bild wählen. PDF-Text wird zuerst verwendet. Bei Bildern oder PDFs ohne Textschicht versucht das Modul OCR für die erste Seite; weitere Seiten können separat ausgelesen werden. Einfache Rechnungsmuster erzeugen Feldvorschläge, die nicht automatisch als korrekt gelten.
-2. Dokumenttyp, Datum, Objekt und erkannte Felder kontrollieren. Originaldatei mit **Beleg archivieren** speichern. Das Original wird verschlüsselt im Datentresor abgelegt; eine Verarbeitung komplexer Tabellen und eRechnungen ist noch nicht zuverlässig.
-3. Bei wiederkehrenden Formularen **Neue Vorlage anlernen** öffnen. Mausrahmen über der gewünschten Stelle aufziehen, Feld auswählen, zuordnen. Neue Felder mit „+“ hinzufügen. Vorlage mit aussagekräftigem Namen speichern. Bei Folgedokumenten Vorlage auswählen und anwenden; die relativen Koordinaten pro Seite werden verwendet. Die Vorlage ist kein LLM-Fine-Tuning.
-4. Im Archiv nach Dateiname/Feldern, Typ, Objekt, Jahr und Monat filtern. Spaltenköpfe sortieren. Dokument öffnen, um die Originalvorschau und Felder anzusehen. Erzeugte Schreiben werden ebenfalls als eigene Dokumenttypen abgelegt.
-5. **Buchung erzeugen** öffnet einen Formularentwurf aus den erkannten Werten (Betrag, Datum, Objekt, Beschreibung). Abweichendes Zahlungsdatum, Betrag, Art und Wohnung prüfen; die Buchung ist erst nach Speichern angelegt. Mehrere Buchungen pro Original sind möglich; Doppelerfassung vermeiden. Buchungen zeigen den Link „Dokument öffnen“. Beim Löschen verknüpfter Dokumente erst die Verknüpfung in Buchungen lösen.
+## 3. Belege einlesen
+1. **Belege → PDF / Scan importieren** und eine Datei wählen. Die App liest sie selbst aus, eine Vorlage musst du nicht auswählen. Bei PDF-Dateien bis zu zehn Seiten, bei Scans und Fotos bis zu drei.
+2. **Lieferant:** Neue Lieferanten erkennt die App meist am Briefkopf. Beim Speichern merkt sie sich, wo die Angaben stehen. Beim nächsten Beleg steht dort „wiedererkannt“, und die Felder sind ausgefüllt.
+3. **Etwas stimmt nicht?** Feld anklicken und den Wert eintippen oder im Beleg einen Rahmen darum ziehen. Übernommen wird nur der Wert, nicht die Beschriftung. Die Korrektur gilt beim nächsten Beleg dieses Lieferanten. Hat sich die App etwas Falsches gemerkt, **Gemerktes vergessen** anklicken.
+4. **Speichern und buchen** öffnet gleich die passende Buchung. Kategorie, Haus, Wohnung und Fahrzeug schlägt die App aus den letzten Buchungen dieses Lieferanten vor. Gebucht wird erst, wenn du speicherst. Das Rechnungsdatum ist nicht immer der Tag der Zahlung. **Nur speichern** legt den Beleg ohne Buchung ab.
+5. Gibt es die Rechnungsnummer dieses Lieferanten schon, warnt die App vor dem doppelten Beleg.
+
+Erkannte Werte sind Vorschläge und müssen geprüft werden. Früher gespeicherte Vorlagen gelten weiter, wenn ihr Name im Beleg steht. Elektronische Rechnungen (XRechnung, ZUGFeRD) und einzelne Rechnungspositionen liest die App noch nicht aus.
+
+### Archiv
+- Im Archiv nach Dateiname/Feldern, Typ, Objekt, Jahr und Monat filtern. Spaltenköpfe sortieren. Dokument öffnen, um die Originalvorschau und Felder anzusehen. Erzeugte Schreiben werden ebenfalls als eigene Dokumenttypen abgelegt.
+- **Buchung erzeugen** öffnet dieselbe Buchung auch später aus dem Archiv. Mehrere Buchungen pro Original sind möglich; Doppelerfassung vermeiden. Buchungen zeigen den Link „Dokument öffnen“. Beim Löschen verknüpfter Dokumente erst die Verknüpfung in Buchungen lösen.
 
 ## 4. Buchungen / CSV
 - **+ Buchung**: Für Zahlungen ohne Dokument oder manuelle Korrekturen; Objekt/Wohnung, Art, Datum, Betrag und optional vorhandenes Dokument angeben.

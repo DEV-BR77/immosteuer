@@ -62,7 +62,7 @@ function planImport(sheets,portfolio=emptyPortfolio()){
  summary['Buchungen']={added,known,different:0};
  return {data:next,summary,conflicts,added:Object.values(summary).reduce((n,x)=>n+x.added,0)};
 }
-function isInitialEmpty(){return !Object.keys(data.personalTax||{}).length&&!(data.bankRows||[]).length&&!data.entries.length&&!data.objects.length&&!data.docs.length&&!data.templates.length&&!data.vehicles.length&&!Object.values(data.master||{}).some(x=>x.length)}
+function isInitialEmpty(){return !Object.keys(data.personalTax||{}).length&&!(data.bankRows||[]).length&&!data.entries.length&&!data.objects.length&&!data.docs.length&&!data.templates.length&&!data.suppliers?.length&&!data.vehicles.length&&!Object.values(data.master||{}).some(x=>x.length)}
 function importSummaryMarkup(plan){
  const rows=Object.entries(plan.summary).map(([table,x])=>`<tr><td>${esc(table)}</td><td class="num">${x.added}</td><td class="num">${x.known}</td></tr>`).join(''),different=Object.values(plan.summary).reduce((n,x)=>n+x.different,0);
  return `<h3>Das wird übernommen</h3><div class="tablewrap"><table><thead><tr><th>Bereich</th><th class="num">Neu</th><th class="num">Schon vorhanden</th></tr></thead><tbody>${rows}</tbody></table></div>${different?`<p class="note">${different} vorhandene Einträge weichen von der Datei ab. Sie bleiben, wie sie sind.</p>`:''}${plan.conflicts.length?`<div class="note caution"><strong>Bitte in der Datei korrigieren:</strong><ul>${plan.conflicts.slice(0,10).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:plan.added?'':'<p class="note">Alle Einträge sind schon vorhanden.</p>'}`;
