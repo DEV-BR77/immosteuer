@@ -1,3 +1,4 @@
+from unittest.mock import patch
 import ssl,tempfile,unittest,sys,threading,time
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'server'))
@@ -35,6 +36,17 @@ class MonitorTests(unittest.TestCase):
             with self.assertRaises(ValueError) as caught:fetch(url)
             self.assertEqual(str(caught.exception),legal_monitor.BROWSER_ONLY)
         finally:legal_monitor.OPENER,legal_monitor.windows_open=saved
+    def test_decision(self):
+        import legal_monitor
+        url='https://www.bundesfinanzhof.de/de/entscheidung/entscheidungen-online/detail/STRE202620123/'
+        page='<html><body class="x"><nav>Menü</nav><div class="m-decisions"><div class="m-article__header"><h1>Urteil vom 1.1.2026, IX R 1/25</h1><p>ECLI:DE:BFH:2026:U.010126.IXR1.25.0</p></div><div class="m-article__body"><p>1. Leitsatz</p><script>x()</script><p>'+'Text '*40+'</p></div></div></body></html>'
+        with patch.object(legal_monitor,'read_page',return_value=page.encode()) as read:
+            text=legal_monitor.fetch_decision(url)['text']
+            self.assertIn('1. Leitsatz\n',text);self.assertNotIn('Menü',text);self.assertNotIn('x()',text)
+            for bad in ('http'+url[5:],'https://example.com/STRE202620123',url+'?a=1',None):
+                with self.assertRaises(ValueError):legal_monitor.fetch_decision(bad)
+            self.assertEqual(read.call_count,1);read.return_value=b'<html>Security</html>'
+            with self.assertRaises(ValueError):legal_monitor.fetch_decision(url)
     def test_parser(self):
         self.assertEqual(len(parse_source('rss',SOURCES['bfh'][1],RSS)),1)
         self.assertEqual(len(parse_source('statute',SOURCES['estg-6'][1],STATUTE)),1)

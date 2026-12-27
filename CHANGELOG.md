@@ -4,6 +4,17 @@ Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheite
 
 **Aktuell ist Version 0.4.0.** [Herunterladen](https://github.com/DEV-BR77/immosteuer/releases/latest). Vorabversionen zum Testen stehen in der [Liste aller Versionen](https://github.com/DEV-BR77/immosteuer/releases).
 
+## [0.6.0] - 2026-12-27, Vorabversion
+
+**Kurz gesagt:** Die App prüft deinen Steuerbescheid und sagt dir, bis wann du Einspruch einlegen kannst.
+
+- **Steuern → Bescheide → Prüfen:** Die App liest die Werte aus dem Bescheid vor und stellt sie neben deine. Für die Vermietung schlägt sie den Wert aus deinen Buchungen vor, die Steuer rechnet sie selbst nach.
+- **Abweichungen** stehen mit Betrag und einer einfachen Erklärung da. Bei der Vermietung nennt die App, was der Unterschied an Steuer ausmacht.
+- **Einspruchsfrist:** Aus dem Datum des Bescheids errechnet die App den letzten Tag. Er steht auch unter **Hinweise**.
+- **Einspruch vorbereiten** legt ein Schreiben mit den abweichenden Werten an. Die Begründung ergänzt du selbst, verschickt wird nichts.
+- **Vorläufig oder unter Vorbehalt:** Findet die App solche Stellen im Bescheid, erklärt sie, was sie bedeuten.
+- **Urteile vom Bundesfinanzhof laden:** Mit einem Klick holt die App den Text einer Entscheidung zum Lesen. Wie die App rechnet, ändert sich dadurch nicht.
+
 ## [0.5.0] - 2026-12-27, Vorabversion
 
 **Kurz gesagt:** Die Werte für die Anlage V stehen fertig sortiert bereit, und ein Haus kann mehreren gehören.

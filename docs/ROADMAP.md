@@ -2,7 +2,6 @@
 
 Hier steht, was noch dazukommt. Was die App heute kann, beschreibt das [Handbuch](HANDBUCH.md).
 
-- **Steuerbescheide:** Den Bescheid mit einer eigenen Rechnung vergleichen
 - **Steuern:** Geerbte Häuser, Neubau und Denkmal
 - **Bank:** Sammelbuchungen und auf Wunsch eine direkte Anbindung, die nur lesen darf
 - **Fahrzeuge:** Fahrtenbuch und Vergleich der Abrechnungsarten

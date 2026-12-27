@@ -4,7 +4,6 @@ Offene Punkte. Was fertig ist, steht in [Was ist neu?](../CHANGELOG.md). Die Üb
 
 ## Vereinbart, Reihenfolge nach Absprache
 
-- **Steuerbescheide:** Bescheid mit eigener Tarifrechnung vergleichen, passende Urteile vorschlagen. Urteile nie ungeprüft in Steuerregeln übernehmen.
 - **Fahrzeuge:** Anlagenverzeichnis und Historie, Fahrtenbuch, Vergleich der Abrechnungsarten für privat, gewerblich und angestellt.
 - **Lieferanten und Preise:** Rechnungspositionen, elektronische Rechnungen (XRechnung, ZUGFeRD), Preisverlauf. Externe Preise nur nach Freigabe.
 - **Version 2:** Steuererklärung für Angestellte, getrennt vom Immobilienbestand. Abgabe über ELSTER nach Prüfung von Schnittstelle und Lizenz.
@@ -20,6 +19,7 @@ Offene Punkte. Was fertig ist, steht in [Was ist neu?](../CHANGELOG.md). Die Üb
 ### Steuern
 - Anlage V 2026: Zeilennummern in `server/tax_rules.json`, Abschnitt `rental.form`, ergänzen, sobald das Formular veröffentlicht ist (voraussichtlich Anfang 2027)
 - Anlage V: Gewerberäume, Garagen, Ferienwohnungen, verteilter Erhaltungsaufwand und Umsatzsteuer als eigene Zeilen
+- Steuerbescheide: Erkennung an echten Bescheiden prüfen, Solidaritätszuschlag und Kirchensteuer vergleichen, Feiertage der Länder, bekannte Aktenzeichen für einen Einspruch mit Ruhen des Verfahrens
 - Anlage FE-V und FE-V-Objekt: Zeilennummern für gemeinsame Häuser
 - Fahrten bei gemeinsamen Häusern je Person statt nach Anteil
 - Geerbte und geschenkte Häuser, eigene Nutzung, Gebäude ohne Wohnungen

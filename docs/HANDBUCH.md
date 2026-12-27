@@ -131,6 +131,18 @@ Beträge sind auf volle Euro zu deinen Gunsten gerundet. **Bitte selbst prüfen*
 
 Gehört das Haus mehreren mit getrennten Steuererklärungen, gebt ihr zusammen eine Feststellungserklärung ab. Die App zeigt dafür die Beträge des ganzen Hauses und den Anteil je Person, aber keine Zeilennummern.
 
+### Bescheide
+Unter **Steuern → Bescheide** stehen deine Einkommensteuerbescheide. Einen neuen fügst du mit **+ Bescheid** als PDF oder Foto hinzu und wählst als Dokumenttyp „Steuerbescheid“.
+
+1. **Prüfen** öffnen. Steuerjahr und Datum des Bescheids kontrollieren. Darunter steht der letzte Tag für einen Einspruch.
+2. Unter **Im Bescheid** stehen die Werte, die die App im Text erkannt hat. Vergleiche sie mit dem Original.
+3. Unter **Erwartet** steht, was du erklärt hast. Für die Vermietung schlägt die App den Wert aus der Anlage V vor. Was du nicht weißt, bleibt leer.
+4. **Werte stimmen, jetzt prüfen** zeigt die Abweichungen mit einer Erklärung. **Passt, erledigt** beendet den Hinweis. **Einspruch vorbereiten** legt ein Schreiben an, das du ergänzt und selbst verschickst.
+
+**So rechnet die App die Frist:** Ein Bescheid gilt am vierten Tag nach seinem Datum als angekommen, bei Bescheiden bis Ende 2024 am dritten Tag. Danach läuft ein Monat. Fällt das Ende auf ein Wochenende oder einen bundesweiten Feiertag, zählt der nächste Werktag. Feiertage einzelner Bundesländer rechnet die App nicht ein. Kam der Brief später an, trag den Tag ein und hebe den Umschlag auf.
+
+Die Steuer rechnet die App für die Jahre nach, deren Tarif sie kennt. Eine Abweichung ist noch kein Fehler des Finanzamts, oft steht der Grund am Ende des Bescheids.
+
 ### Spielraum
 Die Seite zeigt, was in diesem Jahr noch möglich ist: Kosten, die im letzten Jahr gebucht waren und jetzt fehlen, vergessene Fahrten, die Reparaturgrenze je Haus (15 % des Gebäudewerts in den ersten drei Jahren nach dem Kauf, ohne Umsatzsteuer), günstige Miete an Angehörige und Minijobs. Fahrzeuge und geplante Anschaffungen erscheinen nur bei Gewerbe. Ein Beleg zählt immer für das Haus, in dem du das Material verbraucht hast.
 
@@ -142,7 +154,7 @@ Die Seite zeigt, was in diesem Jahr noch möglich ist: Kosten, die im letzten Ja
 Hier rechnest du Fragen durch: Reparatur sofort oder verteilt abziehen, Hilfe einstellen oder beauftragen, geplante Anschaffung, privat oder gewerblich vermieten und persönliche Abzüge. Das Ergebnis ändert sich beim Tippen. Ein Wechsel der Rechtsform gehört vorher zur Steuerberatung.
 
 ### Gesetze & Urteile
-Unter **Steuern → Gesetze & Urteile** zeigt die App neue Meldungen von Bundesfinanzministerium, Bundesfinanzhof und Bundesgesetzblatt, dazu Änderungen an wichtigen Gesetzestexten. Mit **Jetzt einschalten und prüfen** geht es los. **Für Vermieter** zeigt nur, was Vermieter betrifft, **Alle Meldungen** den Rest. Passt eine Meldung zu deinen Daten, steht dort **Könnte dich betreffen**. **Lesen** öffnet eine Meldung mit Link zum Original; **In einfachen Worten erklären** fasst sie auf deinem Rechner zusammen. **Beobachtete Gesetzestexte → Ansehen** zeigt je Quelle, wann sie zuletzt gelesen wurde oder warum es nicht ging. Eine Meldung ändert nie von selbst, wie die App rechnet.
+Unter **Steuern → Gesetze & Urteile** zeigt die App neue Meldungen von Bundesfinanzministerium, Bundesfinanzhof und Bundesgesetzblatt, dazu Änderungen an wichtigen Gesetzestexten. Mit **Jetzt einschalten und prüfen** geht es los. **Für Vermieter** zeigt nur, was Vermieter betrifft, **Alle Meldungen** den Rest. Passt eine Meldung zu deinen Daten, steht dort **Könnte dich betreffen**. **Lesen** öffnet eine Meldung mit Link zum Original; **In einfachen Worten erklären** fasst sie auf deinem Rechner zusammen. **Beobachtete Gesetzestexte → Ansehen** zeigt je Quelle, wann sie zuletzt gelesen wurde oder warum es nicht ging. Bei einer Entscheidung des Bundesfinanzhofs lädt **Text vom Bundesfinanzhof laden** den Wortlaut. Eine Meldung ändert nie von selbst, wie die App rechnet.
 
 ## 8. Assistent, Sprache und KI-Modelle
 ### KI-Modelle
@@ -211,8 +223,6 @@ Unter **Finanzen → Mieteingänge** vergleicht die App deine Mietverträge mit 
 
 Ändert sich die Miete, trage im Mietvertrag den neuen Betrag und bei **Neue Miete gilt ab** das Datum ein.
 
-## Rechtsquellen und Bescheide speichern
+## Rechtsquellen speichern
 
-Unter **Dokumente → Gesetz oder Urteil ablegen** einen öffentlichen Originaltext oder Auszug mit HTTPS-Quellenlink eingeben. Thema, Fundstelle, Rechtsstatus, Gültigkeit und Prüfjahr kontrollieren. Die separate Regelübernahme erfordert bei dokumentiertem Status eine tatsächliche Regelversion und ein Datum; Änderungen werden protokolliert. Unter Dokumente nach Typ Rechtsquelle und per Textsuche nach Themen, Quelle oder Aktenzeichen suchen. Öffnen zeigt den gespeicherten Text; die HTML-Druckvorlage kann im Browser als PDF gespeichert werden. Kein automatischer Volltextabruf und kein amtlich beglaubigtes PDF.
-
-Unter **Steuern → Bescheide** stehen deine Steuerbescheide. **Vergleichen** wählen, das Veranlagungsjahr und Werte am Original kontrollieren, eigene Vergleichswerte eingeben und bestätigen. Abweichungen sind Prüfhinweise, keine verbindliche Rechtsprüfung; fehlende Werte bleiben offen.
+Unter **Dokumente → Gesetz oder Urteil ablegen** einen öffentlichen Originaltext oder Auszug mit HTTPS-Quellenlink eingeben. Thema, Fundstelle, Rechtsstatus, Gültigkeit und Prüfjahr kontrollieren. Die separate Regelübernahme erfordert bei dokumentiertem Status eine tatsächliche Regelversion und ein Datum; Änderungen werden protokolliert. Unter Dokumente nach Typ Rechtsquelle und per Textsuche nach Themen, Quelle oder Aktenzeichen suchen. Öffnen zeigt den gespeicherten Text; die HTML-Druckvorlage kann im Browser als PDF gespeichert werden. Ein amtlich beglaubigtes PDF ist das nicht.

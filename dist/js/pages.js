@@ -57,7 +57,7 @@ const ACTIONS={
 };
 async function act(action){
  const [key,...rest]=action.split(':'),value=rest.join(':');
- if([onboardingAction,setupAction,taxAction,formAction,hintsAction,marginAction,legalAction,rentAction,letterAction,chargeAction,modelAction].some(handle=>handle(key,value)))return;
+ if([onboardingAction,setupAction,taxAction,formAction,assessmentAction,hintsAction,marginAction,legalAction,rentAction,letterAction,chargeAction,modelAction].some(handle=>handle(key,value)))return;
  if(PAGE_ACTIONS[key])return go(PAGE_ACTIONS[key]);
  await ACTIONS[key]?.(value);
 }

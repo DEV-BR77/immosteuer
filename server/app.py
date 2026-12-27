@@ -25,8 +25,8 @@ from vault_store import VaultStore, VaultConflict
 from session_store import SessionStore
 from ollama_client import ollama, ensure_running
 import updater
-from legal_monitor import LegalMonitor
-from legal_review import screen_text, compare_assessment
+from legal_monitor import LegalMonitor, fetch_decision
+from legal_review import screen_text
 from tax_core import calculate as calculate_tax
 from assistant_tools import ToolContext, TOOLS, TOOL_NAMES
 from voice import voice_status, transcribe, speak
@@ -438,13 +438,14 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_json(200,{'text':transcribe(self.server.db_path.parent,body.get('audio'),safe_text(body.get('mime'),100,'Audioformat'),safe_text(body.get('model','small'),30,'Modell'),safe_text(body.get('device','cpu'),10,'Gerät'))})
             elif path=='/api/voice/speak':
                 self.send_json(200,{'audio':speak(self.server.db_path.parent,safe_text(body.get('text'),3500,'Vorlesetext'),safe_text(body.get('voice','de_DE-thorsten-medium'),50,'Stimme')),'mime':'audio/wav'})
+            elif path=='/api/legal-analysis/decision':
+                if set(body)!={'url'}:raise ValueError('Nur der Link zur Entscheidung ist erlaubt.')
+                self.send_json(200,fetch_decision(body['url']))
             elif path=='/api/legal-analysis/screen':
                 if set(body)!={'text','level'}:raise ValueError('Nur Dokumenttext und Textumfang erforderlich.')
                 self.send_json(200,screen_text(body['text'],body['level']))
             elif path=='/api/legal-analysis/explain':
                 self.send_json(200,explain_legal_text(self.server.model,body))
-            elif path=='/api/assessment/compare':
-                self.send_json(200,compare_assessment(body))
             elif path=='/api/tax/calculate':
                 self.send_json(200,calculate_tax(body))
             elif path=='/api/chat':
