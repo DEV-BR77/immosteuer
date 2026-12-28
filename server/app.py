@@ -491,6 +491,8 @@ def local_ocr_ready():
 class LocalServer(ThreadingHTTPServer):
     # On Windows, address reuse lets two servers share one port and the old one keeps answering.
     allow_reuse_address=os.name!='nt'
+    # The page loads about 40 files at once. With the default of 5 waiting connections Windows refuses some of them.
+    request_queue_size=128
 
 
 def stop_with_parent(pid, server):

@@ -11,7 +11,9 @@ const file='Beleg aus der alten Version äöü';
 (async()=>{
  const browser=await chromium.launch(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{channel:'msedge'}),errors=[],p=await browser.newPage();
  p.setDefaultTimeout(60000);p.on('pageerror',e=>errors.push(e.stack||e.message));p.on('dialog',d=>d.accept());
- const login=async()=>{await p.goto(url);await p.fill('#vaultPassword',password);await p.click('#vaultForm button[type=submit]');await p.waitForSelector('#nav button')};
+ const login=async()=>{await p.goto(url);await p.fill('#vaultPassword',password);await p.click('#vaultForm button[type=submit]');await p.waitForSelector('#nav button',{timeout:20000})};
+ // Bis 0.8.2 fehlte unter Windows manchmal ein Teil der Seite. Dort hilft neu laden, die neue Version muss ohne auskommen.
+ const loginOld=async()=>{try{await login()}catch{console.log('Alte Version nicht vollständig geladen, zweiter Versuch');errors.length=0;await login()}};
  const actions={
   async create(){
    await p.goto(url);await p.click('#startReal');await p.fill('#vaultPassword',password);await p.fill('#vaultRepeat',password);await p.click('#vaultForm button[type=submit]');
@@ -20,7 +22,7 @@ const file='Beleg aus der alten Version äöü';
    await p.evaluate(async text=>{const audience=data.audience;data=makeDemo();data.audience=audience;data.demoVersion=0;await putBlob('alt',new File([text],'alt.txt',{type:'text/plain'}));data.docs.push({id:'alt',name:'alt.txt',type:'Rechnung',object:'a',date:'2026-05-04',fields:[{name:'Lieferant',value:'Alt GmbH'}],textByPage:{1:text}});await save();await vaultQueue;if(vaultError)throw vaultError},file);
   },
   async update(){
-   at('Anmelden');await login();at('Nach Update suchen');await p.evaluate(()=>checkForUpdate());await p.click('#updateNow');at('Update starten');await p.click('#updateStart');at('Auf neue Version warten');
+   at('Anmelden');await loginOld();at('Nach Update suchen');await p.evaluate(()=>checkForUpdate());await p.click('#updateNow');at('Update starten');await p.click('#updateStart');at('Auf neue Version warten');
    // Das Fenster lädt neu, sobald die neue Version läuft. Ein geänderter Installer kann einige Minuten brauchen.
    const end=Date.now()+15*60000;let now='';
    while(Date.now()<end){now=await fetch(url+'/api/config',{signal:AbortSignal.timeout(5000)}).then(r=>r.json()).then(c=>c.version).catch(()=>'');if(now===version)break;await new Promise(r=>setTimeout(r,2000))}

@@ -10,6 +10,7 @@ Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheite
 
 - **Feste Zeitgrenzen:** Dauert ein Schritt der Aktualisierung zu lange, bricht die App ihn ab und holt die bisherige Version zurück. Deine Daten bleiben unverändert.
 - **Klare Meldung:** Hat es nicht geklappt, steht nach dem Neustart da, woran es lag.
+- **Behoben:** Unter Windows wurde die Seite manchmal nicht vollständig geladen. Dann ließ sich zum Beispiel der Datentresor nicht öffnen.
 - **Schneller:** Beim Wechsel von 0.4.0 auf diese Version lädt die App keine Sprach- und KI-Bestandteile mehr nach.
 
 ## [0.8.1] - 2026-12-27, in 0.8.2 enthalten
