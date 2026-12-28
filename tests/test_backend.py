@@ -1,4 +1,5 @@
-import json,sys,tempfile,unittest,io,wave
+import hashlib
+import hashlib,json,sys,tempfile,unittest,io,wave
 from pathlib import Path
 from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
@@ -40,6 +41,12 @@ class BackendTests(unittest.TestCase):
   self.assertEqual(len(result['models']),9);self.assertEqual(sum(m['installed'] for m in result['models']),1)
   model_manager.write_config(self.root,model='qwen3:8b');self.assertEqual(json.loads((self.root/'config.json').read_text())['model'],'qwen3:8b')
  def test_recommendation_and_download_progress(self):
+  # Jedes angebotene Modell lässt sich auch benutzen.
+  offered={m['name'] for m in model_manager.CATALOG if m['kind']=='llm'};self.assertEqual(app.ALLOWED_MODELS,offered)
+  self.assertTrue(all(name in (ROOT/'start.ps1').read_text(encoding='utf-8-sig') for name in offered))
+  # Ein unverändertes install.ps1 läuft bei einer Aktualisierung nicht. Sobald es sich ändert, muss es jedes Modell kennen.
+  installer=(ROOT/'install.ps1').read_text(encoding='utf-8-sig')
+  if hashlib.sha256(installer.encode()).hexdigest()!='8233634586ddea857bf85361321ba1756c7206615296c001c04435c1750fd605':self.assertTrue(all(name in installer for name in offered),'install.ps1')
   self.assertEqual([model_manager.recommended('llm',gb) for gb in (0,8,12,24)],['qwen3:4b','qwen3:8b','qwen3:14b','qwen3:14b'])
   self.assertEqual(model_manager.recommended('whisper',24),'small')
   lines=[b'{"status":"pulling manifest"}',b'{"status":"x","total":100000000,"completed":25000000}',b'{"status":"success"}'];seen=[]

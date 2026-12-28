@@ -6,13 +6,15 @@ Technische Angaben für alle, die an ImmoSteuer mitarbeiten. Für die Nutzung re
 
 | Branch | Zweck |
 |---|---|
-| `main` | Freigegebener Stand, derzeit 0.4.0 |
+| `main` | Freigegebener Stand, derzeit 0.8.2 |
+| `vorab/<Version>` | Vorabversionen, bauen aufeinander auf. 0.5.0 bis 0.8.2 sind in `main` enthalten |
 | `release/0.4.0` | Entwicklungsbranch von 0.4.0, in `main` enthalten |
 | `claude/…` | Arbeitsbranch für den jeweils offenen Pull Request |
 | `release/0.3.0`, `feature/local-ollama` | Vollständig in `release/0.4.0` enthalten, werden nicht mehr weitergeführt |
 
 - Jedes Paket bekommt einen eigenen Pull Request gegen den Entwicklungsbranch, mit Tests und einem Eintrag in [CHANGELOG.md](../CHANGELOG.md). README und Handbuch werden im selben Pull Request angepasst.
 - **Veröffentlichen:** Version in `dist/js/version.js` ohne Zusatz eintragen (z. B. `0.4.1`), Text unter `.github/release-notes/v0.4.1.md` anlegen, nach `main` mergen. `release.yml` baut `ImmoSteuer.zip`, installiert und bedient genau diese Datei auf einem frischen Windows und veröffentlicht sie nur, wenn alles klappt. Dabei entsteht auch der Tag.
+- **Vorabversion:** Branch `vorab/0.5.0`, Version `0.5.0 · Vorabversion`, gleicher Text unter `.github/release-notes/v0.5.0.md`. Der Push veröffentlicht nach denselben Prüfungen `v0.5.0-vorab` als Pre-release. `releases/latest` und der Update-Knopf bleiben bei der letzten freigegebenen Version.
 - Stände zum Testen tragen einen Zusatz, z. B. `0.4.1 · Teststand 1`, und werden nicht veröffentlicht. Veröffentlichte Historie nicht überschreiben.
 - [GIT-HISTORY.md](GIT-HISTORY.md) ist ein Auszug aus Git (`python scripts/git_history.py`).
 
@@ -83,5 +85,7 @@ Weitere Einzelheiten zum Rechenkern: [STEUERKERN.md](STEUERKERN.md).
 ## Aktualisierung aus der App
 - `server/updater.py` fragt die neueste Veröffentlichung des Projekts ab, prüft SHA-256, Inhalt und Versionsnummer, legt die neue Version in `data/update/new` ab und sichert die Datenbanken nach `data/sicherung-vor-update`.
 - Der Server endet danach mit Code 42. `start.ps1` tauscht die Dateien, führt bei geändertem `install.ps1` die Einrichtung aus und startet neu. Antwortet die neue Version nicht, stellt es die alte aus `data/update/old` wieder her. Das gilt auch beim nächsten Start nach einem Abbruch.
+- Zeitgrenzen: Download 8 Minuten, Dateien tauschen 2 Minuten, Einrichtung 8 Minuten, Start der neuen Version etwa 3 Minuten. Danach kommt die alte Version zurück, der Grund steht in `data/update/reason.txt`.
+- Es gilt immer das `start.ps1` der bisherigen Version, weil dieses Fenster schon läuft. Version 0.4.0 hat für die Einrichtung noch keine Zeitgrenze. Deshalb `install.ps1` nur ändern, wenn neue Bestandteile nötig sind, dann auch `qwen3:14b` in die Modellauswahl aufnehmen. Bleibt die Datei gleich, entfällt der Schritt.
 - Nie ersetzt werden `data`, `.venv`, `.git` und `dist/vendor`. In einem Git-Ordner ist die Aktualisierung gesperrt.
 - Test des ganzen Ablaufs unter Windows: `tests/windows-update-test.ps1`.

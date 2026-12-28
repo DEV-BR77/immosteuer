@@ -35,7 +35,18 @@ function partMonth(c,month){
  const end=c['Mietende (optional)']||'',last=new Date(Date.UTC(+month.slice(0,4),+month.slice(5),0)).toISOString().slice(0,10);
  return c.Mietbeginn.startsWith(month)&&!c.Mietbeginn.endsWith('-01')||end.startsWith(month)&&end<last;
 }
-// Bezahlte Vorauszahlungen aus den Buchungen. Bei einer Warmmiete zählt, was über der Kaltmiete liegt, bei einem angebrochenen Monat der Anteil laut Vertrag.
+// Nebenkosten in einer Warmmiete: was über der Kaltmiete liegt, bei einem angebrochenen Monat der Anteil laut Vertrag.
+function warmPrepaid(contract,month,sum){
+ const term=termIn(contract,month),cold=toCents(term.cold||0),full=cold+toCents(term.costs||0);
+ return partMonth(contract,month)&&sum<full?Math.round(sum*(full-cold)/full):Math.max(0,sum-cold);
+}
+// Der Vertrag, zu dem eine gebuchte Miete gehört.
+function entryContract(entry){
+ if(entry.contract)return rentContract(entry.contract);
+ const month=entry.rentMonth||entry.date.slice(0,7),fits=masterRows('Mietverträge').filter(c=>{const flat=rentFlat(c),end=c['Mietende (optional)'];return flat['Haus-ID']===entry.object&&flat.Bezeichnung===entry.unit&&c.Mietbeginn?.slice(0,7)<=month&&(!end||end.slice(0,7)>=month)});
+ return fits.length===1?fits[0]:undefined;
+}
+// Bezahlte Vorauszahlungen aus den Buchungen.
 function bookedPrepaid(contract,y=chargeYear){
  const flat=rentFlat(contract),months=new Map();let cents=0;
  for(const e of data.entries){
@@ -44,10 +55,7 @@ function bookedPrepaid(contract,y=chargeYear){
   if(e.contract?e.contract!==contract['Vertrag-ID']:!(contract.Mietbeginn.slice(0,7)<=month&&(!contract['Mietende (optional)']||contract['Mietende (optional)'].slice(0,7)>=month)))continue;
   if(e.category==='Warmmiete')months.set(month,(months.get(month)||0)+toCents(e.amount));else cents+=toCents(e.amount);
  }
- for(const [month,sum] of months){
-  const term=rentTerms(contract).filter(t=>t.from.slice(0,7)<=month).at(-1)||rentTerms(contract)[0],cold=toCents(term.cold||0),full=cold+toCents(term.costs||0);
-  cents+=partMonth(contract,month)&&sum<full?Math.round(sum*(full-cold)/full):Math.max(0,sum-cold);
- }
+ for(const [month,sum] of months)cents+=warmPrepaid(contract,month,sum);
  return cents;
 }
 const prepaidOf=(contract,record=chargeRecord())=>record.prepaid[contract['Vertrag-ID']]??bookedPrepaid(contract);

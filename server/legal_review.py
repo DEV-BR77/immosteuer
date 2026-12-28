@@ -1,7 +1,5 @@
-"""Deterministic legal screening and confirmed assessment comparison, not legal advice."""
-from decimal import Decimal as D
+"""Deterministic legal screening, not legal advice."""
 import re
-from tax_core import decimal, num
 
 TOPICS={
  'Vermietung & Einkunftsart':r'vermiet|verpacht|anlage\s*v\b|§\s*21\b|gewerblich',
@@ -29,8 +27,6 @@ def rental_topics(title,text=''):
     # Im Titel reicht ein Treffer. Im Text braucht es zwei, sonst zählt jede beiläufige Erwähnung.
     return [name for name,pattern in RENTAL_TOPICS.items() if re.search(pattern,title,re.I) or len(re.findall(pattern,text,re.I))>1]
 
-ASSESSMENT_FIELDS={
- 'rental':'Einkünfte Vermietung/Verpachtung','trade':'Einkünfte Gewerbebetrieb','employment':'Einkünfte nichtselbstständige Arbeit','afa':'Gebäude-AfA','interest':'Schuldzinsen','special':'Sonderausgaben','taxable':'Zu versteuerndes Einkommen','tariff':'Tarifliche Einkommensteuer','assessed':'Festgesetzte Einkommensteuer','prepaid':'Angerechnete Zahlungen','balance':'Abrechnung (Nachzahlung + / Erstattung −)'}
 FLAGS={'Rechtsbehelfsbelehrung':r'rechtsbehelfsbelehrung|einspruch','Vorbehalt der Nachprüfung':r'vorbehalt.{0,30}nachprüfung|§\s*164\b','Vorläufigkeit':r'vorläufig|§\s*165\b','Erläuterungen / Abweichungen':r'erläuterung|abweichung|nicht berücksichtigt','Änderung / Aufhebung':r'änderungsbescheid|geändert|aufgehoben'}
 
 def evidence(text,pattern):
@@ -48,17 +44,3 @@ def screen_text(text,level='full'):
     cases=list(dict.fromkeys(m.group(0) for m in re.finditer(r'\b(?:[IVX]{1,5}|[1-9]\d?)\s+[A-Z]{1,3}\s+\d{1,5}/\d{2,4}\b',text)))[:15]
     flags=[{'label':k,'excerpt':e} for k,p in FLAGS.items() if (e:=evidence(text,p))]
     return {'level':level,'signals':signals,'citations':citations,'case_ids':cases,'flags':flags,'note':'Textsignale, keine juristisch bestätigte Auslegung. Fundstellen, Geltungszeitraum, Rechtskraft, Sachverhalt und Übertragbarkeit am Original prüfen. Keine Fristberechnung.'}
-
-def compare_assessment(body):
-    if not isinstance(body,dict) or set(body)!={'year','rows','confirmed','text'} or body['confirmed'] is not True:raise ValueError('Zuordnung zum Veranlagungsjahr, geprüfte Werte und Bestätigung erforderlich.')
-    y=str(body['year']);rows=body['rows'];text=body['text']
-    if not re.fullmatch(r'20\d{2}',y) or not isinstance(rows,list) or len(rows)>len(ASSESSMENT_FIELDS):raise ValueError('Ungültiger Veranlagungszeitraum oder Wertebestand.')
-    result=[];seen=set()
-    for r in rows:
-        if not isinstance(r,dict) or set(r)!={'field','expected','assessed'} or r['field'] not in ASSESSMENT_FIELDS or r['field'] in seen:raise ValueError('Ungültiges oder doppeltes Vergleichsfeld.')
-        seen.add(r['field']);a=decimal(r['expected'],signed=True) if r['expected'] is not None else None;b=decimal(r['assessed'],signed=True) if r['assessed'] is not None else None
-        if a is None and b is None:continue
-        diff=b-a if a is not None and b is not None else None
-        result.append({'field':r['field'],'label':ASSESSMENT_FIELDS[r['field']],'expected':num(a) if a is not None else None,'assessed':num(b) if b is not None else None,'difference':num(diff) if diff is not None else None,'status':'Wert fehlt' if diff is None else 'Abweichung' if diff else 'Gleich'})
-    screening=screen_text(text)
-    return {'year':y,'rows':result,'differences':sum(r['status']=='Abweichung' for r in result),'incomplete':sum(r['status']=='Wert fehlt' for r in result),'flags':screening['flags'],'note':'Erklärungs-/Sollwerte gegen bestätigte Bescheidwerte vergleichen. Beträge sind getrennte Größen; Differenzen werden nicht summiert. Kein festgestellter Fehler, kein Fristbeginn und keine Einspruchsempfehlung. Bekanntgabe und Rechtsbehelfsbelehrung im Original zeitnah prüfen.'}

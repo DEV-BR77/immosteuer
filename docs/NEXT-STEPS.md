@@ -1,13 +1,9 @@
 # Nächste Schritte
 
-Offene Punkte nach Version 0.4.0. Was fertig ist, steht in [Was ist neu?](../CHANGELOG.md). Die Übersicht für Nutzer ist [Geplante Ausbaustufen](ROADMAP.md). Neue Ideen kommen zuerst hierher.
+Offene Punkte. Was fertig ist, steht in [Was ist neu?](../CHANGELOG.md). Die Übersicht für Nutzer ist [Geplante Ausbaustufen](ROADMAP.md). Neue Ideen kommen zuerst hierher.
 
 ## Vereinbart, Reihenfolge nach Absprache
 
-- **Anlage V:** Werte je Haus und Steuerjahr zum Übertragen in Mein ELSTER. Zuordnung je Steuerjahr getrennt.
-- **Steuerbescheide:** Bescheid mit eigener Tarifrechnung vergleichen, passende Urteile vorschlagen. Urteile nie ungeprüft in Steuerregeln übernehmen.
-- **Fahrzeuge:** Anlagenverzeichnis und Historie, Fahrtenbuch, Vergleich der Abrechnungsarten für privat, gewerblich und angestellt.
-- **Lieferanten und Preise:** Rechnungspositionen, elektronische Rechnungen (XRechnung, ZUGFeRD), Preisverlauf. Externe Preise nur nach Freigabe.
 - **Version 2:** Steuererklärung für Angestellte, getrennt vom Immobilienbestand. Abgabe über ELSTER nach Prüfung von Schnittstelle und Lizenz.
 
 ## Offene Punkte zu vorhandenen Funktionen
@@ -19,7 +15,13 @@ Offene Punkte nach Version 0.4.0. Was fertig ist, steht in [Was ist neu?](../CHA
 - App auf einem fremden Windows-Rechner
 
 ### Steuern
-- Ein Haus mit mehreren Eigentümern und deren Anteilen
+- Anlage V 2026: Zeilennummern in `server/tax_rules.json`, Abschnitt `rental.form`, ergänzen, sobald das Formular veröffentlicht ist (voraussichtlich Anfang 2027)
+- Anlage V: Gewerberäume, Garagen, Ferienwohnungen, verteilter Erhaltungsaufwand und Umsatzsteuer als eigene Zeilen
+- Steuerbescheide: Erkennung an echten Bescheiden prüfen, Solidaritätszuschlag und Kirchensteuer vergleichen, Feiertage der Länder, bekannte Aktenzeichen für einen Einspruch mit Ruhen des Verfahrens
+- Fahrzeuge: Umsatzsteuer auf die private Nutzung, mehrere privat genutzte Fahrzeuge, Leasing und Sonderzahlung, Elektroautos aus der Zeit vor 2019, Fahrten vom Handy eintragen, Fahrten zum Haus aus dem Fahrtenbuch übernehmen
+- Fahrzeuge für Angestellte: mit Version 2
+- Anlage FE-V und FE-V-Objekt: Zeilennummern für gemeinsame Häuser
+- Fahrten bei gemeinsamen Häusern je Person statt nach Anteil
 - Geerbte und geschenkte Häuser, eigene Nutzung, Gebäude ohne Wohnungen
 - Kürzere Nutzungsdauer laut Gutachten, höhere Abschreibung bei Neubau und Denkmal
 - Weitere Paragrafen für Vermieter in die beobachteten Gesetzestexte aufnehmen, nach gemeinsamer Auswahl
@@ -28,6 +30,12 @@ Offene Punkte nach Version 0.4.0. Was fertig ist, steht in [Was ist neu?](../CHA
 - Schreiben an mehrere Mieter auf einmal, mit Vorschau je Empfänger und ohne Versand
 - Nebenkosten: Heizkosten selbst verteilen, abweichendes Abrechnungsjahr
 - Sammelbuchungen in camt.053, ältere MT940-Dateien, direkte Anbindung nur lesend
+
+### Lieferanten und Preise
+- Erkennung der Positionen an echten Rechnungen prüfen, besonders HORNBACH
+- Positionen je Lieferant anlernen, wenn eine Rechnung anders aufgebaut ist
+- Preis je Liter oder Meter bei verschiedenen Packungsgrößen, Versandkosten verteilen
+- Preise aus dem Internet nur nach Freigabe und ohne Belegdaten
 
 ### Technik
 - Eigene Wissensnotizen verschlüsseln

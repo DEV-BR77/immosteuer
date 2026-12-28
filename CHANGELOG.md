@@ -2,7 +2,68 @@
 
 Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheiten zu Commits und Branches stehen in [docs/GIT-HISTORY.md](docs/GIT-HISTORY.md).
 
-**Aktuell ist Version 0.4.0.** [Herunterladen](https://github.com/DEV-BR77/immosteuer/releases/latest)
+**Aktuell ist Version 0.8.2.** [Herunterladen](https://github.com/DEV-BR77/immosteuer/releases/latest). Vorabversionen zum Testen stehen in der [Liste aller Versionen](https://github.com/DEV-BR77/immosteuer/releases).
+
+## [0.8.2] - 2026-12-28
+
+**Kurz gesagt:** Neu gegenüber 0.4.0 sind Anlage V, Steuerbescheid, Fahrtenbuch und Preisvergleich. Einzelheiten stehen unter 0.5.0 bis 0.8.1. Dazu kommt mehr Sicherheit beim Aktualisieren:
+
+- **Feste Zeitgrenzen:** Dauert ein Schritt der Aktualisierung zu lange, bricht die App ihn ab und holt die bisherige Version zurück. Deine Daten bleiben unverändert.
+- **Klare Meldung:** Hat es nicht geklappt, steht nach dem Neustart da, woran es lag.
+- **Schneller:** Beim Wechsel von 0.4.0 auf diese Version lädt die App keine Sprach- und KI-Bestandteile mehr nach.
+
+## [0.8.1] - 2026-12-27, in 0.8.2 enthalten
+
+**Kurz gesagt:** Zwei Korrekturen beim Preisvergleich.
+
+- **Behoben:** Stehen auf einer Rechnung Artikel mit 7 % und mit 19 % Umsatzsteuer, rechnet die App nicht mehr mit einem Mischsatz. Bei elektronischen Rechnungen nimmt sie den Satz der Position. Sonst steht „Umsatzsteuer unklar“ dabei und der Artikel wird nicht verglichen.
+- **Behoben:** Gelesene Positionen gelten nach dem Speichern nicht mehr von selbst als geprüft. Mit **Positionen stimmen** bestätigst du sie.
+
+## [0.8.0] - 2026-12-27, in 0.8.2 enthalten
+
+**Kurz gesagt:** Die App liest die einzelnen Positionen deiner Rechnungen und zeigt, wo derselbe Artikel wie viel gekostet hat.
+
+- **Positionen lesen:** Beim Einlesen einer Rechnung erkennt die App Artikel, Menge und Preis. Sie übernimmt nur Zeilen, bei denen Menge mal Einzelpreis die Summe ergibt. Unter **Positionen für den Preisvergleich** prüfst und änderst du sie.
+- **Elektronische Rechnungen:** XRechnung (.xml) und ZUGFeRD (PDF mit eingebetteter Rechnung) liest die App genau aus.
+- **Neue Seite Finanzen → Lieferanten:** Artikel mit letztem Preis, Änderung zum Kauf davor und günstigstem Kauf. Darunter alle Lieferanten mit Ausgaben und Belegen.
+- **Gleiche Artikel bei verschiedenen Lieferanten** schlägt die App vor. Verglichen wird erst, wenn du zustimmst.
+- **Hinweis,** wenn ein Artikel zuletzt deutlich teurer war.
+- **Vorhandene Belege** lassen sich mit einem Klick nach Positionen durchsuchen.
+- **Behoben:** Ein Grundsteuer- oder Kfz-Steuerbescheid erscheint nicht mehr unter den Einkommensteuerbescheiden, wenn er als „Steuerbescheid“ abgelegt ist.
+
+## [0.7.0] - 2026-12-27, in 0.8.2 enthalten
+
+**Kurz gesagt:** Die App führt dein Fahrtenbuch und zeigt, auf welchem Weg du für dein Fahrzeug am meisten abziehst.
+
+- **Vergleich je Fahrzeug:** 1-%-Regel, Fahrtenbuch und Kilometerpauschale nebeneinander, jeweils mit Rechenweg. Geht ein Weg bei dir nicht, steht der Grund dabei.
+- **Fahrtenbuch** unter Steuern → Fahrzeuge: Datum, Kilometerstand, Ziel und Grund. Der letzte Kilometerstand steht schon da, frühere Ziele und deine Häuser stehen zur Auswahl. Fehlende Kilometer zeigt die App an.
+- **Änderungen bleiben sichtbar:** Eine geänderte oder gestrichene Fahrt bleibt im Fahrtenbuch erhalten. Das ganze Jahr lässt sich drucken oder als PDF speichern.
+- **Elektro und Hybrid mit Stecker:** Die App rechnet mit dem günstigeren Anteil am Listenpreis und auf Wunsch mit der schnellen Abschreibung für Elektroautos.
+- **Weg zum Betrieb** rechnet die App mit der Entfernungspauschale.
+- **Kauf und Verkauf:** Restwert am Jahresende und Gewinn oder Verlust beim Verkauf.
+- **Geändert:** Bei der 1-%-Regel zählen jetzt alle Monate, in denen du das Fahrzeug hattest, auch nach dem Ende der Abschreibung.
+
+## [0.6.0] - 2026-12-27, in 0.8.2 enthalten
+
+**Kurz gesagt:** Die App prüft deinen Steuerbescheid und sagt dir, bis wann du Einspruch einlegen kannst.
+
+- **Steuern → Bescheide → Prüfen:** Die App liest die Werte aus dem Bescheid vor und stellt sie neben deine. Für die Vermietung schlägt sie den Wert aus deinen Buchungen vor, die Steuer rechnet sie selbst nach.
+- **Abweichungen** stehen mit Betrag und einer einfachen Erklärung da. Bei der Vermietung nennt die App, was der Unterschied an Steuer ausmacht.
+- **Einspruchsfrist:** Aus dem Datum des Bescheids errechnet die App den letzten Tag. Er steht auch unter **Hinweise**.
+- **Einspruch vorbereiten** legt ein Schreiben mit den abweichenden Werten an. Die Begründung ergänzt du selbst, verschickt wird nichts.
+- **Vorläufig oder unter Vorbehalt:** Findet die App solche Stellen im Bescheid, erklärt sie, was sie bedeuten.
+- **Urteile vom Bundesfinanzhof laden:** Mit einem Klick holt die App den Text einer Entscheidung zum Lesen. Wie die App rechnet, ändert sich dadurch nicht.
+
+## [0.5.0] - 2026-12-27, in 0.8.2 enthalten
+
+**Kurz gesagt:** Die Werte für die Anlage V stehen fertig sortiert bereit, und ein Haus kann mehreren gehören.
+
+- **Neue Seite Steuern → Anlage V:** Einnahmen und Kosten je Haus und Steuerjahr in der Reihenfolge des Formulars, mit Zeilennummer, Rechenweg und den Buchungen dahinter. Ein Klick kopiert den Betrag für Mein ELSTER. Die Liste lässt sich drucken oder als PDF speichern.
+- **Zeilennummern je Steuerjahr** sind für 2024 und 2025 hinterlegt. Das Formular 2026 ist noch nicht veröffentlicht, bis dahin zeigt die App die Nummern von 2025 mit einem Hinweis.
+- **Bitte selbst prüfen** nennt Beträge, die nicht einfach in eine Zeile gehören, zum Beispiel Modernisierungen, teure Anschaffungen oder Kosten ohne Haus.
+- **Haus mit mehreren Eigentümern:** Auf der Seite des Hauses trägst du die Anteile in Prozent ein. Jeder zieht dann nur seinen Anteil ab. Auch jemand, der die App nicht nutzt, lässt sich so berücksichtigen. Bisherige Häuser bleiben, wie sie sind.
+- **Feststellungserklärung:** Geben die Eigentümer getrennte Steuererklärungen ab, weist die App darauf hin und zeigt die Beträge für alle zusammen und je Person.
+- **Behoben:** Das KI-Modell „Sehr gründlich“ ließ sich laden, aber nicht benutzen.
 
 ## [0.4.0] - 2026-12-27
 

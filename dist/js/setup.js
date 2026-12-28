@@ -46,7 +46,7 @@ const SETUP_STEPS=[
   read:c=>c.row||{},
   write(v,c){if(!v['Name / Firma'])return c.row?'Bitte den Namen eintragen.':v;if(c.row)Object.assign(c.row,v);else masterRows('Vermieter').push({'Vermieter-ID':id(),...v});const owners=masterRows('Vermieter');if(owners.length===1)for(const o of data.objects)if(!o.ownerId){o.ownerId=owners[0]['Vermieter-ID'];houseRowForWrite(o)['Vermieter-ID']=o.ownerId}}},
  {id:'house',title:'Haus',per:'newHouse',show:rental,why:'Bezeichnung und Baujahr.',
-  fields:()=>[{key:'name',label:'Bezeichnung',hint:'Am besten Straße und Hausnummer'},{key:'built',label:'Baujahr',hint:'Bestimmt den Abschreibungssatz',type:'number'},{key:'state',label:'Bundesland',hint:'Für passende Meldungen zur Grundsteuer',optional:true,options:[{value:'',label:'Bitte wählen'},...STATES]},...(masterRows('Vermieter').length>1?[{key:'owner',label:'Vermieter',optional:true,options:masterRows('Vermieter').map(r=>({value:r['Vermieter-ID'],label:r['Name / Firma']}))}]:[])],
+  fields:c=>[{key:'name',label:'Bezeichnung',hint:'Am besten Straße und Hausnummer'},{key:'built',label:'Baujahr',hint:'Bestimmt den Abschreibungssatz',type:'number'},{key:'state',label:'Bundesland',hint:'Für passende Meldungen zur Grundsteuer',optional:true,options:[{value:'',label:'Bitte wählen'},...STATES]},...(masterRows('Vermieter').length>1&&!(c?.house&&sharedHouse(c.house))?[{key:'owner',label:'Vermieter',optional:true,options:masterRows('Vermieter').map(r=>({value:r['Vermieter-ID'],label:r['Name / Firma']}))}]:[])],
   summary:v=>`${v.name}, Baujahr ${v.built}`,
   read:c=>c.house?{name:c.house.name,built:houseRow(c.house).Baujahr,state:houseRow(c.house).Bundesland,owner:c.house.ownerId}:{},
   write(v,c){
@@ -54,7 +54,7 @@ const SETUP_STEPS=[
    if(data.objects.some(o=>o!==c.house&&o.name===v.name))return 'Ein Haus mit dieser Bezeichnung gibt es schon.';
    if(filled(v.built)&&!(Number.isInteger(Number(v.built))&&v.built>=1000&&v.built<=2100))return 'Bitte das Baujahr vierstellig eintragen.';
    const house=c.house||createHouse(v.name,v.owner||masterRows('Vermieter')[0]?.['Vermieter-ID']||''),row=houseRowForWrite(house);
-   house.name=row.Bezeichnung=v.name;row.Baujahr=filled(v.built)?Number(v.built):'';row.Bundesland=v.state||'';if(v.owner)house.ownerId=row['Vermieter-ID']=v.owner;
+   house.name=row.Bezeichnung=v.name;row.Baujahr=filled(v.built)?Number(v.built):'';row.Bundesland=v.state||'';if(v.owner&&!sharedHouse(house))house.ownerId=row['Vermieter-ID']=v.owner;
   }},
  {id:'buy',title:'Kauf des Hauses',per:'house',show:rental,why:'Daraus berechnet die App, was du jedes Jahr abschreiben kannst.',none:'Nicht gekauft, zum Beispiel geerbt',
   fields:()=>[{key:'date',label:'Kaufdatum',hint:'Tag der Übergabe laut Kaufvertrag',type:'date'},{key:'price',label:'Kaufpreis in €',type:'number'},{key:'side',label:'Nebenkosten in €',hint:'Notar, Makler, Grunderwerbsteuer. Kann leer bleiben',type:'number',optional:true},{key:'land',label:'Anteil Grundstück in %',hint:'Steht oft im Kaufvertrag. Der Boden wird nicht abgeschrieben',type:'number',max:100}],
@@ -246,7 +246,7 @@ function houseUI(){
  const view=yearView().filter(e=>e.object===house.id),flats=CONTEXTS.flat().filter(c=>c.house===house),one=CONTEXTS.house().filter(c=>c.house===house);
  const homeRow=c=>{const contract=flatContract(c.id),rent=contract?.['Kaltmiete EUR'],who=contractTenants(contract).map(t=>tenantName(t['Mieter-ID'])).join(', ');return stepRow(setupStep('flat'),[c],[c.unit||'Neue Wohnung',who,filled(rent)?euro(rent)+' kalt':''].filter(Boolean).join(' · '))};
  C.innerHTML=`<div class="setup"><h2 class="page-name">${esc(house.name)}</h2>${cashNumbers(view)}${saidMarkup()}
- <div class="card"><h2>Angaben zum Haus</h2><ol>${['house','buy','loan','trips'].map(key=>stepRow(setupStep(key),one)).join('')}</ol></div>
+ <div class="card"><h2>Angaben zum Haus</h2><ol>${['house','buy','loan','trips'].map(key=>stepRow(setupStep(key),one)).join('')}${owners().length?settingsRow('Eigentümer',ownersText(house),plainButton('houseShares:'+house.id,'Ändern')):''}</ol></div>
  <div class="card"><h2>Wohnungen und Mieter</h2><ol>${flats.map(homeRow).join('')}</ol><div class="actions">${plainButton('stepOpen:flat:neu-'+house.id,'+ Wohnung')}${house.units.length?plainButton('unitNumbers:'+house.id,'Zahlen je Wohnung'):''}</div></div>
  <details><summary>Haus oder Wohnung löschen</summary><p class="muted">Löschen geht nur, solange keine Buchungen, Belege und Mietverträge dazugehören.</p><div class="actions">${house.units.map((u,i)=>plainButton('unitDelete:'+i,u+' löschen')).join('')}${plainButton('houseDelete','Haus löschen')}</div></details></div>`;
  bindStepForm();

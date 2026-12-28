@@ -4,9 +4,9 @@
 const PAGES={
  'Einstieg':()=>welcomeUI(),'Einrichtung':()=>setupUI(),'Haus':()=>houseUI(),'Übersicht':()=>homeUI(),'Hinweise':()=>hintsUI(),
  'Häuser':()=>objectsUI(),'Mieter':()=>tenantsUI(),'Nebenkosten':()=>chargesUI(),'Schreiben':()=>lettersUI(),
- 'Buchungen':()=>bookingsUI(),'Kontoauszüge':()=>bankUI(),'Mieteingänge':()=>rentUI(),'Auswertung':()=>reportsUI(),
+ 'Buchungen':()=>bookingsUI(),'Lieferanten':()=>suppliersUI(),'Kontoauszüge':()=>bankUI(),'Mieteingänge':()=>rentUI(),'Auswertung':()=>reportsUI(),
  'Dokumente':()=>archiveUI(),'Dokument anlernen':()=>learnUI(),
- 'Steuern sparen':()=>taxUI(),'Spielraum':()=>marginUI(),'Vergleiche':()=>comparisonsUI(),'Persönliche Abzüge':()=>personalUI(),'Bescheide':()=>assessmentsUI(),'Gesetze & Urteile':()=>legalUI(),'Fahrzeuge':()=>vehiclesUI(),
+ 'Steuern sparen':()=>taxUI(),'Anlage V':()=>formUI(),'Spielraum':()=>marginUI(),'Vergleiche':()=>comparisonsUI(),'Persönliche Abzüge':()=>personalUI(),'Bescheide':()=>assessmentsUI(),'Gesetze & Urteile':()=>legalUI(),'Fahrtenbuch':()=>logbookUI(),'Fahrzeuge':()=>vehiclesUI(),
  'Stammdaten':()=>masterDataUI()
 };
 // Unterseiten ohne eigenen Reiter nennen ihren Namen selbst, sonst steht oben der Menüpunkt.
@@ -16,10 +16,10 @@ function render(){renderNavigation();renderStoreSwitch();renderYear();pageAction
 
 const closeModal=()=>{if($('#modal').open)$('#modal').close()};
 // Öffnen einer Seite aus einer Schaltfläche heraus
-const PAGE_ACTIONS={tax:'Steuern sparen',vehiclesOpen:'Fahrzeuge',legalOpen:'Gesetze & Urteile',bankOpen:'Kontoauszüge',archiveOpen:'Dokumente',masterOpen:'Stammdaten',profileOpen:'Mein Profil',objects:'Häuser'};
+const PAGE_ACTIONS={tax:'Steuern sparen',vehiclesOpen:'Fahrzeuge',suppliersOpen:'Lieferanten',legalOpen:'Gesetze & Urteile',bankOpen:'Kontoauszüge',archiveOpen:'Dokumente',masterOpen:'Stammdaten',profileOpen:'Mein Profil',objects:'Häuser'};
 const ACTIONS={
  legalManual:()=>legalManualUI(),legalInspect:v=>{closeModal();legalInspectUI(v)},legalReview:async v=>{closeModal();await legalReviewUI(v)},assessmentReview:v=>assessmentReviewUI(v),
- ownerNew:()=>ownerUI(''),ownerEdit:v=>ownerUI(v),ownerDelete:v=>deleteOwner(v),
+ ownerNew:()=>ownerUI(''),ownerEdit:v=>ownerUI(v),ownerDelete:v=>deleteOwner(v),houseShares:v=>sharesUI(v),
  bankImport:()=>openBankImport(),bankMatch:v=>bankMatch(v),csvImport:()=>openCSV(),
  bankUnlink:async v=>{const row=(data.bankRows||[]).find(x=>x.id===v);if(row&&confirm('Nur die Zuordnung lösen?')){delete row.entryId;await save();render()}},
  importDoc:()=>{closeModal();current=null;go('Dokument anlernen');$('#upload').click()},bookdoc:v=>bookingFromDoc(v),
@@ -33,7 +33,7 @@ const ACTIONS={
   try{await replaceVault(emptyPortfolio());current=null;letterDraft=null;go(startPage());notice('Alles gelöscht. Du kannst neu beginnen.')}catch(e){notice('Löschen fehlgeschlagen: '+e.message)}
  },
  addvehicle:()=>editVehicle(''),editvehicle:v=>editVehicle(v),
- delvehicle:v=>{if(data.entries.some(e=>e.vehicleId===v))return notice('Zu diesem Fahrzeug gibt es noch Buchungen. Entferne dort zuerst das Fahrzeug.');if(confirm('Fahrzeug löschen?')){data.vehicles=data.vehicles.filter(x=>x.id!==v);save();render()}},
+ delvehicle:v=>{if(logbookOf(v,true).length)return notice('Zu diesem Fahrzeug gibt es ein Fahrtenbuch. Hebe es auf und trag beim Fahrzeug das Verkaufsdatum ein.');if(data.entries.some(e=>e.vehicleId===v))return notice('Zu diesem Fahrzeug gibt es noch Buchungen. Entferne dort zuerst das Fahrzeug.');if(confirm('Fahrzeug löschen?')){data.vehicles=data.vehicles.filter(x=>x.id!==v);save();render()}},
  addobj:()=>addHouse(),unitNumbers:v=>unitNumbers(v),unit:v=>addUnit(v),categoryReview:()=>categoryReviewUI(),addentry:()=>entryUI(''),editentry:v=>entryUI(v),
  unlinkdoc:v=>{if(!confirm('Den Beleg von dieser Buchung lösen? Beide bleiben erhalten.'))return;const e=data.entries.find(x=>x.id===v);if(e)delete e.docId;closeModal();save();render()},
  delentry:v=>{const x=data.entries.find(e=>e.id===v);if(!x||!confirm(`Diese Buchung löschen? ${showDate(x.date)}, ${x.label}, ${euro(x.amount)}`))return;releaseBankRow(x);data.entries=data.entries.filter(e=>e!==x);closeModal();save();render()},
@@ -45,7 +45,7 @@ const ACTIONS={
   const d=data.docs.find(x=>x.id===v);if(!d)return;
   if(d.generated&&d.legalMeta)return openLegalArchive(d);
   if(d.generated)return openLetter(letterOf(d));
-  const file=await getBlob(v);if(!file)return notice('Die Datei fehlt.');
+  const file=await getBlob(v)||demoInvoice(d);if(!file)return notice('Die Datei fehlt.');
   closeModal();current={...d,fields:structuredClone(d.fields),file};go('Dokument anlernen');
  },
  deldoc:async v=>{
@@ -57,7 +57,7 @@ const ACTIONS={
 };
 async function act(action){
  const [key,...rest]=action.split(':'),value=rest.join(':');
- if([onboardingAction,setupAction,taxAction,hintsAction,marginAction,legalAction,rentAction,letterAction,chargeAction,modelAction].some(handle=>handle(key,value)))return;
+ if([onboardingAction,setupAction,taxAction,formAction,assessmentAction,vehicleAction,logbookAction,priceAction,hintsAction,marginAction,legalAction,rentAction,letterAction,chargeAction,modelAction].some(handle=>handle(key,value)))return;
  if(PAGE_ACTIONS[key])return go(PAGE_ACTIONS[key]);
  await ACTIONS[key]?.(value);
 }

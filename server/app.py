@@ -25,16 +25,17 @@ from vault_store import VaultStore, VaultConflict
 from session_store import SessionStore
 from ollama_client import ollama, ensure_running
 import updater
-from legal_monitor import LegalMonitor
-from legal_review import screen_text, compare_assessment
+from legal_monitor import LegalMonitor, fetch_decision
+from legal_review import screen_text
 from tax_core import calculate as calculate_tax
 from assistant_tools import ToolContext, TOOLS, TOOL_NAMES
 from voice import voice_status, transcribe, speak
-from model_manager import catalogue, start_download, job_status, read_config, write_config
+from model_manager import CATALOG, catalogue, start_download, job_status, read_config, write_config
+
+ALLOWED_MODELS = {m['name'] for m in CATALOG if m['kind'] == 'llm'}
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
-ALLOWED_MODELS = {"qwen3:4b", "qwen3:8b"}
 CONTEXT_SIZE = 8192
 KEEP_ALIVE = '15m'  # loading the model takes far longer than answering
 MAX_BODY = 13_000_000
@@ -401,6 +402,8 @@ class Handler(SimpleHTTPRequestHandler):
             elif path=='/api/update/install':
                 self.send_json(200,self.server.updates.install())
                 self.server.restart=True;threading.Thread(target=self.server.shutdown,daemon=True).start()
+                # start.ps1 waits for the end of this process, so it must end even if something in it hangs.
+                deadline=threading.Timer(20,os._exit,(updater.RESTART,));deadline.daemon=True;deadline.start()
             elif path=='/api/demo/delete':
                 self.send_json(200,self.server.demo.clear())
             elif (action:=re.fullmatch(r'/api/(vault|demo)/(save|replace|file/get|file/put|file/delete)',path)):
@@ -437,13 +440,14 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_json(200,{'text':transcribe(self.server.db_path.parent,body.get('audio'),safe_text(body.get('mime'),100,'Audioformat'),safe_text(body.get('model','small'),30,'Modell'),safe_text(body.get('device','cpu'),10,'Gerät'))})
             elif path=='/api/voice/speak':
                 self.send_json(200,{'audio':speak(self.server.db_path.parent,safe_text(body.get('text'),3500,'Vorlesetext'),safe_text(body.get('voice','de_DE-thorsten-medium'),50,'Stimme')),'mime':'audio/wav'})
+            elif path=='/api/legal-analysis/decision':
+                if set(body)!={'url'}:raise ValueError('Nur der Link zur Entscheidung ist erlaubt.')
+                self.send_json(200,fetch_decision(body['url']))
             elif path=='/api/legal-analysis/screen':
                 if set(body)!={'text','level'}:raise ValueError('Nur Dokumenttext und Textumfang erforderlich.')
                 self.send_json(200,screen_text(body['text'],body['level']))
             elif path=='/api/legal-analysis/explain':
                 self.send_json(200,explain_legal_text(self.server.model,body))
-            elif path=='/api/assessment/compare':
-                self.send_json(200,compare_assessment(body))
             elif path=='/api/tax/calculate':
                 self.send_json(200,calculate_tax(body))
             elif path=='/api/chat':
@@ -517,7 +521,12 @@ class UpdateService:
         try:return (self.data/'update'/'result.txt').read_text(encoding='utf-8')
         except OSError:return ''
 
-    def seen(self):(self.data/'update'/'result.txt').unlink(missing_ok=True)
+    def reason(self):
+        try:return (self.data/'update'/'reason.txt').read_text(encoding='utf-8')[:300]
+        except (OSError,ValueError):return ''
+
+    def seen(self):
+        for name in ('result.txt','reason.txt'):(self.data/'update'/name).unlink(missing_ok=True)
 
     def enabled(self):return read_config(self.data).get('updateCheck',True) is not False
 
@@ -528,7 +537,7 @@ class UpdateService:
                 try:self.release=updater.find_release()
                 except (OSError,ValueError):self.release=None;self.error='GitHub ist gerade nicht erreichbar.'
             shown=self.release and {k:self.release[k] for k in ('version','notes')}
-            return {'enabled':self.enabled(),'release':shown if self.enabled() or force else None,'error':self.error,'result':self.result()}
+            return {'enabled':self.enabled(),'release':shown if self.enabled() or force else None,'error':self.error,'result':self.result(),'reason':self.reason()}
 
     def install(self):
         if not self.supervised:raise ValueError('Bitte die App über start.cmd öffnen und dann aktualisieren.')

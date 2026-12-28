@@ -39,6 +39,10 @@ Unter **Immobilien → Häuser** zeigt die Liste je Haus die Zahl der Wohnungen,
 
 Erkannte Werte sind Vorschläge und müssen geprüft werden. Früher gespeicherte Vorlagen gelten weiter, wenn ihr Name im Beleg steht.
 
+**Elektronische Rechnungen:** Eine XRechnung wählst du als .xml-Datei aus, eine ZUGFeRD-Rechnung als PDF. Lieferant, Beträge und Positionen kommen dann direkt aus der Rechnung und müssen nicht erraten werden.
+
+**Positionen für den Preisvergleich** aufklappen, um Artikel, Menge und Summe zu prüfen. Darunter steht, ob alles zusammen zum Beleg passt. Mit **Positionen stimmen** gelten sie als geprüft, bis dahin steht im Preisvergleich „gelesen, nicht geprüft“. Für die Buchung brauchst du die Positionen nicht.
+
 ### Gespeicherte Dokumente
 - Rechnungen, Mietverträge, Bescheide und erzeugte Schreiben stehen in einer Liste. Dokument öffnen, um das Original und die Felder anzusehen.
 - **Buchung erzeugen** öffnet dieselbe Buchung auch später aus der Liste. Mehrere Buchungen pro Original sind möglich; Doppelerfassung vermeiden. Buchungen zeigen den Link „Dokument öffnen“. Beim Löschen verknüpfter Dokumente erst die Verknüpfung in Buchungen lösen.
@@ -61,6 +65,16 @@ Datum;Objekt;Einheit;Art;Kategorie;Beschreibung;Betrag
 05.01.2026;Musterhaus;;Ausgabe;Instandhaltung;Material;49,95
 ```
 
+
+### Lieferanten und Preise
+Unter **Finanzen → Lieferanten** steht, was du für denselben Artikel bezahlt hast: der letzte Preis, die Änderung zum Kauf davor und der günstigste Kauf. **Verlauf** zeigt alle Käufe mit dem Beleg dahinter.
+
+- Beim selben Lieferanten erkennt die App einen Artikel an der Artikelnummer, sonst an der Bezeichnung.
+- Heißt er bei einem anderen Lieferanten anders, fragt sie **Ist das derselbe Artikel?** Du kannst Artikel auch im Verlauf selbst zusammenlegen und wieder trennen.
+- Verglichen wird nur in derselben Einheit, immer mit Umsatzsteuer. Versandkosten und Mengenrabatte sind nicht herausgerechnet.
+- Alle Preise stammen aus deinen eigenen Belegen. Im Internet sucht die App nicht.
+
+Darunter stehen alle Lieferanten mit Ausgaben und Belegen. **Buchungen** zeigt, was du dort bezahlt hast.
 
 ## 5. Schreiben
 Unter **Immobilien → Schreiben** wählst du aus, was du brauchst. Die App füllt Anschrift, Anrede und Beträge aus deinen Daten aus. Danach liest du den Brief, änderst bei Bedarf etwas und klickst auf **Drucken oder als PDF speichern**. Verschickt wird nichts. Gespeicherte Schreiben stehen darunter und unter **Dokumente**.
@@ -107,7 +121,41 @@ Oben steht, was du im gewählten Jahr abziehst und wie viel Steuer du dadurch et
 Die Ersparnis in Euro erscheint, wenn du dein zu versteuerndes Einkommen eingetragen hast. Die App rechnet mit dem Steuertarif des Jahres, ohne Kirchensteuer und Solidaritätszuschlag. Alle Beträge sind Schätzungen und ersetzen keine Steuerberatung. Hast du ein Haus geerbt oder geschenkt bekommen, gelten andere Regeln, die App berechnet dafür keine Abschreibung.
 
 ### Mehrere Vermieter
-Vermieter stehen unter **Einstellungen → Mein Profil**. Jeder hat eigene Häuser, ein eigenes Einkommen und eine eigene Steuerrechnung. Gibt es mehr als einen, wählst du auf den Steuerseiten oben, wessen Zahlen du sehen willst. Ein Haus gehört immer genau einem Vermieter.
+Vermieter stehen unter **Einstellungen → Mein Profil**. Jeder hat eigene Häuser, ein eigenes Einkommen und eine eigene Steuerrechnung. Gibt es mehr als einen, wählst du auf den Steuerseiten oben, wessen Zahlen du sehen willst.
+
+**Ein Haus gehört mehreren:** Öffne das Haus unter **Immobilien → Häuser** und wähle bei **Eigentümer → Ändern** die Anteile in Prozent. Sie stehen im Grundbuch. Auf den Steuerseiten zählt danach für jeden nur sein Anteil, auch bei Fahrten und Abschreibung. Nutzt ein Miteigentümer die App nicht, trag nur deinen Anteil ein. Einnahmen und Ausgaben unter Finanzen gelten weiter für das ganze Haus.
+
+### Anlage V
+Die Seite zeigt für ein Haus und ein Jahr alle Werte in der Reihenfolge des Steuerformulars. Gezählt werden nur echte Buchungen, keine Planung.
+
+1. Oben Haus und Jahr wählen.
+2. Fehlende Angaben zum Haus ergänzen, falls die Seite danach fragt.
+3. Mit **Rechenweg** prüfen, woraus ein Betrag besteht. **Diese Buchungen ansehen** öffnet die Buchungen dahinter.
+4. In [Mein ELSTER](https://www.elster.de) die Anlage V öffnen. Ein Klick auf einen Betrag kopiert ihn, eingefügt wird mit Strg+V.
+
+| Wert | Woher er kommt |
+|---|---|
+| Mieteinnahmen ohne Nebenkosten | Kaltmiete. Eine Warmmiete teilt die App nach dem Mietvertrag auf. |
+| Vorauszahlungen, Nachzahlungen und Rückzahlungen | Gebuchte Nebenkosten der Mieter |
+| Miete von Angehörigen | Verträge, die unter Spielraum als Miete an Angehörige markiert sind |
+| Abschreibung, Schuldzinsen, Fahrten | Angaben auf der Seite des Hauses |
+| Kosten zum Umlegen oder selbst getragen | Grundsteuer, Gebäudebetrieb, Heizung und Versicherung zählen als umgelegt, sobald Mieter Nebenkosten zahlen. Die Hausverwaltung trägst du immer selbst. |
+
+Beträge sind auf volle Euro zu deinen Gunsten gerundet. **Bitte selbst prüfen** nennt, was oben nicht enthalten ist. Die Zeilennummern gelten für die Formulare 2024 und 2025. Für 2026 gibt es noch kein amtliches Formular, dort stehen die Nummern von 2025 als Anhalt. Bei Gewerbe oder einer Gesellschaft gehören die Mieten nicht in die Anlage V.
+
+Gehört das Haus mehreren mit getrennten Steuererklärungen, gebt ihr zusammen eine Feststellungserklärung ab. Die App zeigt dafür die Beträge des ganzen Hauses und den Anteil je Person, aber keine Zeilennummern.
+
+### Bescheide
+Unter **Steuern → Bescheide** stehen deine Einkommensteuerbescheide. Einen neuen fügst du mit **+ Bescheid** als PDF oder Foto hinzu und wählst als Dokumenttyp „Steuerbescheid“.
+
+1. **Prüfen** öffnen. Steuerjahr und Datum des Bescheids kontrollieren. Darunter steht der letzte Tag für einen Einspruch.
+2. Unter **Im Bescheid** stehen die Werte, die die App im Text erkannt hat. Vergleiche sie mit dem Original.
+3. Unter **Erwartet** steht, was du erklärt hast. Für die Vermietung schlägt die App den Wert aus der Anlage V vor. Was du nicht weißt, bleibt leer.
+4. **Werte stimmen, jetzt prüfen** zeigt die Abweichungen mit einer Erklärung. **Passt, erledigt** beendet den Hinweis. **Einspruch vorbereiten** legt ein Schreiben an, das du ergänzt und selbst verschickst.
+
+**So rechnet die App die Frist:** Ein Bescheid gilt am vierten Tag nach seinem Datum als angekommen, bei Bescheiden bis Ende 2024 am dritten Tag. Danach läuft ein Monat. Fällt das Ende auf ein Wochenende oder einen bundesweiten Feiertag, zählt der nächste Werktag. Feiertage einzelner Bundesländer rechnet die App nicht ein. Kam der Brief später an, trag den Tag ein und hebe den Umschlag auf.
+
+Die Steuer rechnet die App für die Jahre nach, deren Tarif sie kennt. Eine Abweichung ist noch kein Fehler des Finanzamts, oft steht der Grund am Ende des Bescheids.
 
 ### Spielraum
 Die Seite zeigt, was in diesem Jahr noch möglich ist: Kosten, die im letzten Jahr gebucht waren und jetzt fehlen, vergessene Fahrten, die Reparaturgrenze je Haus (15 % des Gebäudewerts in den ersten drei Jahren nach dem Kauf, ohne Umsatzsteuer), günstige Miete an Angehörige und Minijobs. Fahrzeuge und geplante Anschaffungen erscheinen nur bei Gewerbe. Ein Beleg zählt immer für das Haus, in dem du das Material verbraucht hast.
@@ -119,8 +167,23 @@ Die Seite zeigt, was in diesem Jahr noch möglich ist: Kosten, die im letzten Ja
 ### Vergleiche
 Hier rechnest du Fragen durch: Reparatur sofort oder verteilt abziehen, Hilfe einstellen oder beauftragen, geplante Anschaffung, privat oder gewerblich vermieten und persönliche Abzüge. Das Ergebnis ändert sich beim Tippen. Ein Wechsel der Rechtsform gehört vorher zur Steuerberatung.
 
+### Fahrzeuge
+Die Seite erscheint bei Gewerbe oder sobald ein Fahrzeug angelegt ist. Mit **+ Fahrzeug** trägst du Kauf, Listenpreis und die geschätzte betriebliche Nutzung ein. Kaufpreis, Tanken, Werkstatt, Steuer und Versicherung buchst du unter Finanzen und wählst dabei das Fahrzeug aus.
+
+Je Fahrzeug siehst du, was du auf welchem Weg abziehen kannst:
+
+| Weg | So rechnet die App |
+| --- | --- |
+| 1-%-Regel | Alle Kosten, minus 1 % vom Listenpreis je Monat für private Fahrten. Geht nur über 50 % betrieblicher Nutzung. |
+| Fahrtenbuch | Alle Kosten, minus der private Anteil nach Kilometern. Ohne Fahrten rechnet die App mit deiner Schätzung. |
+| Kilometerpauschale | 0,30 € je betrieblichem Kilometer, das Fahrzeug bleibt privat. Geht bis 50 % betrieblicher Nutzung. |
+
+Den Weg von zu Hause zum Betrieb zieht die App immer nur mit der Entfernungspauschale ab. Bei Elektroautos und Hybriden mit Stecker zählt für den privaten Teil je nach Kaufdatum, Listenpreis und Reichweite nur ein Viertel oder die Hälfte. Umsatzsteuer ist nicht enthalten. 1-%-Regel oder Fahrtenbuch gilt immer für ein ganzes Jahr.
+
+**Fahrtenbuch führen:** Auf **Fahrtenbuch** und dann **+ Fahrt** klicken. Bei betrieblichen Fahrten gehören Ziel und Grund mit dem Namen des Besuchten dazu, bei privaten reicht der Kilometerstand. Trag jede Fahrt spätestens nach sieben Tagen ein. Fehlen Kilometer zwischen zwei Fahrten, zeigt die App die Lücke. **Ändern** und **Streichen** löschen nichts, die alte Fassung bleibt erhalten und steht auch im Ausdruck. Ob das Finanzamt das Fahrtenbuch anerkennt, entscheidet es selbst.
+
 ### Gesetze & Urteile
-Unter **Steuern → Gesetze & Urteile** zeigt die App neue Meldungen von Bundesfinanzministerium, Bundesfinanzhof und Bundesgesetzblatt, dazu Änderungen an wichtigen Gesetzestexten. Mit **Jetzt einschalten und prüfen** geht es los. **Für Vermieter** zeigt nur, was Vermieter betrifft, **Alle Meldungen** den Rest. Passt eine Meldung zu deinen Daten, steht dort **Könnte dich betreffen**. **Lesen** öffnet eine Meldung mit Link zum Original; **In einfachen Worten erklären** fasst sie auf deinem Rechner zusammen. **Beobachtete Gesetzestexte → Ansehen** zeigt je Quelle, wann sie zuletzt gelesen wurde oder warum es nicht ging. Eine Meldung ändert nie von selbst, wie die App rechnet.
+Unter **Steuern → Gesetze & Urteile** zeigt die App neue Meldungen von Bundesfinanzministerium, Bundesfinanzhof und Bundesgesetzblatt, dazu Änderungen an wichtigen Gesetzestexten. Mit **Jetzt einschalten und prüfen** geht es los. **Für Vermieter** zeigt nur, was Vermieter betrifft, **Alle Meldungen** den Rest. Passt eine Meldung zu deinen Daten, steht dort **Könnte dich betreffen**. **Lesen** öffnet eine Meldung mit Link zum Original; **In einfachen Worten erklären** fasst sie auf deinem Rechner zusammen. **Beobachtete Gesetzestexte → Ansehen** zeigt je Quelle, wann sie zuletzt gelesen wurde oder warum es nicht ging. Bei einer Entscheidung des Bundesfinanzhofs lädt **Text vom Bundesfinanzhof laden** den Wortlaut. Eine Meldung ändert nie von selbst, wie die App rechnet.
 
 ## 8. Assistent, Sprache und KI-Modelle
 ### KI-Modelle
@@ -189,8 +252,6 @@ Unter **Finanzen → Mieteingänge** vergleicht die App deine Mietverträge mit 
 
 Ändert sich die Miete, trage im Mietvertrag den neuen Betrag und bei **Neue Miete gilt ab** das Datum ein.
 
-## Rechtsquellen und Bescheide speichern
+## Rechtsquellen speichern
 
-Unter **Dokumente → Gesetz oder Urteil ablegen** einen öffentlichen Originaltext oder Auszug mit HTTPS-Quellenlink eingeben. Thema, Fundstelle, Rechtsstatus, Gültigkeit und Prüfjahr kontrollieren. Die separate Regelübernahme erfordert bei dokumentiertem Status eine tatsächliche Regelversion und ein Datum; Änderungen werden protokolliert. Unter Dokumente nach Typ Rechtsquelle und per Textsuche nach Themen, Quelle oder Aktenzeichen suchen. Öffnen zeigt den gespeicherten Text; die HTML-Druckvorlage kann im Browser als PDF gespeichert werden. Kein automatischer Volltextabruf und kein amtlich beglaubigtes PDF.
-
-Unter **Steuern → Bescheide** stehen deine Steuerbescheide. **Vergleichen** wählen, das Veranlagungsjahr und Werte am Original kontrollieren, eigene Vergleichswerte eingeben und bestätigen. Abweichungen sind Prüfhinweise, keine verbindliche Rechtsprüfung; fehlende Werte bleiben offen.
+Unter **Dokumente → Gesetz oder Urteil ablegen** einen öffentlichen Originaltext oder Auszug mit HTTPS-Quellenlink eingeben. Thema, Fundstelle, Rechtsstatus, Gültigkeit und Prüfjahr kontrollieren. Die separate Regelübernahme erfordert bei dokumentiertem Status eine tatsächliche Regelversion und ein Datum; Änderungen werden protokolliert. Unter Dokumente nach Typ Rechtsquelle und per Textsuche nach Themen, Quelle oder Aktenzeichen suchen. Öffnen zeigt den gespeicherten Text; die HTML-Druckvorlage kann im Browser als PDF gespeichert werden. Ein amtlich beglaubigtes PDF ist das nicht.

@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-27.5",
+  "version": "2026-12-27.8",
   "sources": {
     "tariff_2024_2025": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/Broschueren_Bestellservice/datensammlung-zur-steuerpolitik-2026.pdf?__blob=publicationFile&channel=MSN&v=8#page=33",
     "tariff_2026": "https://www.gesetze-im-internet.de/estg/__32a.html",
@@ -76,23 +76,186 @@
       "small_assets": "https://www.gesetze-im-internet.de/estg/__6.html",
       "home_day": "https://www.gesetze-im-internet.de/estg/__4.html",
       "property_tax_relief": "https://www.gesetze-im-internet.de/grstg_1973/__34.html",
-      "reserve": "https://www.bundesfinanzhof.de/de/presse/pressemeldungen/detail/noch-kein-steuerabzug-fuer-hausgeldzahlungen-in-die-erhaltungsruecklage"
+      "reserve": "https://www.bundesfinanzhof.de/de/presse/pressemeldungen/detail/noch-kein-steuerabzug-fuer-hausgeldzahlungen-in-die-erhaltungsruecklage",
+      "joint_owners": "https://www.gesetze-im-internet.de/ao_1977/__180.html",
+      "payment_date": "https://www.gesetze-im-internet.de/estg/__11.html",
+      "vehicle_use": "https://www.gesetze-im-internet.de/estg/__6.html",
+      "vehicle_commute": "https://www.gesetze-im-internet.de/estg/__4.html",
+      "electric_depreciation": "https://www.gesetze-im-internet.de/estg/__7.html"
     },
     "depreciation": [
-      {"built_until": 1924, "percent": 2.5},
-      {"built_until": 2022, "percent": 2},
-      {"built_until": 9999, "percent": 3}
+      {
+        "built_until": 1924,
+        "percent": 2.5
+      },
+      {
+        "built_until": 2022,
+        "percent": 2
+      },
+      {
+        "built_until": 9999,
+        "percent": 3
+      }
     ],
     "repair_limit": 0.15,
     "repair_years": 3,
     "trip_rate": 0.3,
-    "repair_spread_years": [2, 5],
-    "relatives": {"full_from": 0.66, "split_below": 0.5},
-    "planned_purchase": {"share": 0.5, "profit_limit": 200000, "business_use": 0.9, "years": 3},
+    "repair_spread_years": [
+      2,
+      5
+    ],
+    "relatives": {
+      "full_from": 0.66,
+      "split_below": 0.5
+    },
+    "planned_purchase": {
+      "share": 0.5,
+      "profit_limit": 200000,
+      "business_use": 0.9,
+      "years": 3
+    },
     "small_asset_net": 800,
-    "home_day": {"day": 6, "year": 1260},
+    "home_day": {
+      "day": 6,
+      "year": 1260
+    },
     "meal_day": 14,
-    "property_tax_relief": {"half": 0.25, "full": 0.5}
+    "property_tax_relief": {
+      "half": 0.25,
+      "full": 0.5
+    },
+    "form": {
+      "2024": {
+        "id": "2024AnlV",
+        "source": "https://www.steuertipps.de/downloads/article/aav_11786726814/1/aav_anlage_v_2024.pdf",
+        "lines": {
+          "rent": 15,
+          "relatives": 19,
+          "prepaid": 20,
+          "settled": 21,
+          "relatives_prepaid": 22,
+          "relatives_settled": 23,
+          "other": 29,
+          "income": 32,
+          "building": 33,
+          "interest": 46,
+          "repairs": 55,
+          "passed_on": 73,
+          "running": 76,
+          "misc": 80,
+          "costs": 83,
+          "result": 85,
+          "owners": 86,
+          "reduced_rent": 87,
+          "assets": 42
+        }
+      },
+      "2025": {
+        "id": "2025AnlV",
+        "source": "https://www.finanzamt.nrw.de/dokumente/anlage-v-einkuenfte-aus-vermietungverpachtung-bebauter-grundstuecke-2025",
+        "lines": {
+          "rent": 15,
+          "relatives": 19,
+          "prepaid": 20,
+          "settled": 21,
+          "relatives_prepaid": 22,
+          "relatives_settled": 23,
+          "other": 29,
+          "income": 32,
+          "building": 33,
+          "interest": 46,
+          "repairs": 55,
+          "passed_on": 73,
+          "running": 76,
+          "misc": 80,
+          "costs": 83,
+          "result": 85,
+          "owners": 86,
+          "reduced_rent": 87,
+          "assets": 42
+        }
+      }
+    },
+    "vehicles": {
+      "one_percent_above": 0.5,
+      "must_be_private_below": 0.1,
+      "commute_share": 0.0003,
+      "logbook_days": 7,
+      "commute_rates": [
+        {
+          "until": 2020,
+          "near": 0.3,
+          "far": 0.3
+        },
+        {
+          "until": 2021,
+          "near": 0.3,
+          "far": 0.35
+        },
+        {
+          "until": 2025,
+          "near": 0.3,
+          "far": 0.38
+        },
+        {
+          "until": 9999,
+          "near": 0.38,
+          "far": 0.38
+        }
+      ],
+      "electric": {
+        "from": "2019-01-01",
+        "until": "2030-12-31",
+        "small": 0.25,
+        "large": 0.5,
+        "limits": [
+          {
+            "bought_until": "2023-12-31",
+            "price": 60000
+          },
+          {
+            "bought_until": "2025-06-30",
+            "price": 70000
+          },
+          {
+            "bought_until": "2030-12-31",
+            "price": 100000
+          }
+        ]
+      },
+      "plug_in": {
+        "from": "2019-01-01",
+        "until": "2030-12-31",
+        "share": 0.5,
+        "max_co2": 50,
+        "ranges": [
+          {
+            "bought_until": "2021-12-31",
+            "km": 40
+          },
+          {
+            "bought_until": "2024-12-31",
+            "km": 60
+          },
+          {
+            "bought_until": "2030-12-31",
+            "km": 80
+          }
+        ]
+      },
+      "electric_depreciation": {
+        "from": "2025-07-01",
+        "until": "2027-12-31",
+        "percent": [
+          75,
+          10,
+          5,
+          5,
+          3,
+          2
+        ]
+      }
+    }
   },
   "formulas": {
     "difference": [

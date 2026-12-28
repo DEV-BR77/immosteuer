@@ -93,6 +93,8 @@ def failure_reason(error):
     return str(error)[:200] if isinstance(error,ValueError) and str(error) else 'Die Seite ließ sich nicht lesen.'
 def fetch(url):
     if url not in {x[1] for x in SOURCES.values()}:raise ValueError('Quelle nicht freigegeben.')
+    return read_page(url)
+def read_page(url):
     req=Request(url,headers={'User-Agent':'ImmoSteuer-Rechtsmonitor/1.0','Accept':'application/rss+xml, application/xml, text/html'})
     try:res=open_checked(req)
     except HTTPError as error:
@@ -127,6 +129,27 @@ class VisibleText(HTMLParser):
         if self.row:self.row['text'].append(text)
         if any('jnhtml' in c.split() or 'jnnorm' in c.split() for t,c in self.stack):self.statute.append(text)
         if self.link:self.link[1].append(text)
+class DecisionText(VisibleText):
+    """Only the article of a decision page, one paragraph per line."""
+    PARTS={'m-article__header','m-article__intro','m-article__body'}
+    def __init__(self):super().__init__();self.parts=[];self.decision=False
+    def handle_starttag(self,tag,attrs):
+        super().handle_starttag(tag,attrs)
+        if 'm-decisions' in (dict(attrs).get('class') or '').split():self.decision=True
+        if tag in ('p','h1','h2','h3','li','br'):self.parts.append('\n')
+    def handle_data(self,text):
+        super().handle_data(text)
+        if not any(t in ('script','style','noscript') for t,_ in self.stack) and any(self.PARTS&set((c or '').split()) for _,c in self.stack):self.parts.append(text.replace('\n',' '))
+DECISION_URL=re.compile(r'https://www\.bundesfinanzhof\.de/de/entscheidung(?:en)?/entscheidungen-online/detail/STRE\d{9}/?')
+def fetch_decision(url):
+    """Loads the text of one BFH decision after a click. The text is only shown for reading, it never changes a rule."""
+    if not isinstance(url,str) or not DECISION_URL.fullmatch(url):raise ValueError('Bitte den Link zu einer einzelnen Entscheidung des Bundesfinanzhofs angeben.')
+    try:raw=read_page(url)
+    except OSError as error:raise ValueError(failure_reason(error)) from None
+    parser=DecisionText();parser.feed(raw.decode('utf-8','replace'));parser.close()
+    text='\n'.join(line for line in map(clean,''.join(parser.parts).splitlines()) if line)
+    if not parser.decision or 'ECLI:DE:BFH:' not in text or not 100<=len(text)<=120000:raise ValueError('Der Text ließ sich nicht sicher lesen. Öffne das Original und kopiere den Abschnitt von Hand.')
+    return {'text':text,'url':url}
 def local_name(node):return node.tag.rsplit('}',1)[-1] if isinstance(node.tag,str) else ''
 def entry(title,url,published,preview,version,reference=''):
     return {'title':title,'url':url,'published':published,'version':version,'preview':preview,'reference':reference,'signals':screen_text(title+' '+preview,'preview')['signals']}

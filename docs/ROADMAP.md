@@ -2,12 +2,8 @@
 
 Hier steht, was noch dazukommt. Was die App heute kann, beschreibt das [Handbuch](HANDBUCH.md).
 
-- **Steuererklärung:** Werte fertig sortiert zum Übertragen in die Anlage V
-- **Steuerbescheide:** Den Bescheid mit einer eigenen Rechnung vergleichen
-- **Steuern:** Geerbte Häuser, Häuser mit mehreren Eigentümern, Neubau und Denkmal
+- **Steuern:** Geerbte Häuser, Neubau und Denkmal
 - **Bank:** Sammelbuchungen und auf Wunsch eine direkte Anbindung, die nur lesen darf
-- **Fahrzeuge:** Fahrtenbuch und Vergleich der Abrechnungsarten
-- **Lieferanten und Preise:** Einzelne Rechnungspositionen, elektronische Rechnungen, Preisverlauf
 - **Version 2:** Steuererklärung für Angestellte und Abgabe über ELSTER
 - **Spätere Idee:** Ein eigenes Feintuning des Sprachmodells
 
@@ -21,6 +17,3 @@ Hier steht, was noch dazukommt. Was die App heute kann, beschreibt das [Handbuch
 - Schreiben an mehrere Mieter auf einmal, mit Vorschau je Empfänger und ohne Versand
 - Kaution als eigener Posten
 
-### Lieferanten und Preise
-- Rechnungspositionen mit Artikelnummer, Menge, Einzelpreis, Rabatt und Datum
-- Vergleich nur für gleiche Artikel und Mengen. Eine Preissuche im Internet nur nach Freigabe und ohne Belegdaten.

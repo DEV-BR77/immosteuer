@@ -11,7 +11,7 @@ const pages=()=>run('MENU.flatMap(s=>visiblePages(s).map(p=>p.page))');
 
 same(run('MENU.map(s=>s.name)'),['Start','Hinweise','Immobilien','Finanzen','Dokumente','Steuern','Einstellungen']);
 const settings=['Mein Profil','Sicherung','Daten','Assistent & Sprache','Rechtsquellen','Aktualisierung'];
-const all=['Übersicht','Hinweise','Häuser','Mieter','Nebenkosten','Schreiben','Buchungen','Kontoauszüge','Auswertung','Dokumente','Steuern sparen','Spielraum','Vergleiche','Bescheide','Gesetze & Urteile','Fahrzeuge',...settings];
+const all=['Übersicht','Hinweise','Häuser','Mieter','Nebenkosten','Schreiben','Buchungen','Kontoauszüge','Auswertung','Lieferanten','Dokumente','Steuern sparen','Anlage V','Spielraum','Vergleiche','Bescheide','Gesetze & Urteile','Fahrzeuge',...settings];
 
 // Ohne Auswahl und mit „Alles anzeigen“ bleibt jede Seite erreichbar.
 run('data=emptyPortfolio()');assert.strictEqual(run('startPage()'),'Einstieg');same(pages(),all);
@@ -19,7 +19,7 @@ run('data.audience={};data.setupHidden=true');assert.strictEqual(run('startPage(
 
 // Angestellte sehen keine leeren Vermieterseiten, vorhandene Daten bleiben immer sichtbar.
 run('data.audience={employed:true}');
-same(pages(),['Übersicht','Hinweise','Buchungen','Kontoauszüge','Auswertung','Dokumente','Steuern sparen','Vergleiche','Bescheide',...settings]);
+same(pages(),['Übersicht','Hinweise','Buchungen','Kontoauszüge','Auswertung','Lieferanten','Dokumente','Steuern sparen','Vergleiche','Bescheide',...settings]);
 assert(!run('navMarkup()').includes('Immobilien'));
 run(`data.objects=makeDemo().objects;data.vehicles=[{id:'V1',name:'Auto',type:'Pkw'}]`);same(pages(),all);
 

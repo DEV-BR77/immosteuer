@@ -27,6 +27,7 @@ function Copy-App([string]$Target,[string]$Version) {
     Expand-Archive "$base\source.zip" $Target -Force
     Edit "$Target\dist\js\version.js" "APP_VERSION='[^']+'" "APP_VERSION='$Version'"
     Edit "$Target\server\updater.py" "RELEASE_API = '[^']+'" "RELEASE_API = '$feedUrl/latest.json'"
+    Edit "$Target\start.ps1" 'installerLimit=\d+' 'installerLimit=25'
     Edit "$Target\server\updater.py" "DOWNLOAD_PREFIX = '[^']+'" "DOWNLOAD_PREFIX = '$feedUrl/'"
 }
 function Publish([string]$Folder,[string]$Version) {
@@ -83,7 +84,21 @@ try {
     Wait-Until {(Invoke-RestMethod "$url/api/update" -TimeoutSec 5).result -eq 'failed'} 'the app reports the failed update' 30
     Assert (!(Test-Path "$app\server\only_in_bad.py") -and (Test-Path "$app\server\brand_new.py")) 'files of the broken version are gone'
 
-    # 3. An update interrupted half way, for example by switching off the computer, is undone at the next start.
+    # 3. A step that hangs is ended after its time limit, together with everything it started.
+    Remove-Item "$base\bad" -Recurse -Force
+    Copy-App "$base\bad\ImmoSteuer" '9.9.11'
+    [IO.File]::WriteAllText("$base\bad\ImmoSteuer\install.ps1",'param([switch]$NoLaunch,[string]$Model) ping.exe -n 900 127.0.0.1',$utf8)
+    Publish "$base\bad" '9.9.11'
+    Assert ((Post '/api/update/check').release.version -eq '9.9.11') 'version with a hanging installer is offered'
+    [void](Post '/api/update/install')
+    Wait-Until {Get-Process ping -ErrorAction SilentlyContinue} 'the installer hangs'
+    Wait-Until {(Config).version -eq '0.4.0'} 'version 0.4.0 is back after the time limit'
+    Wait-Until {(Invoke-RestMethod "$url/api/update" -TimeoutSec 5).result -eq 'failed'} 'the app reports the failed update' 30
+    $reason=(Invoke-RestMethod "$url/api/update").reason;Write-Host $reason
+    Assert ($reason -match 'zu lange gedauert' -and !(Get-Process ping -ErrorAction SilentlyContinue)) 'reason is shown, nothing keeps running'
+    Assert ((Get-FileHash "$app\data\vault.sqlite3").Hash -eq $vault) 'data still unchanged'
+
+    # 4. An update interrupted half way, for example by switching off the computer, is undone at the next start.
     & (Join-Path $app 'stop.cmd') -Port $port
     Wait-Until {!(Config)} 'server stopped' 20
     & $python -c "import sys;sys.path.insert(0,sys.argv[1]+'/server');import updater,shutil;from pathlib import Path;r=Path(sys.argv[1]);shutil.copytree(sys.argv[2],r/'data/update/new');shutil.copy(r/'server/updater.py',r/'data/update/updater.py');updater.apply(r)" $app "$base\bad\ImmoSteuer"

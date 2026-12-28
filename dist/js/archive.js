@@ -15,5 +15,5 @@ function archiveUI(){
   period:docDate,filters:[valueFilter('type','Art',rows,d=>d.type),objectFilter(d=>d.object),unitFilter(docUnit),valueFilter('state','Stand',rows,docState)],
   search:d=>(d.fields||[]).flatMap(x=>[x.name,x.value]).join(' '),
   columns:[dateColumn('date','Datum',docDate),{key:'name',label:'Name',value:d=>d.name,html:d=>`<strong>${esc(d.name)}</strong>`},{key:'type',label:'Art',value:d=>d.type},{key:'object',label:'Objekt',value:d=>d.object?name(d.object):''},{key:'unit',label:'Wohnung',value:docUnit},{key:'state',label:'Stand',value:docState}],
-  actions:d=>`${openInvoice(d)?btn('bookdoc:'+d.id,'Buchen'):isAssessment(d)&&!d.generated?btn('assessmentReview:'+d.id,'Vergleichen'):''}${btn('view:'+d.id,'Öffnen')}${btn('deldoc:'+d.id,'Löschen')}`,sort:'date',dir:-1});
+  actions:d=>`${openInvoice(d)?btn('bookdoc:'+d.id,'Buchen'):isAssessment(d)&&!d.generated?btn('assessmentReview:'+d.id,'Prüfen'):''}${btn('view:'+d.id,'Öffnen')}${btn('deldoc:'+d.id,'Löschen')}`,sort:'date',dir:-1});
 }

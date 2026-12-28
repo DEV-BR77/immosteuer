@@ -63,9 +63,10 @@ const rentSafe=()=>{try{return rentOverview()}catch(error){return {suggestions:[
 // Fällig und trotz Kontoauszug nicht da. Ein paar Tage Luft, weil Überweisungen am Wochenende liegen bleiben.
 const lateRents=overview=>{const limit=dayPlus(-LATE_DAYS);return overview.months.filter(m=>m.status==='offen'&&m.dueDate<limit&&!m.suggestedCents)};
 
+const termIn=(contract,month)=>rentTerms(contract).filter(t=>t.from.slice(0,7)<=month).at(-1)||rentTerms(contract)[0];
 // Teilt eine Zahlung in Kaltmiete und Nebenkosten. Was über der Monatsmiete liegt, bleibt bei der Kaltmiete.
 function rentParts(contract,month,cents){
- const term=rentTerms(contract).filter(t=>t.from.slice(0,7)<=month).at(-1)||rentTerms(contract)[0],cold=toCents(term.cold),full=cold+toCents(term.costs);
+ const term=termIn(contract,month),cold=toCents(term.cold),full=cold+toCents(term.costs);
  const before=data.entries.filter(e=>e.contract===contract['Vertrag-ID']&&e.rentMonth===month).reduce((sum,e)=>sum+toCents(e.amount),0);
  const inside=(from,to)=>Math.max(0,Math.min(before+cents,to)-Math.max(before,from)),costs=inside(cold,full);
  return [['Kaltmiete',cents-costs],['Nebenkosten-Vorauszahlung',costs]].filter(([,part])=>part>0);
