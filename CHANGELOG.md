@@ -2,24 +2,24 @@
 
 Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheiten zu Commits und Branches stehen in [docs/GIT-HISTORY.md](docs/GIT-HISTORY.md).
 
-**Aktuell ist Version 0.4.0.** [Herunterladen](https://github.com/DEV-BR77/immosteuer/releases/latest). Vorabversionen zum Testen stehen in der [Liste aller Versionen](https://github.com/DEV-BR77/immosteuer/releases).
+**Aktuell ist Version 0.8.2.** [Herunterladen](https://github.com/DEV-BR77/immosteuer/releases/latest). Vorabversionen zum Testen stehen in der [Liste aller Versionen](https://github.com/DEV-BR77/immosteuer/releases).
 
-## [0.8.2] - 2026-12-28, Vorabversion
+## [0.8.2] - 2026-12-28
 
-**Kurz gesagt:** Eine Aktualisierung kann nicht mehr hängen bleiben.
+**Kurz gesagt:** Neu gegenüber 0.4.0 sind Anlage V, Steuerbescheid, Fahrtenbuch und Preisvergleich. Einzelheiten stehen unter 0.5.0 bis 0.8.1. Dazu kommt mehr Sicherheit beim Aktualisieren:
 
 - **Feste Zeitgrenzen:** Dauert ein Schritt der Aktualisierung zu lange, bricht die App ihn ab und holt die bisherige Version zurück. Deine Daten bleiben unverändert.
 - **Klare Meldung:** Hat es nicht geklappt, steht nach dem Neustart da, woran es lag.
 - **Schneller:** Beim Wechsel von 0.4.0 auf diese Version lädt die App keine Sprach- und KI-Bestandteile mehr nach.
 
-## [0.8.1] - 2026-12-27, Vorabversion
+## [0.8.1] - 2026-12-27, in 0.8.2 enthalten
 
 **Kurz gesagt:** Zwei Korrekturen beim Preisvergleich.
 
 - **Behoben:** Stehen auf einer Rechnung Artikel mit 7 % und mit 19 % Umsatzsteuer, rechnet die App nicht mehr mit einem Mischsatz. Bei elektronischen Rechnungen nimmt sie den Satz der Position. Sonst steht „Umsatzsteuer unklar“ dabei und der Artikel wird nicht verglichen.
 - **Behoben:** Gelesene Positionen gelten nach dem Speichern nicht mehr von selbst als geprüft. Mit **Positionen stimmen** bestätigst du sie.
 
-## [0.8.0] - 2026-12-27, Vorabversion
+## [0.8.0] - 2026-12-27, in 0.8.2 enthalten
 
 **Kurz gesagt:** Die App liest die einzelnen Positionen deiner Rechnungen und zeigt, wo derselbe Artikel wie viel gekostet hat.
 
@@ -31,7 +31,7 @@ Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheite
 - **Vorhandene Belege** lassen sich mit einem Klick nach Positionen durchsuchen.
 - **Behoben:** Ein Grundsteuer- oder Kfz-Steuerbescheid erscheint nicht mehr unter den Einkommensteuerbescheiden, wenn er als „Steuerbescheid“ abgelegt ist.
 
-## [0.7.0] - 2026-12-27, Vorabversion
+## [0.7.0] - 2026-12-27, in 0.8.2 enthalten
 
 **Kurz gesagt:** Die App führt dein Fahrtenbuch und zeigt, auf welchem Weg du für dein Fahrzeug am meisten abziehst.
 
@@ -43,7 +43,7 @@ Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheite
 - **Kauf und Verkauf:** Restwert am Jahresende und Gewinn oder Verlust beim Verkauf.
 - **Geändert:** Bei der 1-%-Regel zählen jetzt alle Monate, in denen du das Fahrzeug hattest, auch nach dem Ende der Abschreibung.
 
-## [0.6.0] - 2026-12-27, Vorabversion
+## [0.6.0] - 2026-12-27, in 0.8.2 enthalten
 
 **Kurz gesagt:** Die App prüft deinen Steuerbescheid und sagt dir, bis wann du Einspruch einlegen kannst.
 
@@ -54,7 +54,7 @@ Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheite
 - **Vorläufig oder unter Vorbehalt:** Findet die App solche Stellen im Bescheid, erklärt sie, was sie bedeuten.
 - **Urteile vom Bundesfinanzhof laden:** Mit einem Klick holt die App den Text einer Entscheidung zum Lesen. Wie die App rechnet, ändert sich dadurch nicht.
 
-## [0.5.0] - 2026-12-27, Vorabversion
+## [0.5.0] - 2026-12-27, in 0.8.2 enthalten
 
 **Kurz gesagt:** Die Werte für die Anlage V stehen fertig sortiert bereit, und ein Haus kann mehreren gehören.
 
