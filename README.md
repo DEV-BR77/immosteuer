@@ -36,7 +36,7 @@ Beim ersten Start wählst du aus, was auf dich zutrifft. Die App zeigt dann nur,
 
 <details><summary>Was wird installiert?</summary>
 
-Python, [Ollama](https://ollama.com/download/windows) mit dem Sprachmodell Qwen3 4B, die Spracherkennung Whisper, die Sprachausgabe Piper und die Texterkennung für Scans. Python und Ollama kommen über den Windows-Paketmanager, alles andere bleibt im Projektordner oder bei Ollama. Du kannst `install.cmd` jederzeit noch einmal ausführen, deine Daten bleiben dabei erhalten.
+Python, [Ollama](https://ollama.com/download/windows) mit dem Sprachmodell Qwen3 4B, die Spracherkennung Whisper, die Sprachausgabe Piper und die Texterkennung für Scans. Python und Ollama kommen über den Windows-Paketmanager oder, wenn das nicht klappt, direkt von nuget.org und ollama.com. Alles andere bleibt im Projektordner oder bei Ollama. Du kannst `install.cmd` jederzeit noch einmal ausführen, deine Daten bleiben dabei erhalten.
 
 </details>
 
@@ -100,7 +100,7 @@ Welche Version läuft, steht in der App links oben unter dem Namen.
 
 | Problem | Lösung |
 |---|---|
-| Die Installation bricht ab | Meldung lesen und `install.cmd` noch einmal starten. Fehlt `winget`, zuerst den [App-Installer](https://apps.microsoft.com/detail/9nblggh4nns1) aus dem Microsoft Store installieren. |
+| Die Installation bricht ab | Internetverbindung prüfen und `install.cmd` noch einmal starten. Bei der Meldung „winget konnte … nicht installieren“ die [neueste Version](https://github.com/DEV-BR77/immosteuer/releases/latest) herunterladen, sie kommt ohne winget aus. |
 | Passwort vergessen | Auf der Anmeldeseite **Passwort vergessen?** anklicken und den Wiederherstellungsschlüssel eingeben. |
 | Die App öffnet sich nicht | `stop.cmd`, danach `start.cmd` doppelklicken. |
 | „Port ist belegt“ | Eingabeaufforderung im Ordner öffnen und `start.cmd -Port 18765 -RememberPort` eingeben. |

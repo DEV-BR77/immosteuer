@@ -2,7 +2,14 @@
 
 Hier stehen alle Änderungen, die neueste Version zuerst. Technische Einzelheiten zu Commits und Branches stehen in [docs/GIT-HISTORY.md](docs/GIT-HISTORY.md).
 
-**Aktuell ist Version 0.8.2.** [Herunterladen](https://github.com/DEV-BR77/immosteuer/releases/latest). Vorabversionen zum Testen stehen in der [Liste aller Versionen](https://github.com/DEV-BR77/immosteuer/releases).
+**Aktuell ist Version 0.8.3.** [Herunterladen](https://github.com/DEV-BR77/immosteuer/releases/latest). Vorabversionen zum Testen stehen in der [Liste aller Versionen](https://github.com/DEV-BR77/immosteuer/releases).
+
+## [0.8.3] - 2026-12-29
+
+**Kurz gesagt:** Die Installation klappt auch, wenn der Windows-Paketmanager (winget) streikt.
+
+- **Behoben:** „winget konnte Python.Python.3.12 nicht installieren“ beendet die Einrichtung nicht mehr. Fehlt winget oder meldet es einen Fehler, lädt die Einrichtung Python und Ollama direkt von den offiziellen Quellen und prüft die Dateien vor der Verwendung.
+- **Für bestehende Installationen** ändert sich nichts.
 
 ## [0.8.2] - 2026-12-28
 
