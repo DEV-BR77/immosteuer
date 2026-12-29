@@ -1,7 +1,7 @@
 name: Fresh Windows installation
 on:
   push:
-    paths: ['install.*', 'scripts/**', 'server/voice.py', 'server/ollama_client.py', 'tests/windows-ollama-test.ps1', 'tests/voice_check.py', '.github/workflows/windows-install.yml']
+    paths: ['install.*', 'scripts/**', 'server/voice.py', 'server/ollama_client.py', 'tests/windows-ollama-test.ps1', 'tests/windows-no-winget-test.ps1', 'tests/voice_check.py', '.github/workflows/windows-install.yml']
 permissions:
   contents: read
 jobs:
@@ -19,3 +19,19 @@ jobs:
       - name: Ollama runs in the background and comes back by itself
         shell: powershell
         run: ./tests/windows-ollama-test.ps1
+  # Some computers have no Python and a winget that fails. The runner brings both, so they are taken away first.
+  without-winget:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        winget: [fails, missing]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install without Python and without a working winget
+        shell: powershell
+        run: ./tests/windows-no-winget-test.ps1 -Winget ${{ matrix.winget }}
+      - name: Speech output and recognition work offline
+        shell: powershell
+        run: .\.venv\Scripts\python.exe tests\voice_check.py

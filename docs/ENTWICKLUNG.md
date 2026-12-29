@@ -6,7 +6,7 @@ Technische Angaben für alle, die an ImmoSteuer mitarbeiten. Für die Nutzung re
 
 | Branch | Zweck |
 |---|---|
-| `main` | Freigegebener Stand, derzeit 0.8.2 |
+| `main` | Freigegebener Stand, derzeit 0.8.3 |
 | `vorab/<Version>` | Vorabversionen, bauen aufeinander auf. 0.5.0 bis 0.8.2 sind in `main` enthalten |
 | `release/0.4.0` | Entwicklungsbranch von 0.4.0, in `main` enthalten |
 | `claude/…` | Arbeitsbranch für den jeweils offenen Pull Request |
